@@ -100,7 +100,7 @@ export function CartDrawer() {
                                 <p className="truncate text-[15px] font-medium">{item.product.name}</p>
                                 {item.option && <p className="text-[13px] text-muted">{item.option}</p>}
                               </div>
-                              <p className="shrink-0 tabular-nums">{money(item.product.price * item.quantity)}</p>
+                              <p className="shrink-0 tabular-nums">{money(item.lineTotal)}</p>
                             </div>
                             <div className="mt-auto flex items-center justify-between">
                               <div className="grid h-9 grid-cols-[36px_32px_36px] items-center rounded-[11px] border border-line-strong text-[14px]">

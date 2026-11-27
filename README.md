@@ -14,11 +14,27 @@ bun run dev        # http://localhost:5173
 bun run build      # dist/client (assets) + dist/store/index.js (Worker)
 ```
 
+`bun run dev` runs the Worker inside the dev server through the Cloudflare
+plugin. If workerd cannot reach the dev server on your machine, start the
+storefront on its own with the API still working:
+
+```sh
+VITE_WORKER=off bun run dev
+```
+
+That mode serves `/api/orders` and `/api/newsletter` from the same Hono
+app in `src/worker/index.ts` through Vite middleware, so the demo checkout
+can be tested. Production builds always use the real Worker.
+
 ## Make it yours
 
 - `src/data/products.ts` is the catalogue: the eleven fertilizers, the five
   categories, prices, pack sizes and application copy. Images live in
   `public/images`.
+- Each pack size carries its own price: `options.values` is a list of
+  `{ label, price }`. The product's `price` is the cheapest pack, which is
+  what cards show (prefixed with "from" when the packs differ); the price
+  actually charged comes from the chosen pack via `priceFor()`.
 - `src/app/pages/*` are the screens; `src/app/components/*` the pieces
   (nav, bag drawer, product card, footer, primitives).
 - `src/styles.css` holds the tokens: cream canvas, ink text, a single

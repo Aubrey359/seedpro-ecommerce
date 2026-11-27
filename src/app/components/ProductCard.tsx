@@ -2,9 +2,9 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
+import { hasPriceRange, type Product } from '../../data/products'
 import { money, useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
-import type { Product } from '../../data/products'
 
 export function ProductCard({ product, index = 0, priority }: { product: Product; index?: number; priority?: boolean }) {
   const cart = useCart()
@@ -12,7 +12,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
 
   function quickAdd(e: React.MouseEvent) {
     e.preventDefault()
-    cart.add(product, product.options?.values[0])
+    cart.add(product, product.options?.values[0].label)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1400)
   }
@@ -61,6 +61,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
           </div>
           <p className="shrink-0 text-[15px] tabular-nums">
             {product.compareAt && <span className="mr-2 text-faint line-through">{money(product.compareAt)}</span>}
+            {hasPriceRange(product) && <span className="mr-1 text-[13px] text-muted">from</span>}
             {money(product.price)}
           </p>
         </div>

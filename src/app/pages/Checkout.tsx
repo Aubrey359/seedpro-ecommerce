@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
 import { FREE_SHIPPING_AT } from '../../data/products'
@@ -21,8 +21,11 @@ export function Checkout() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
+  // Once the order is placed the cart is emptied on purpose, so the guard
+  // below must not bounce to the shop before the confirmation renders.
+  const placed = useRef(false)
 
-  if (cart.items.length === 0) return <Navigate to="/shop" replace />
+  if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
   const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : 8
   const total = cart.subtotal + shipping
@@ -39,6 +42,7 @@ export function Checkout() {
       const body = (await response.json()) as { reference?: string; error?: string }
       if (!response.ok || !body.reference) throw new Error(body.error ?? 'Something went wrong.')
       const summary = { reference: body.reference, email: email, items: cart.items, total }
+      placed.current = true
       cart.clear()
       navigate(`/order/${body.reference}`, { state: summary })
     } catch (err) {
@@ -81,7 +85,7 @@ export function Checkout() {
                     <span className="block truncate text-[14px] font-medium">{item.product.name}</span>
                     {item.option && <span className="block text-[13px] text-muted">{item.option}</span>}
                   </span>
-                  <span className="tabular-nums">{money(item.product.price * item.quantity)}</span>
+                  <span className="tabular-nums">{money(item.lineTotal)}</span>
                 </li>
               ))}
             </ul>

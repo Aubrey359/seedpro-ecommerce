@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { bySlug, type Product } from '../../data/products'
+import { bySlug, priceFor, type Product } from '../../data/products'
 
 export interface CartLine {
   slug: string
   option?: string
   quantity: number
 }
+
+export type CartItem = CartLine & { product: Product; price: number; lineTotal: number }
 
 interface CartState {
   lines: CartLine[]
@@ -18,7 +20,7 @@ interface CartState {
   setOpen: (open: boolean) => void
   count: number
   subtotal: number
-  items: (CartLine & { product: Product })[]
+  items: CartItem[]
 }
 
 const CartContext = createContext<CartState | null>(null)
@@ -58,7 +60,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setLines([]), [])
 
   const value = useMemo<CartState>(() => {
-    const items = lines.map((l) => ({ ...l, product: bySlug(l.slug)! }))
+    const items: CartItem[] = lines.map((l) => {
+      const product = bySlug(l.slug)!
+      const price = priceFor(product, l.option)
+      return { ...l, product, price, lineTotal: price * l.quantity }
+    })
     return {
       lines,
       open,
@@ -69,7 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setOpen,
       items,
       count: items.reduce((n, l) => n + l.quantity, 0),
-      subtotal: items.reduce((n, l) => n + l.quantity * l.product.price, 0),
+      subtotal: items.reduce((n, l) => n + l.lineTotal, 0),
     }
   }, [lines, open, add, setQuantity, remove, clear])
 

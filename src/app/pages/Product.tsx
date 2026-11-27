@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 
-import { bySlug, categoryLabel, products } from '../../data/products'
+import { bySlug, categoryLabel, priceFor, products } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { Button, Container, Stepper } from '../components/ui'
 import { money, useCart } from '../lib/cart'
@@ -13,14 +13,14 @@ export function Product() {
   const { slug } = useParams()
   const product = slug ? bySlug(slug) : undefined
   const cart = useCart()
-  const [option, setOption] = useState<string | undefined>(product?.options?.values[0])
+  const [option, setOption] = useState<string | undefined>(product?.options?.values[0].label)
   const [quantity, setQuantity] = useState(1)
   const [view, setView] = useState(0)
   const [added, setAdded] = useState(false)
   const [open, setOpen] = useState<number | null>(0)
 
   useEffect(() => {
-    setOption(product?.options?.values[0])
+    setOption(product?.options?.values[0].label)
     setQuantity(1)
     setView(0)
     window.scrollTo({ top: 0 })
@@ -36,6 +36,7 @@ export function Product() {
     { label: 'Texture', style: { transform: 'scale(2.4)', transformOrigin: '50% 70%' } },
   ]
   const related = products.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 4)
+  const unitPrice = priceFor(product, option)
   const sections = [
     { title: 'Details', body: product.details },
     { title: 'How to apply', body: [product.materials] },
@@ -91,7 +92,7 @@ export function Product() {
         <div className="lg:pt-4">
           <p className="text-[14px] text-muted">{categoryLabel(product.category)}</p>
           <h1 className="font-display mt-2 text-[44px] leading-[1] sm:text-[56px]">{product.name}</h1>
-          <p className="mt-4 text-[22px] tabular-nums">{money(product.price)}</p>
+          <p className="mt-4 text-[22px] tabular-nums">{money(unitPrice)}</p>
           <p className="mt-6 text-pretty text-[16px] leading-relaxed text-muted">{product.description}</p>
 
           {product.options && (
@@ -102,16 +103,17 @@ export function Product() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {product.options.values.map((v) => (
                   <button
-                    key={v}
+                    key={v.label}
                     type="button"
-                    onClick={() => setOption(v)}
-                    aria-pressed={option === v}
+                    onClick={() => setOption(v.label)}
+                    aria-pressed={option === v.label}
                     className={cx(
-                      'h-10 rounded-[12px] border px-4 text-[14px] transition-colors',
-                      option === v ? 'border-fg bg-fg text-bg' : 'border-line-strong text-fg hover:border-fg',
+                      'inline-flex h-11 items-center gap-2 rounded-[12px] border px-4 text-[14px] transition-colors',
+                      option === v.label ? 'border-fg bg-fg text-bg' : 'border-line-strong text-fg hover:border-fg',
                     )}
                   >
-                    {v}
+                    {v.label}
+                    <span className={cx('tabular-nums', option === v.label ? 'text-bg/65' : 'text-muted')}>{money(v.price)}</span>
                   </button>
                 ))}
               </div>
@@ -127,7 +129,7 @@ export function Product() {
                   Added to bag
                 </>
               ) : (
-                `Add to bag for ${money(product.price * quantity)}`
+                `Add to bag for ${money(unitPrice * quantity)}`
               )}
             </Button>
           </div>
