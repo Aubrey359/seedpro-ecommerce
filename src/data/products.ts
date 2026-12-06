@@ -10,7 +10,7 @@ export const categories: { key: Category; label: string; image: string; blurb: s
   { key: 'foliar', label: 'Foliar liquid fertilizers', image: '/images/foliar.jpg', blurb: 'Liquid feeds, 100 ml to 1 litre' },
   { key: 'livestock', label: 'Animal supplements', image: '/images/nyama.jpg', blurb: 'Licks, minerals and milk replacer' },
   { key: 'lime', label: 'Soil conditioners', image: '/images/siri-planta.jpg', blurb: 'Lime, gypsum and soil enhancers' },
-  { key: 'salt', label: 'Salts', image: '/images/stock kick.jpg', blurb: 'Common salt, coarse and fine' },
+  { key: 'salt', label: 'Salts', image: '/images/stock-kick.jpg', blurb: 'Common salt, coarse and fine' },
 ]
 
 export const categoryLabel = (key: Category) => categories.find((c) => c.key === key)?.label ?? key
@@ -180,7 +180,7 @@ export const products: Product[] = [
     name: 'Suregrow High Nitrogen',
     price: 150,
     category: 'soluble',
-    image: '/images/high nitrogen.jpg',
+    image: '/images/high-nitrogen.jpg',
     short: 'Soluble N for leafy growth',
     description:
       'A nitrogen-heavy soluble powder for the leaf-building stage, or to pull a pale crop back on its feet. Dissolves clean, so it goes through a knapsack or a drip line without blocking emitters.',
@@ -194,7 +194,7 @@ export const products: Product[] = [
     name: 'Suregrow High Calcium',
     price: 150,
     category: 'soluble',
-    image: '/images/high calsium.jpg',
+    image: '/images/high-calcium.jpg',
     short: 'Soluble calcium for firm fruit',
     description:
       'For crops that lose fruit to calcium: tomatoes with black bottoms, capsicum with soft ends, apples that bitter-pit in store. Calcium moves slowly in the plant, so little and often beats one big dose.',
@@ -484,7 +484,7 @@ export const products: Product[] = [
     name: 'MDCP',
     price: 95,
     category: 'livestock',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Feed-grade phosphorus and calcium',
     description:
       'Mono-dicalcium phosphate for building calcium and phosphorus into dairy, poultry and pig rations. Sold in small packs for mixing on the farm, not only by the sack.',
@@ -498,7 +498,7 @@ export const products: Product[] = [
     name: 'Epsom Salt',
     price: 70,
     category: 'livestock',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Magnesium sulphate, 100 g to 1 kg',
     description:
       'Magnesium sulphate for the animal that goes down after calving, and for mixing magnesium into a ration where grazing is short of it. The small packs suit a single animal.',
@@ -512,7 +512,7 @@ export const products: Product[] = [
     name: 'Kaolin',
     price: 80,
     category: 'livestock',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Fine clay, 100 g to 1 kg',
     description:
       'Fine white kaolin clay, used to settle a scouring animal and as an inert carrier when mixing small quantities of minerals. Also used as a spray carrier in horticulture.',
@@ -526,7 +526,7 @@ export const products: Product[] = [
     name: 'Heater Booster',
     price: 180,
     category: 'livestock',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Heat and breeding support, 250 g',
     description:
       'A 250 g pack for cows that come on heat quietly or late, and for the breeding herd at the start of a service period. Given at the first sign, and again twelve hours later.',
@@ -601,7 +601,7 @@ export const products: Product[] = [
     name: 'Common Salt (Coarse)',
     price: 30,
     category: 'salt',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Coarse crystals, 1 kg to 50 kg',
     description:
       'Coarse common salt for stock feed and general farm use. The bigger crystals dissolve more slowly, so a handful in the trough lasts instead of sinking to the bottom in one go.',
@@ -616,7 +616,7 @@ export const products: Product[] = [
     name: 'Common Salt (Fine)',
     price: 30,
     category: 'salt',
-    image: '/images/stock kick.jpg',
+    image: '/images/stock-kick.jpg',
     short: 'Fine milled salt, 1 kg to 50 kg',
     description:
       'Fine common salt, milled small enough to blend evenly through feed and mineral premixes. The same salt as the coarse grade, only faster to dissolve and easier to mix.',
