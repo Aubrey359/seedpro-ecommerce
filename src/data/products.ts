@@ -510,7 +510,7 @@ export const products: Product[] = [
   {
     slug: 'kaolin',
     name: 'Kaolin',
-    price: 115,
+    price: 80,
     category: 'livestock',
     image: '/images/stock kick.jpg',
     short: 'Fine clay, 100 g to 1 kg',
@@ -519,7 +519,7 @@ export const products: Product[] = [
     details: ['100 g, 250 g, 500 g and 1 kg packs', 'Fine, screened white clay', 'For gut settling and as a carrier'],
     materials:
       'Mix into a drench or feed at the rate your vet advises. As a carrier, blend it with the active ingredient until the colour is even before adding to the batch.',
-    options: { name: 'Size', values: [{ label: '100 g', price: 120 }, { label: '250 g', price: 115 }, { label: '500 g', price: 150 }, { label: '1 kg', price: 200 }] },
+    options: { name: 'Size', values: [{ label: '100 g', price: 80 }, { label: '250 g', price: 115 }, { label: '500 g', price: 150 }, { label: '1 kg', price: 200 }] },
   },
   {
     slug: 'heater-booster',
