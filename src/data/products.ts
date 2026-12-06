@@ -60,7 +60,7 @@ export const products: Product[] = [
     name: 'NPK 17:17:17',
     price: 2825,
     category: 'fertilizer',
-    image: '/images/npk.jpg',
+    image: '/images/crop-fertilizer.jpg',
     badge: 'Bestseller',
     short: 'Balanced NPK, 25 and 50 kg',
     description:
@@ -208,7 +208,7 @@ export const products: Product[] = [
     name: 'Suregrow High Potassium',
     price: 150,
     category: 'soluble',
-    image: '/images/soluble.jpg',
+    image: '/images/high-potassium.jpg',
     short: 'Soluble K for fruit and grain',
     description:
       'A potassium powder for the finishing stage, when sugar, size and shelf life are being decided. Use it once the crop has set and keep going until the last pick.',
@@ -222,7 +222,7 @@ export const products: Product[] = [
     name: 'Suregrow High Phosphorus',
     price: 150,
     category: 'soluble',
-    image: '/images/soluble.jpg',
+    image: '/images/high-phosphorus.jpg',
     short: 'Soluble P for roots and flowers',
     description:
       'A phosphorus-forward powder for rooting, transplant recovery and flower initiation. The pack to reach for when a crop sits still after planting out.',
