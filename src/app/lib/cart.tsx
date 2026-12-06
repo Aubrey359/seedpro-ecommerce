@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { bySlug, priceFor, type Product } from '../../data/products'
+import { priceFor, type Product } from '../../data/products'
+import { useProducts } from '../../lib/productsContext'
 
 export interface CartLine {
   slug: string
@@ -27,6 +28,7 @@ const CartContext = createContext<CartState | null>(null)
 const KEY = 'seedpro-cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { bySlug } = useProducts()
   const [lines, setLines] = useState<CartLine[]>(() => {
     try {
       const raw = localStorage.getItem(KEY)
@@ -60,11 +62,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setLines([]), [])
 
   const value = useMemo<CartState>(() => {
-    const items: CartItem[] = lines.map((l) => {
-      const product = bySlug(l.slug)!
-      const price = priceFor(product, l.option)
-      return { ...l, product, price, lineTotal: price * l.quantity }
-    })
+    const items: CartItem[] = lines
+      .map((l) => {
+        const product = bySlug(l.slug)
+        if (!product) return null
+        const price = priceFor(product, l.option)
+        return { ...l, product, price, lineTotal: price * l.quantity }
+      })
+      .filter((x): x is CartItem => x !== null)
     return {
       lines,
       open,
@@ -77,7 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count: items.reduce((n, l) => n + l.quantity, 0),
       subtotal: items.reduce((n, l) => n + l.lineTotal, 0),
     }
-  }, [lines, open, add, setQuantity, remove, clear])
+  }, [lines, open, add, setQuantity, remove, clear, bySlug])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
@@ -87,5 +92,3 @@ export function useCart(): CartState {
   if (!ctx) throw new Error('useCart outside CartProvider')
   return ctx
 }
-
-export const money = (value: number) => `$${value.toFixed(value % 1 === 0 ? 0 : 2)}`

@@ -3,11 +3,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { hasPriceRange, type Product } from '../../data/products'
-import { money, useCart } from '../lib/cart'
+import { useCart } from '../lib/cart'
+import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 
 export function ProductCard({ product, index = 0, priority }: { product: Product; index?: number; priority?: boolean }) {
   const cart = useCart()
+  const money = useMoney()
   const [added, setAdded] = useState(false)
 
   function quickAdd(e: React.MouseEvent) {
@@ -22,11 +24,11 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.7, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.9, delay: (index % 4) * 0.1, ease: [0.22, 1, 0.36, 1] }}
       className="group"
     >
       <Link to={`/product/${product.slug}`} className="block">
-        <div className="image-frame relative aspect-[3/4] rounded-image">
+        <div className="image-frame slant-cut relative aspect-[3/4]">
           <img
             src={product.image}
             alt={product.name}
@@ -36,8 +38,8 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
           {product.badge && (
             <span
               className={cx(
-                'absolute left-3 top-3 rounded-[10px] px-2.5 py-1 text-[12px] font-medium backdrop-blur',
-                product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-surface/90 text-fg',
+                'slant-tag absolute left-3 top-3 px-3 py-1 text-[12px] font-medium backdrop-blur',
+                product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-accent/95 text-white',
               )}
             >
               {product.badge}
@@ -47,8 +49,8 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
             type="button"
             onClick={quickAdd}
             className={cx(
-              'absolute inset-x-3 bottom-3 h-11 translate-y-2 rounded-[12px] bg-fg text-[14px] font-medium text-bg opacity-0 transition-[opacity,transform,background-color] duration-300 hover:bg-[#33302b] group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100',
-              added && 'bg-accent hover:bg-accent',
+              'slant-btn absolute inset-x-3 bottom-3 h-11 translate-y-2 bg-accent text-[14px] font-medium text-white opacity-0 transition-[opacity,transform,background-color] duration-300 hover:bg-accent-strong group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100',
+              added && 'bg-fg hover:bg-fg',
             )}
           >
             {added ? 'Added to bag' : 'Add to bag'}

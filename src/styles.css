@@ -7,24 +7,30 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
 
-  --color-bg: #f6f1ea;
-  --color-surface: #fffdf9;
-  --color-surface-2: #efe8de;
-  --color-line: #e5dcd0;
-  --color-line-strong: #d2c7b8;
-  --color-fg: #1c1a17;
-  --color-muted: #6e665c;
-  --color-faint: #9c9389;
-  --color-accent: #b4573b;
-  --color-accent-soft: #f3e2d9;
+  --color-bg: #f2f6f0;
+  --color-surface: #fbfdf9;
+  --color-surface-2: #e3ecdd;
+  --color-line: #d5e1cd;
+  --color-line-strong: #b9cbaf;
+  --color-fg: #14241a;
+  --color-muted: #566a5c;
+  --color-faint: #87988c;
+  --color-accent: #2c7a4c;
+  --color-accent-strong: #215e3a;
+  --color-accent-soft: #d7ecdc;
 
-  --radius-control: 14px;
-  --radius-card: 22px;
-  --radius-image: 26px;
-  --radius-dialog: 24px;
+  /* Second brand colour — earth/soil brown, pairs with the green. */
+  --color-brown: #6b4f3a;
+  --color-brown-strong: #4e3929;
+  --color-brown-soft: #e8ddd0;
 
-  --shadow-soft: 0 1px 2px rgb(28 26 23 / 0.05), 0 12px 40px -16px rgb(28 26 23 / 0.18);
-  --shadow-drawer: 0 0 0 1px rgb(28 26 23 / 0.05), -20px 0 60px -20px rgb(28 26 23 / 0.3);
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-image: 20px;
+  --radius-dialog: 18px;
+
+  --shadow-soft: 0 1px 2px rgb(20 36 26 / 0.05), 0 14px 40px -18px rgb(20 36 26 / 0.22);
+  --shadow-drawer: 0 0 0 1px rgb(20 36 26 / 0.05), -20px 0 60px -20px rgb(20 36 26 / 0.32);
 
   --animate-marquee: marquee 36s linear infinite;
   @keyframes marquee {
@@ -71,7 +77,7 @@
     color: inherit;
   }
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-fg) 50%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
     outline-offset: 2px;
   }
   ::selection {
@@ -116,6 +122,29 @@
 /* Product imagery sits on a cream that matches the photos, so the frame
    disappears and the object floats. */
 @utility image-frame {
-  background: #efe9df;
+  background: #ebe3d6;
   overflow: hidden;
+}
+
+/* The slanted signature: frames, tags and buttons are cut on a diagonal
+   instead of rounded, so every block reads as a leaning edge. */
+@utility slant-cut {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 30px 100%, 0 calc(100% - 30px));
+}
+
+@utility slant-tag {
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+@utility slant-btn {
+  clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+}
+
+/* Hairline diagonal hatch for green accent fields. */
+@utility stripe-field {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-accent) 14%, transparent) 0 1px,
+    transparent 1px 12px
+  );
 }

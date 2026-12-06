@@ -1,14 +1,16 @@
 // SeedPro catalogue. Images live in public/images; swap them and this file to
-// change the range. Prices are in whole currency units.
+// change the range. Every price is in Kenyan shillings (KES), whole shillings,
+// taken from the current SeedPro price list.
 
-export type Category = 'lawn' | 'garden' | 'liquid' | 'organic' | 'soil'
+export type Category = 'fertilizer' | 'soluble' | 'foliar' | 'livestock' | 'lime' | 'salt'
 
 export const categories: { key: Category; label: string; image: string; blurb: string }[] = [
-  { key: 'lawn', label: 'Lawn care', image: '/images/lawn.jpg', blurb: 'Feeds that thicken turf' },
-  { key: 'garden', label: 'Plant food', image: '/images/tomato.jpg', blurb: 'For beds, pots and borders' },
-  { key: 'liquid', label: 'Liquids', image: '/images/seaweed.jpg', blurb: 'Fast uptake, easy to measure' },
-  { key: 'organic', label: 'Organic', image: '/images/compost.jpg', blurb: 'Certified for edible gardens' },
-  { key: 'soil', label: 'Soil & compost', image: '/images/soil.jpg', blurb: 'Fix the ground first' },
+  { key: 'fertilizer', label: 'Field grade fertilizers', image: '/images/crop-fertilizer.jpg', blurb: 'CAN, Urea, DAP and Siri blends' },
+  { key: 'soluble', label: 'Water-soluble NPK', image: '/images/soluble.jpg', blurb: 'EC and crystallised soluble NPK' },
+  { key: 'foliar', label: 'Foliar liquid fertilizers', image: '/images/foliar.jpg', blurb: 'Liquid feeds, 100 ml to 1 litre' },
+  { key: 'livestock', label: 'Animal supplements', image: '/images/nyama.jpg', blurb: 'Licks, minerals and milk replacer' },
+  { key: 'lime', label: 'Soil conditioners', image: '/images/siri-planta.jpg', blurb: 'Lime, gypsum and soil enhancers' },
+  { key: 'salt', label: 'Salts', image: '/images/stock kick.jpg', blurb: 'Common salt, coarse and fine' },
 ]
 
 export const categoryLabel = (key: Category) => categories.find((c) => c.key === key)?.label ?? key
@@ -36,177 +38,600 @@ export interface Product {
 }
 
 export const products: Product[] = [
+  // Crop fertilizers
   {
-    slug: 'lawn-renew',
-    name: 'Lawn Renew 20-5-10',
-    price: 34,
-    category: 'lawn',
-    image: '/images/lawn.jpg',
+    slug: 'dap-plus',
+    name: 'DAP Plus',
+    price: 1550,
+    category: 'fertilizer',
+    image: '/images/dap-plus.jpg',
     badge: 'Bestseller',
-    short: 'Spring granular feed, covers 100 m²',
+    short: 'Planting fertilizer, 10 to 50 kg',
     description:
-      'The feed we send out most often in March. Twenty parts nitrogen gets a tired lawn moving, phosphorus pushes roots down before the summer, and the potassium hardens growth against drought and disease.',
-    details: ['Covers 100 m² at 35 g per m²', 'Apply March to May, water in afterwards', 'Feeds steadily for about eight weeks'],
+      'A phosphate planting fertilizer for maize, potatoes and vegetables, blended to put roots down fast in the first three weeks after germination. Bands beside the seed rather than on it, so the seedling gets the phosphorus without the burn.',
+    details: ['Packed in 10 kg, 25 kg and 50 kg sacks', 'Apply at planting, in a band beside the seed', 'Suits maize, potatoes, brassicas and tomatoes'],
     materials:
-      'Apply 35 g per m² with a spreader or by hand, in two passes at right angles so you do not stripe the lawn. Water in within 24 hours. Do not apply to frozen or waterlogged ground, and keep pets off until it has been watered in.',
-    options: { name: 'Size', values: [{ label: '2.5 kg', price: 34 }, { label: '5 kg', price: 58 }, { label: '10 kg', price: 104 }] },
+      'Place the rate your soil test calls for in a band 5 cm to the side of the seed and slightly below it, then cover. Never mix the granules directly with the seed. Store on a pallet, sealed and dry.',
+    options: { name: 'Size', values: [{ label: '10 kg', price: 1550 }, { label: '25 kg', price: 3500 }, { label: '50 kg', price: 6700 }] },
     featured: true,
   },
   {
-    slug: 'all-season-lawn-feed',
-    name: 'All-Season Lawn Feed 15-0-15',
-    price: 46,
-    category: 'lawn',
-    image: '/images/allseason.jpg',
-    badge: 'New',
-    short: 'Low-nitrogen, autumn through winter',
-    description:
-      'A low-nitrogen, high-potassium feed built for the back half of the year. It keeps colour in the lawn without pushing soft growth that the first frost will punish.',
-    details: ['Covers 140 m² at 30 g per m²', 'Apply September to November', 'No phosphorus, safe near watercourses'],
-    materials:
-      'Apply 30 g per m² on a dry, calm day and water in lightly. One application carries the lawn through to spring. Avoid mowing for three days either side.',
-    options: { name: 'Size', values: [{ label: '5 kg', price: 46 }, { label: '10 kg', price: 78 }, { label: '20 kg', price: 142 }] },
-    featured: true,
-  },
-  {
-    slug: 'slow-release-granules',
-    name: 'Slow-Release Granules',
-    price: 52,
-    category: 'lawn',
-    image: '/images/granules.jpg',
-    short: 'Coated granules, six months of feed',
-    description:
-      'Resin-coated granules that release a little every time it rains, so the lawn is fed from April to September without you thinking about it again.',
-    details: ['Covers 125 m² at 40 g per m²', 'One application lasts about six months', 'Low scorch risk in warm weather'],
-    materials:
-      'Apply 40 g per m² once in spring. The coating does the rest. Water in if there has been no rain within two days. Store sealed and dry, out of reach of children.',
-    options: { name: 'Size', values: [{ label: '5 kg', price: 52 }, { label: '10 kg', price: 92 }] },
-  },
-  {
-    slug: 'tomato-vegetable-feed',
-    name: 'Tomato & Vegetable Feed',
-    price: 28,
-    category: 'garden',
-    image: '/images/tomato.jpg',
+    slug: 'npk-17-17-17',
+    name: 'NPK 17:17:17',
+    price: 2825,
+    category: 'fertilizer',
+    image: '/images/npk.jpg',
     badge: 'Bestseller',
-    short: 'High-potassium liquid, 1 litre',
+    short: 'Balanced NPK, 25 and 50 kg',
     description:
-      'A high-potassium concentrate for anything you intend to eat. Start it the week the first flower truss sets and keep going until the last tomatoes come off the vine.',
-    details: ['Makes 200 litres at the standard dilution', '2.5-2.5-5 with magnesium and trace elements', 'Suitable for pots, grow bags and beds'],
+      'The balanced three-way blend for crops that need everything at once. Equal parts nitrogen, phosphorus and potassium make it the safe starting point when a soil test is not in hand.',
+    details: ['Packed in 25 kg and 50 kg sacks', 'Balanced N, P and K', 'For planting and early vegetative growth'],
     materials:
-      'Dilute 5 ml per litre of water and apply twice a week once flowering begins. Never apply to dry compost — water first, then feed. Shake before measuring.',
-    options: { name: 'Size', values: [{ label: '1 litre', price: 28 }, { label: '2.5 litres', price: 58 }] },
+      'Broadcast or band 150 to 250 kg per hectare at planting, or follow the rate on your soil test. Work lightly into the topsoil and water in if the ground is dry.',
+    options: { name: 'Size', values: [{ label: '25 kg', price: 2825 }, { label: '50 kg', price: 5350 }] },
     featured: true,
   },
   {
-    slug: 'rose-bloom-feed',
-    name: 'Rose & Bloom Feed',
-    price: 26,
-    category: 'garden',
-    image: '/images/rose.jpg',
-    short: 'Granular, with magnesium for colour',
+    slug: 'npk-22-6-13',
+    name: 'NPK 22:6:13',
+    price: 2550,
+    category: 'fertilizer',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Vegetative blend, 25 and 50 kg',
     description:
-      'Balanced granular feed with extra magnesium, which is what roses quietly run out of. More buds, deeper colour, and fewer of the yellowing leaves that give it away.',
-    details: ['Covers 40 m² of border', 'Two feeds a season, March and June', 'Includes magnesium and sulphur'],
+      'A nitrogen-forward blend for the stretch when a crop is building leaf and stem: cereals before tillering, leafy vegetables, and young coffee and tea. Less phosphorus than a planting blend, more of the nitrogen the plant is hungry for.',
+    details: ['Packed in 25 kg and 50 kg sacks', 'High nitrogen for leaf and stem', 'Best as a first top-dressing'],
     materials:
-      'Scatter 70 g per m² around the drip line, avoiding the stems, and work it lightly into the surface. Water in well. Stop feeding at the end of July so growth can harden before winter.',
-    options: { name: 'Size', values: [{ label: '1.5 kg', price: 26 }, { label: '4 kg', price: 58 }] },
-    featured: true,
+      'Apply 100 to 200 kg per hectare as the first top-dressing, banded or broadcast between the rows. Keep granules off wet leaves and water in after application.',
+    options: { name: 'Size', values: [{ label: '25 kg', price: 2550 }, { label: '50 kg', price: 4800 }] },
   },
   {
-    slug: 'citrus-fruit-feed',
-    name: 'Citrus & Fruit Feed',
-    price: 31,
-    category: 'garden',
-    image: '/images/citrus.jpg',
-    badge: 'New',
-    short: 'Acid-loving blend, 2 kg tin',
+    slug: 'npk-26-6-6',
+    name: 'NPK 26:6:6',
+    price: 4700,
+    category: 'fertilizer',
+    image: '/images/micro-nutrients.jpg',
+    short: 'High-nitrogen top dressing, 50 kg',
     description:
-      'Formulated for plants that sulk in alkaline soil: citrus, blueberries, camellias and rhododendrons. It feeds and gently acidifies at the same time.',
-    details: ['Covers 30 m² or eight large pots', 'Feeds March to August', 'Includes chelated iron'],
+      'The strongest nitrogen blend on the list, for pasture, maize and cereals that are growing hard and starting to pale. Fast, and easy to overdo, so measure it rather than guessing.',
+    details: ['50 kg sack', 'Highest nitrogen blend in the range', 'For established, actively growing crops'],
     materials:
-      'For pots, use 15 g per 10 litres of compost every six weeks. In open ground, scatter 50 g per m² in spring and again in midsummer, then mulch.',
-    options: { name: 'Size', values: [{ label: '1 kg', price: 31 }, { label: '2 kg', price: 54 }] },
+      'Apply 100 to 150 kg per hectare, split across two passes if the rate is high. Do not apply to waterlogged ground or within a week of heavy rain, and keep it off the leaves.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 4700 }] },
   },
   {
-    slug: 'seaweed-liquid-feast',
-    name: 'Seaweed Liquid Feast',
-    price: 24,
-    category: 'liquid',
-    image: '/images/seaweed.jpg',
+    slug: 'siri-planta',
+    name: 'Siri Planta',
+    price: 5300,
+    category: 'fertilizer',
+    image: '/images/siri-planta-2.jpg',
+    short: 'Horticultural planting blend, 50 kg',
+    description:
+      'A planting blend built for horticultural crops: tomatoes, onions, capsicum and French beans. It gives the transplant a strong start in the nursery bed and through the first month in the field.',
+    details: ['50 kg sack', 'For horticultural planting and transplanting', 'Improves establishment in the nursery'],
+    materials:
+      'Mix into the nursery medium at 1 kg per wheelbarrow of soil, or band 200 kg per hectare at transplanting. Water the seedlings in well after planting out.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 5300 }] },
+  },
+  {
+    slug: 'siri-top',
+    name: 'Siri Top',
+    price: 1080,
+    category: 'fertilizer',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Top-dressing fertilizer, 10 to 50 kg',
+    description:
+      'A top-dressing blend for the weeks after establishment, when the crop has its roots down and wants nitrogen to keep going. Sold in 10 kg for small plots as well as the 50 kg sack.',
+    details: ['Packed in 10 kg, 25 kg and 50 kg', 'For cereals, vegetables and fodder crops', 'Apply to dry ground, then water in'],
+    materials:
+      'Broadcast evenly between the rows at 100 to 150 kg per hectare and water in. One split at tillering, a second at stem elongation on a heavy crop.',
+    options: { name: 'Size', values: [{ label: '10 kg', price: 1080 }, { label: '25 kg', price: 2450 }, { label: '50 kg', price: 4700 }] },
+  },
+  {
+    slug: 'siri-tunda',
+    name: 'Siri Tunda',
+    price: 1080,
+    category: 'fertilizer',
+    image: '/images/crop-fertilizer.jpg',
     badge: 'Bestseller',
-    short: 'Cold-pressed kelp, 500 ml',
+    short: 'Fruiting and grain-fill blend',
     description:
-      'Cold-pressed Ascophyllum nodosum, nothing else added. Not a heavy feed — a tonic that keeps roots working and helps plants shrug off heat, transplanting and dry spells.',
-    details: ['Makes 100 litres at the standard dilution', 'Useful every two weeks through summer', 'Suitable for seedlings and established plants'],
+      'A potassium-rich blend for the second half of the season: flowering, fruit set and grain fill. It is the fertilizer that turns a healthy plant into a full one, in tomatoes, bananas and cereals alike.',
+    details: ['Packed in 10 kg, 25 kg and 50 kg', 'High potassium for fruit and grain', 'Apply at flowering and again at fruit set'],
     materials:
-      'Dilute 5 ml per litre and water on every fortnight, in the evening so leaves dry before dark. Use as a dip for bare roots before planting out.',
-    options: { name: 'Size', values: [{ label: '500 ml', price: 24 }, { label: '1 litre', price: 42 }] },
+      'Band 100 to 200 kg per hectare at flowering and repeat at fruit set. Keep it 10 cm from the stem on young plants and water in afterwards.',
+    options: { name: 'Size', values: [{ label: '10 kg', price: 1080 }, { label: '25 kg', price: 2750 }, { label: '50 kg', price: 5300 }] },
     featured: true,
   },
   {
-    slug: 'liquid-lawn-tonic',
-    name: 'Liquid Lawn Tonic',
-    price: 29,
-    category: 'liquid',
-    image: '/images/liquid.jpg',
-    short: 'Hose-end bottle, greens in a week',
+    slug: 'calci-topper',
+    name: 'Calci-Topper',
+    price: 4500,
+    category: 'fertilizer',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Calcium top-dressing, 50 kg',
     description:
-      'A fast-acting liquid feed for when the lawn needs to look right by the weekend. Attaches straight to the hose and covers 200 m² in one pass.',
-    details: ['Covers up to 200 m²', 'Visible colour within seven days', 'Apply April to September'],
+      'A calcium top-dressing for soils that have gone sour and crops that show it: blossom-end rot in tomatoes, hollow heart in brassicas, weak stems in cereals. It feeds the plant and lifts the pH a little at the same time.',
+    details: ['50 kg sack', 'Calcium with a gentle liming effect', 'For tomatoes, brassicas and cereals'],
     materials:
-      'Clip the bottle to a hose, set the dial to the marked rate and walk at an even pace across the lawn in strips. Water the lawn lightly beforehand so the feed does not sit on dry blades.',
-    options: { name: 'Size', values: [{ label: '1 litre', price: 29 }, { label: '2 litres', price: 52 }] },
+      'Broadcast 200 to 300 kg per hectare before planting or between rows early in the season, then water in. Do not mix with phosphate fertilizers in the same pass.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 4500 }] },
   },
+
+  // Water-soluble powders
   {
-    slug: 'organic-compost-blend',
-    name: 'Organic Compost Blend',
-    price: 22,
-    category: 'organic',
-    image: '/images/compost.jpg',
-    short: 'Certified organic, 30 litre sack',
+    slug: 'suregrow-standard-20-20-20',
+    name: 'Suregrow Standard 20:20:20',
+    price: 150,
+    category: 'soluble',
+    image: '/images/water-soluble.jpg',
+    badge: 'Bestseller',
+    short: 'All-round soluble powder',
     description:
-      'Green waste composted hot for twelve weeks, then screened to 10 mm. It is the cheapest way to put organic matter and slow nitrogen back into a bed that has been worked too hard.',
-    details: ['30 litre sack, roughly 18 kg', 'Certified organic for edible crops', 'Screened to 10 mm, no weed seeds'],
+      'The all-round water-soluble powder: equal parts N, P and K that dissolve clear for drip lines, knapsacks and fertigation. The one to keep on the shelf for crops you have not tested.',
+    details: ['250 g, 500 g and 1 kg packs', 'Fully soluble, no residue in drip lines', 'For fertigation and foliar spraying'],
     materials:
-      'Spread a 5 cm layer over the bed in autumn or early spring and let the worms take it down. For new beds, fork a 10 cm layer into the top 20 cm of soil.',
-    options: { name: 'Size', values: [{ label: '30 litres', price: 22 }, { label: '60 litres', price: 38 }] },
+      'Dissolve 2 to 3 g per litre of water for foliar work, or 1 kg per 1 000 litres through the drip. Stir until clear before spraying and use the same day.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 150 }, { label: '500 g', price: 230 }, { label: '1 kg', price: 450 }] },
     featured: true,
   },
   {
-    slug: 'worm-castings',
-    name: 'Worm Castings 5 L',
-    price: 27,
-    category: 'organic',
-    image: '/images/castings.jpg',
-    badge: 'Low stock',
-    short: 'Pure castings, no filler',
+    slug: 'suregrow-high-nitrogen',
+    name: 'Suregrow High Nitrogen',
+    price: 150,
+    category: 'soluble',
+    image: '/images/high nitrogen.jpg',
+    short: 'Soluble N for leafy growth',
     description:
-      'Pure vermicompost from a single farm in the valley: fine, dark and alive with the microbial life that makes seed raising easy. Nothing blended in to bulk it out.',
-    details: ['5 litre sack, about 4 kg', 'Use at 20 percent in seed mix', 'Certified organic'],
+      'A nitrogen-heavy soluble powder for the leaf-building stage, or to pull a pale crop back on its feet. Dissolves clean, so it goes through a knapsack or a drip line without blocking emitters.',
+    details: ['250 g, 500 g and 1 kg packs', 'For vegetative growth and recovery', 'Dissolves clear for fertigation'],
     materials:
-      'Mix one part castings to four parts compost for seed raising, or top-dress 2 cm around established plants. A handful in the planting hole is enough for a tomato.',
-    options: { name: 'Size', values: [{ label: '5 litres', price: 27 }, { label: '10 litres', price: 48 }] },
+      'Apply 2 to 3 g per litre as a foliar spray every 10 to 14 days, or 1 kg per 1 000 litres through drip. Spray early morning or late evening, never in full sun.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 150 }, { label: '500 g', price: 230 }, { label: '1 kg', price: 450 }] },
   },
   {
-    slug: 'clay-buster',
-    name: 'Clay-Buster Soil Conditioner',
-    price: 38,
-    category: 'soil',
-    image: '/images/soil.jpg',
-    short: 'Granular gypsum, 10 kg',
+    slug: 'suregrow-high-calcium',
+    name: 'Suregrow High Calcium',
+    price: 150,
+    category: 'soluble',
+    image: '/images/high calsium.jpg',
+    short: 'Soluble calcium for firm fruit',
     description:
-      'Granular gypsum that opens up heavy clay without changing the pH. Water stops pooling on the surface and roots stop turning sideways at the first hard layer.',
-    details: ['Covers 50 m² at 200 g per m²', 'Does not raise or lower pH', 'Safe for established plants'],
+      'For crops that lose fruit to calcium: tomatoes with black bottoms, capsicum with soft ends, apples that bitter-pit in store. Calcium moves slowly in the plant, so little and often beats one big dose.',
+    details: ['250 g, 500 g and 1 kg packs', 'Fights blossom-end rot and poor storage', 'Spray from flowering onwards'],
     materials:
-      'Scatter 200 g per m² in autumn and let the winter rain carry it down. It takes a season to work. Repeat annually for three years on badly compacted ground.',
-    options: { name: 'Size', values: [{ label: '5 kg', price: 38 }, { label: '10 kg', price: 68 }] },
+      'Spray 2 g per litre every 10 days from first flower until the fruit is set, wetting the undersides of the leaves. Do not tank-mix with phosphate or sulphate products.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 150 }, { label: '500 g', price: 230 }, { label: '1 kg', price: 450 }] },
+  },
+  {
+    slug: 'suregrow-high-potassium',
+    name: 'Suregrow High Potassium',
+    price: 150,
+    category: 'soluble',
+    image: '/images/soluble.jpg',
+    short: 'Soluble K for fruit and grain',
+    description:
+      'A potassium powder for the finishing stage, when sugar, size and shelf life are being decided. Use it once the crop has set and keep going until the last pick.',
+    details: ['250 g, 500 g and 1 kg packs', 'For fruit fill, sugar and shelf life', 'Suits tomatoes, bananas and grapes'],
+    materials:
+      'Spray 2 to 3 g per litre every 10 to 14 days from fruit set, or fertigate at 1 kg per 1 000 litres. Stop two weeks before harvest on leafy crops.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 150 }, { label: '500 g', price: 230 }, { label: '1 kg', price: 450 }] },
+  },
+  {
+    slug: 'suregrow-high-phosphorus',
+    name: 'Suregrow High Phosphorus',
+    price: 150,
+    category: 'soluble',
+    image: '/images/soluble.jpg',
+    short: 'Soluble P for roots and flowers',
+    description:
+      'A phosphorus-forward powder for rooting, transplant recovery and flower initiation. The pack to reach for when a crop sits still after planting out.',
+    details: ['250 g, 500 g and 1 kg packs', 'For root development and flowering', 'Useful after transplanting'],
+    materials:
+      'Water in at 2 g per litre immediately after transplanting, or spray the foliage every 10 days through flowering. Do not mix with calcium products.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 150 }, { label: '500 g', price: 230 }, { label: '1 kg', price: 450 }] },
+  },
+
+  // Foliar liquids
+  {
+    slug: 'calmagzinc',
+    name: 'Calmagzinc',
+    price: 130,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    badge: 'Bestseller',
+    short: 'Calcium, magnesium and zinc',
+    description:
+      'One liquid for the three deficiencies that look alike in the field: pale young leaves, yellowing between the veins, and fruit that rots at the tip. A litre covers a hectare of knapsack work.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Calcium, magnesium and chelated zinc', 'For vegetables, fruit and coffee'],
+    materials:
+      'Dilute 3 ml per litre and spray the foliage every 14 days through active growth. Use a clean knapsack and do not tank-mix with alkaline products.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
+    featured: true,
+  },
+  {
+    slug: 'macro-pro',
+    name: 'Macro-Pro',
+    price: 130,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Balanced macro foliar feed',
+    description:
+      'A balanced macro feed for a crop that needs a general lift rather than a specific correction. The everyday foliar for horticulture, applied between soil feeds.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Balanced nitrogen, phosphorus and potassium', 'Safe on young transplants'],
+    materials:
+      'Mix 5 ml per litre of water and spray to run-off every two weeks. Apply in the evening so the leaves dry before dark, and water the soil first if it is dry.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
+  },
+  {
+    slug: 'magbozinc',
+    name: 'Magbozinc',
+    price: 175,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Magnesium, boron and zinc',
+    description:
+      'Magnesium with boron and zinc, for the mid-season slump: leaves yellowing between the veins, flowers dropping, and fruit setting poorly. Common on sandy soils and after heavy leaching rain.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Corrects magnesium, boron and zinc shortage', 'For tomatoes, citrus and avocado'],
+    materials:
+      'Dilute 4 ml per litre and spray every 14 days from flowering. Spray in the evening; boron is easy to overdo, so do not exceed the stated rate.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 175 }, { label: '250 ml', price: 350 }, { label: '500 ml', price: 570 }, { label: '1 litre', price: 1100 }] },
+  },
+  {
+    slug: 'maximizer',
+    name: 'Maximizer',
+    price: 240,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Broad-spectrum foliar boost',
+    description:
+      'The strongest foliar on the list: macro elements with a full trace package, for high-value crops under drip and heavy picking. Costs more per litre and is dosed lighter than the rest of the range.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Macro and trace elements together', 'For high-value horticultural crops'],
+    materials:
+      'Dilute 2.5 ml per litre and spray every 10 to 14 days during flowering and fruit fill. Keep out of direct sun and do not apply within a week of harvest.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 240 }, { label: '250 ml', price: 450 }, { label: '500 ml', price: 850 }, { label: '1 litre', price: 1700 }] },
+  },
+  {
+    slug: 'starter-plus',
+    name: 'Starter Plus',
+    price: 130,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Phosphorus starter for transplants',
+    description:
+      'A phosphorus-led starter feed for the week a seedling goes into the field. It shortens the stall after transplanting and gets new roots out into the bed.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'For transplanting and early rooting', 'Suits vegetables, tobacco and flowers'],
+    materials:
+      'Dip bare roots before planting, or spray 4 ml per litre over the foliage within a day of transplanting. Repeat once a week later if the crop is still pale.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
+  },
+  {
+    slug: 'sure-k',
+    name: 'Sure K',
+    price: 130,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Liquid potassium for fruit fill',
+    description:
+      'Liquid potassium for the weeks when fruit is sizing and grain is filling. It keeps the plant working when the soil cannot supply potassium fast enough, and improves how the crop stores.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'High-potassium foliar', 'Apply at fruit set and grain fill'],
+    materials:
+      'Spray 4 ml per litre every 10 days from fruit set until two weeks before harvest. Do not mix with calcium sprays in the same tank.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
+  },
+  {
+    slug: 'vegetative-plus',
+    name: 'Vegetative Plus',
+    price: 130,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Nitrogen foliar for leaf growth',
+    description:
+      'A nitrogen foliar for the leaf-building weeks, when a crop is working through its vegetative stage and wants a quick top-up between soil feeds.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Nitrogen with supporting trace elements', 'For leafy crops and young plants'],
+    materials:
+      'Dilute 5 ml per litre and spray every 10 to 14 days through vegetative growth. Stop once the crop starts flowering so the energy goes into fruit.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
+  },
+  {
+    slug: 'tuber-master',
+    name: 'Tuber Master',
+    price: 1750,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Potato and root-crop foliar, 1 litre',
+    description:
+      'A foliar built for potatoes and root crops, aimed at the bulking stage when the tuber is doing the work. One litre is enough for a hectare of spraying.',
+    details: ['1 litre bottle', 'For potatoes, carrots and beetroot', 'Apply at tuber initiation and bulking'],
+    materials:
+      'Spray 5 ml per litre at tuber initiation and again three weeks later, wetting the full canopy. Do not apply to water-stressed crops; irrigate first.',
+    options: { name: 'Size', values: [{ label: '1 litre', price: 1750 }] },
+    featured: true,
+  },
+  {
+    slug: 'sure-calcia',
+    name: 'Sure Calcia',
+    price: 150,
+    category: 'foliar',
+    image: '/images/foliar.jpg',
+    short: 'Liquid calcium for firm fruit',
+    description:
+      'Liquid calcium in a form the leaf can take up, for crops that keep losing fruit to calcium shortage despite lime in the soil. Sprayed on the fruit, not just the leaf.',
+    details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Liquid calcium for fruit quality', 'For tomatoes, capsicum and apples'],
+    materials:
+      'Spray 3 ml per litre from the first flower, repeating every 10 days, and direct the spray at the fruit clusters. Do not tank-mix with phosphate or sulphate products.',
+    options: { name: 'Size', values: [{ label: '100 ml', price: 150 }, { label: '250 ml', price: 300 }, { label: '500 ml', price: 450 }, { label: '1 litre', price: 750 }] },
+  },
+
+  // Livestock, dairy and feed additives
+  {
+    slug: 'maziwa-sachet',
+    name: 'Maziwa Milk Replacer (Sachet)',
+    price: 140,
+    category: 'livestock',
+    image: '/images/maziwa.jpg',
+    short: 'Calf milk replacer, sealed sachet',
+    description:
+      'Maziwa milk replacer in sealed sachets, so a small herd can open one pack at a time and keep the rest dry. Mixed warm, it carries a calf through the weaning period without pulling milk out of the tank.',
+    details: ['1 kg and 2 kg sealed sachets', 'For calves from one week old', 'Mixes with clean warm water'],
+    materials:
+      'Mix to the rate on the sachet with water at body temperature and feed twice a day. Introduce it over three days alongside milk, and wash the buckets after every feed.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 140 }, { label: '2 kg', price: 275 }] },
+    featured: true,
+  },
+  {
+    slug: 'maziwa-bucket',
+    name: 'Maziwa Milk Replacer (Bucket)',
+    price: 220,
+    category: 'livestock',
+    image: '/images/maziwa.jpg',
+    short: 'Milk replacer, 2 to 20 kg bucket',
+    description:
+      'The same Maziwa replacer in a resealable bucket for dairy units rearing more than a few calves. The lid keeps moisture out between feeds and the bucket stacks on the shelf.',
+    details: ['2 kg, 6 kg, 12 kg and 20 kg buckets', 'Resealable, moisture-proof pack', 'For dairy and beef calves'],
+    materials:
+      'Mix to the rate on the bucket with warm water and feed twice daily. Keep the lid closed, store off the floor, and use the opened bucket within eight weeks.',
+    options: { name: 'Size', values: [{ label: '2 kg', price: 220 }, { label: '6 kg', price: 420 }, { label: '12 kg', price: 800 }, { label: '20 kg', price: 1530 }] },
+  },
+  {
+    slug: 'surelick-nyama',
+    name: 'Surelick Nyama',
+    price: 95,
+    category: 'livestock',
+    image: '/images/nyama.jpg',
+    badge: 'Bestseller',
+    short: 'Beef cattle mineral lick',
+    description:
+      'The mineral lick for cattle being finished for beef. It keeps steers eating dry-season grass, and it is the pack most often loaded onto a lorry heading up-country.',
+    details: ['Packed 1 kg to 50 kg', 'For steers, heifers and dry cows', 'Free-choice, with clean water alongside'],
+    materials:
+      'Offer free-choice in a covered trough or lick block holder and top up twice a week. Never let animals take it without water; salt poisoning comes from a dry trough, not the lick.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 95 }, { label: '2 kg', price: 170 }, { label: '5 kg', price: 300 }, { label: '10 kg', price: 500 }, { label: '20 kg', price: 800 }, { label: '50 kg', price: 1930 }] },
+    featured: true,
+  },
+  {
+    slug: 'surelick-joto',
+    name: 'Surelick Joto',
+    price: 170,
+    category: 'livestock',
+    image: '/images/joto.jpg',
+    short: 'Mineral lick for hot weather',
+    description:
+      'A lick for hot, humid months, when cattle sweat out sodium and potassium faster than they take them in and go off their feed in the middle of the day.',
+    details: ['1 kg and 2 kg packs', 'For hot, humid conditions', 'Replaces sodium lost to sweating'],
+    materials:
+      'Offer free-choice in the shade and refresh the water trough daily. In extreme heat, split the offering into two smaller troughs so shy animals get to it.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 170 }, { label: '2 kg', price: 270 }] },
+  },
+  {
+    slug: 'surelick-dry',
+    name: 'Surelick Dry',
+    price: 150,
+    category: 'livestock',
+    image: '/images/dry.jpg',
+    short: 'Dry-season survival lick',
+    description:
+      'For the long dry spell, when grazing is stalky and low in minerals and animals start losing condition. Keeps rumen function going until the rains come.',
+    details: ['1 kg and 2 kg packs', 'For dry-season grazing', 'Supports condition through the dry spell'],
+    materials:
+      'Offer free-choice and keep water within reach at all times. Do not restrict the lick to stretch a bag; animals regulate their own intake when water is available.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 150 }, { label: '2 kg', price: 250 }] },
+  },
+  {
+    slug: 'surelick-ndama',
+    name: 'Surelick Ndama',
+    price: 150,
+    category: 'livestock',
+    image: '/images/ndama.jpg',
+    short: 'Calf mineral lick',
+    description:
+      'A gentler mineral lick for calves, from the first weeks through weaning. Built for the animals that cannot take a strong adult lick without scouring.',
+    details: ['1 kg and 2 kg packs', 'For calves and weaners', 'Milder mineral concentration'],
+    materials:
+      'Offer a small amount in a clean calf trough from two weeks old, alongside hay and water. Refuse to let calves lick the adult trough, where the concentration is too high.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 150 }, { label: '2 kg', price: 250 }] },
+  },
+  {
+    slug: 'surelick-mbuzi',
+    name: 'Surelick Mbuzi',
+    price: 150,
+    category: 'livestock',
+    image: '/images/mbuzi.jpg',
+    short: 'Goat and sheep mineral lick',
+    description:
+      'A mineral lick for goats and sheep, balanced for smaller stock that browse rather than graze. Useful through pregnancy and the first weeks of lactation.',
+    details: ['1 kg and 2 kg packs', 'For goats and sheep', 'Suits browsing and zero-grazing systems'],
+    materials:
+      'Hang a lick block at head height in the pen or offer loose mineral in a wooden trough. Keep fresh water available and remove a block that has been soiled.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 150 }, { label: '2 kg', price: 250 }] },
+  },
+  {
+    slug: 'piggy-pro',
+    name: 'Piggy Pro',
+    price: 150,
+    category: 'livestock',
+    image: '/images/piggy.jpg',
+    short: 'Pig and sow mineral premix',
+    description:
+      'A mineral premix for pigs, formulated for the sow in gestation and the weaner coming off milk. Mixed through the ration rather than fed loose.',
+    details: ['1 kg pack', 'For sows, weaners and growers', 'Mix through the feed ration'],
+    materials:
+      'Mix 2 kg per tonne of finished feed, building up through the mixer so it is distributed evenly. Store sealed; the pack is enough for half a tonne at the lower rate.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 150 }] },
+  },
+  {
+    slug: 'mdcp',
+    name: 'MDCP',
+    price: 95,
+    category: 'livestock',
+    image: '/images/stock kick.jpg',
+    short: 'Feed-grade phosphorus and calcium',
+    description:
+      'Mono-dicalcium phosphate for building calcium and phosphorus into dairy, poultry and pig rations. Sold in small packs for mixing on the farm, not only by the sack.',
+    details: ['250 g, 500 g and 1 kg packs', 'Feed-grade calcium and phosphorus', 'For custom-mixed rations'],
+    materials:
+      'Add 1 to 2 percent of the finished ration, weighed rather than scooped by eye, and mix thoroughly. Keep dry and sealed; damp MDCP sets into lumps.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 95 }, { label: '500 g', price: 130 }, { label: '1 kg', price: 190 }] },
+  },
+  {
+    slug: 'epsom-salt',
+    name: 'Epsom Salt',
+    price: 70,
+    category: 'livestock',
+    image: '/images/stock kick.jpg',
+    short: 'Magnesium sulphate, 100 g to 1 kg',
+    description:
+      'Magnesium sulphate for the animal that goes down after calving, and for mixing magnesium into a ration where grazing is short of it. The small packs suit a single animal.',
+    details: ['100 g, 250 g, 500 g and 1 kg packs', 'Feed and veterinary grade', 'For hypomagnesaemia and ration mixing'],
+    materials:
+      'Dissolve in water for drenching at the rate your vet advises, or mix into the ration. Do not drench an animal that cannot swallow, and keep the pack sealed.',
+    options: { name: 'Size', values: [{ label: '100 g', price: 70 }, { label: '250 g', price: 115 }, { label: '500 g', price: 140 }, { label: '1 kg', price: 190 }] },
+  },
+  {
+    slug: 'kaolin',
+    name: 'Kaolin',
+    price: 115,
+    category: 'livestock',
+    image: '/images/stock kick.jpg',
+    short: 'Fine clay, 100 g to 1 kg',
+    description:
+      'Fine white kaolin clay, used to settle a scouring animal and as an inert carrier when mixing small quantities of minerals. Also used as a spray carrier in horticulture.',
+    details: ['100 g, 250 g, 500 g and 1 kg packs', 'Fine, screened white clay', 'For gut settling and as a carrier'],
+    materials:
+      'Mix into a drench or feed at the rate your vet advises. As a carrier, blend it with the active ingredient until the colour is even before adding to the batch.',
+    options: { name: 'Size', values: [{ label: '100 g', price: 120 }, { label: '250 g', price: 115 }, { label: '500 g', price: 150 }, { label: '1 kg', price: 200 }] },
+  },
+  {
+    slug: 'heater-booster',
+    name: 'Heater Booster',
+    price: 180,
+    category: 'livestock',
+    image: '/images/stock kick.jpg',
+    short: 'Heat and breeding support, 250 g',
+    description:
+      'A 250 g pack for cows that come on heat quietly or late, and for the breeding herd at the start of a service period. Given at the first sign, and again twelve hours later.',
+    details: ['250 g pack', 'For silent or delayed heat', 'For the breeding herd'],
+    materials:
+      'Give one 250 g pack as a drench at the first sign of heat and repeat after twelve hours. Record the date; if heat is still silent next cycle, have the cow checked.',
+    options: { name: 'Size', values: [{ label: '250 g', price: 180 }] },
+  },
+  {
+    slug: 'mr-conditioner',
+    name: 'MR Conditioner',
+    price: 450,
+    category: 'livestock',
+    image: '/images/conditioner.jpg',
+    short: 'Milk replacer conditioner, 1 kg',
+    description:
+      'A 1 kg conditioner mixed into milk replacer when calves scour after a change of feed. It settles the gut so the calf keeps growing through the change.',
+    details: ['1 kg pack', 'For calves on milk replacer', 'Mix into the feed, not the water'],
+    materials:
+      'Stir 20 g into each feed for three to five days, or as your vet advises. Keep the calf on the same replacer through the treatment so only one thing changes at a time.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 450 }] },
+  },
+
+  // Lime and gypsum
+  {
+    slug: 'granulated-lime',
+    name: 'Granulated Lime',
+    price: 1850,
+    category: 'lime',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Fast-acting lime, 50 kg',
+    description:
+      'Granulated lime that spreads through a fertilizer spinner and starts lifting pH within weeks, rather than the months ground limestone takes. For correcting a field between seasons.',
+    details: ['50 kg sack', 'Spreads through a standard spinner', 'Faster acting than ground limestone'],
+    materials:
+      'Spread 500 kg to 1 tonne per hectare and work it into the top 10 cm. Do not apply in the same pass as nitrogen fertilizer; leave two weeks between them.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 1850 }] },
+    featured: true,
+  },
+  {
+    slug: 'agricultural-lime',
+    name: 'Agricultural Lime',
+    price: 650,
+    category: 'lime',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Ground limestone, 50 kg',
+    description:
+      'Ground limestone for raising soil pH over a season. The cheapest way to correct acidity, if you can apply it a season ahead of the crop and work it in.',
+    details: ['50 kg sack', 'Raises pH slowly and steadily', 'Apply a season ahead of planting'],
+    materials:
+      'Broadcast 1 to 2 tonnes per hectare on the basis of a soil test and work it into the topsoil. Apply before the rains so the pH has moved by planting time.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 650 }] },
+  },
+  {
+    slug: 'agricultural-gypsum',
+    name: 'Agricultural Gypsum',
+    price: 1350,
+    category: 'lime',
+    image: '/images/crop-fertilizer.jpg',
+    short: 'Calcium sulphate, 50 kg',
+    description:
+      'Agricultural gypsum adds calcium and sulphur without shifting pH, and opens up sodic clay so water soaks in instead of running off. For ground that has been irrigated too long.',
+    details: ['50 kg sack', 'Calcium and sulphur, no pH change', 'Improves structure in sodic clay'],
+    materials:
+      'Spread 1 to 2 tonnes per hectare and irrigate in. On sodic patches, treat the worst areas first and retest after one season before repeating.',
+    options: { name: 'Size', values: [{ label: '50 kg', price: 1350 }] },
+  },
+
+  // Salts
+  {
+    slug: 'common-salt-coarse',
+    name: 'Common Salt (Coarse)',
+    price: 30,
+    category: 'salt',
+    image: '/images/stock kick.jpg',
+    short: 'Coarse crystals, 1 kg to 50 kg',
+    description:
+      'Coarse common salt for stock feed and general farm use. The bigger crystals dissolve more slowly, so a handful in the trough lasts instead of sinking to the bottom in one go.',
+    details: ['1 kg, 2 kg, 5 kg, 10 kg, 20 kg and 50 kg', 'Coarse, free-flowing crystal', 'For feed mixing and stock licks'],
+    materials:
+      'Mix into feed or mineral meal at the rate your nutritionist advises, and keep fresh water alongside at all times. Store sealed and dry — salt draws moisture and sets hard.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 30 }, { label: '2 kg', price: 50 }, { label: '5 kg', price: 120 }, { label: '10 kg', price: 200 }, { label: '20 kg', price: 410 }, { label: '50 kg', price: 800 }] },
+    featured: true,
+  },
+  {
+    slug: 'common-salt-fine',
+    name: 'Common Salt (Fine)',
+    price: 30,
+    category: 'salt',
+    image: '/images/stock kick.jpg',
+    short: 'Fine milled salt, 1 kg to 50 kg',
+    description:
+      'Fine common salt, milled small enough to blend evenly through feed and mineral premixes. The same salt as the coarse grade, only faster to dissolve and easier to mix.',
+    details: ['1 kg, 2 kg, 5 kg, 10 kg, 20 kg and 50 kg', 'Fine, evenly milled crystal', 'Blends through premixes without settling'],
+    materials:
+      'Weigh it into the mix rather than scooping by eye, and keep fresh water available. Store sealed and off the floor; a damp pack sets into a block.',
+    options: { name: 'Size', values: [{ label: '1 kg', price: 30 }, { label: '2 kg', price: 50 }, { label: '5 kg', price: 120 }, { label: '10 kg', price: 200 }, { label: '20 kg', price: 410 }, { label: '50 kg', price: 800 }] },
   },
 ]
 
 export const bySlug = (slug: string) => products.find((p) => p.slug === slug)
 export const featured = products.filter((p) => p.featured)
-export const newArrivals = products.slice(0, 4)
+
+const pick = (...slugs: string[]) => slugs.map((slug) => bySlug(slug)!).filter(Boolean)
+export const newArrivals = pick('dap-plus', 'suregrow-standard-20-20-20', 'calmagzinc', 'surelick-nyama')
 
 /** The price of one pack, falling back to the starting price when no pack matches. */
 export const priceFor = (product: Product, label?: string) =>
@@ -216,4 +641,6 @@ export const priceFor = (product: Product, label?: string) =>
 export const hasPriceRange = (product: Product) =>
   !!product.options && new Set(product.options.values.map((v) => v.price)).size > 1
 
-export const FREE_SHIPPING_AT = 75
+// Prices in Kenyan shillings.
+export const FREE_SHIPPING_AT = 10000
+export const SHIPPING_FEE = 1000

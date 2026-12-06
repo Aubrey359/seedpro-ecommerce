@@ -9,29 +9,31 @@ const columns = [
   {
     title: 'Shop',
     links: [
-      ['All fertilizers', '/shop'],
-      ['Lawn care', '/shop?category=lawn'],
-      ['Plant food', '/shop?category=garden'],
-      ['Liquids', '/shop?category=liquid'],
-      ['Organic', '/shop?category=organic'],
+      ['All products', '/shop'],
+      ['Field grade fertilizers', '/shop?category=fertilizer'],
+      ['Water-soluble NPK', '/shop?category=soluble'],
+      ['Foliar liquid fertilizers', '/shop?category=foliar'],
+      ['Animal supplements', '/shop?category=livestock'],
+      ['Soil conditioners', '/shop?category=lime'],
+      ['Salts', '/shop?category=salt'],
     ],
   },
   {
-    title: 'Help',
+    title: 'Contact',
     links: [
-      ['Shipping', '/about'],
-      ['Returns and guarantee', '/about'],
-      ['Application guides', '/about'],
-      ['Contact', '/about'],
+      ['+254 719 332 102', 'tel:+254719332102'],
+      ['info@seedpro.co.ke', 'mailto:info@seedpro.co.ke'],
+      ['WhatsApp chat', 'https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20to%20know%20more%20about%3A'],
+      ['Kabati, Muranga County', '/about'],
     ],
   },
   {
-    title: 'SeedPro',
+    title: 'Seed Pro Africa',
     links: [
-      ['Our story', '/about'],
-      ['Field trials', '/about'],
-      ['Stockists', '/about'],
-      ['Wholesale', '/about'],
+      ['About us', '/about'],
+      ['Our products', '/shop'],
+      ['Latest news', '/about'],
+      ['Contact us', '/about'],
     ],
   },
 ]
@@ -52,12 +54,12 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-24 border-t border-line">
+    <footer className="mt-24 border-t-2 border-brown bg-brown-soft/40">
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div className="max-w-md">
-            <h2 className="font-display text-[36px] leading-[1.05]">A month in the garden, from our trial plots</h2>
-            <p className="mt-3 text-[15px] text-muted">What to feed and when, written by the people who blend it. This demo does not save addresses or send email.</p>
+            <h2 className="font-display text-[36px] leading-[1.05]">Get in touch with Seed Pro Africa</h2>
+            <p className="mt-3 text-[15px] text-muted">Call +254 719 332 102, email info@seedpro.co.ke, or WhatsApp us. Mon – Fri, 8:00 am to 5:00 pm. This demo does not save addresses or send email.</p>
             {state === 'done' ? (
               <p className="mt-6 inline-flex h-12 items-center rounded-control bg-surface-2 px-5 text-[15px]">Demo complete. No subscription was saved.</p>
             ) : (
@@ -66,7 +68,7 @@ export function Footer() {
                   Email
                 </label>
                 <input id="newsletter" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputClass} />
-                <button type="submit" aria-label="Subscribe" disabled={state === 'sending'} className="grid size-12 shrink-0 place-items-center rounded-control bg-fg text-bg transition-colors hover:bg-[#33302b]">
+                <button type="submit" aria-label="Subscribe" disabled={state === 'sending'} className="slant-btn grid size-12 shrink-0 place-items-center bg-brown text-white transition-colors hover:bg-brown-strong">
                   <ArrowRight className="size-4" />
                 </button>
               </form>
@@ -80,9 +82,15 @@ export function Footer() {
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(([label, to]) => (
                     <li key={label}>
-                      <Link to={to} className="text-[14px] text-muted transition-colors hover:text-fg">
-                        {label}
-                      </Link>
+                      {/^https?:|^tel:|^mailto:/.test(to) ? (
+                        <a href={to} className="text-[14px] text-muted transition-colors hover:text-fg" target={to.startsWith('http') ? '_blank' : undefined} rel={to.startsWith('http') ? 'noreferrer' : undefined}>
+                          {label}
+                        </a>
+                      ) : (
+                        <Link to={to} className="text-[14px] text-muted transition-colors hover:text-fg">
+                          {label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -91,8 +99,8 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-16 flex flex-col-reverse items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
-          <p className="text-[13px] text-faint">© {new Date().getFullYear()} SeedPro. Fertilizer, made plainly.</p>
-          <Logo className="text-muted" />
+          <p className="text-[13px] text-faint">© {new Date().getFullYear()} Seed Pro Africa Ltd. Premium fertilizers for Kenyan farms.</p>
+          <Logo imgClassName="h-16" />
         </div>
       </Container>
     </footer>

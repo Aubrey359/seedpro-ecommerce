@@ -4,11 +4,13 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { FREE_SHIPPING_AT } from '../../data/products'
-import { money, useCart } from '../lib/cart'
+import { useCart } from '../lib/cart'
+import { useMoney } from '../lib/currency'
 import { Button } from './ui'
 
 export function CartDrawer() {
   const cart = useCart()
+  const money = useMoney()
   const navigate = useNavigate()
 
   useEffect(() => {

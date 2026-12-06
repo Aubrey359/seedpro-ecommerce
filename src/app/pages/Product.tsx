@@ -3,16 +3,20 @@ import { ArrowLeft, Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 
-import { bySlug, categoryLabel, priceFor, products } from '../../data/products'
+import { FREE_SHIPPING_AT, categoryLabel, priceFor } from '../../data/products'
+import { useProducts } from '../../lib/productsContext'
 import { ProductCard } from '../components/ProductCard'
 import { Button, Container, Stepper } from '../components/ui'
-import { money, useCart } from '../lib/cart'
+import { useCart } from '../lib/cart'
+import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 
 export function Product() {
   const { slug } = useParams()
+  const { bySlug, products } = useProducts()
   const product = slug ? bySlug(slug) : undefined
   const cart = useCart()
+  const money = useMoney()
   const [option, setOption] = useState<string | undefined>(product?.options?.values[0].label)
   const [quantity, setQuantity] = useState(1)
   const [view, setView] = useState(0)
@@ -40,7 +44,7 @@ export function Product() {
   const sections = [
     { title: 'Details', body: product.details },
     { title: 'How to apply', body: [product.materials] },
-    { title: 'Shipping and returns', body: ['Ships in 2 to 4 working days from the blending plant. Free over $75.', 'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.'] },
+    { title: 'Shipping and returns', body: [`Ships in 2 to 4 working days from the blending plant. Free over ${money(FREE_SHIPPING_AT)}.`, 'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.'] },
   ]
 
   function add() {
@@ -65,13 +69,13 @@ export function Product() {
                 type="button"
                 aria-label={v.label}
                 onClick={() => setView(i)}
-                className={cx('image-frame aspect-[3/4] rounded-[14px] border-2 transition-colors', view === i ? 'border-fg' : 'border-transparent')}
+                className={cx('image-frame slant-tag aspect-[3/4] border-2 transition-colors', view === i ? 'border-accent' : 'border-transparent')}
               >
                 <img src={product.image} alt="" className="size-full object-cover" style={v.style} />
               </button>
             ))}
           </div>
-          <div className="image-frame relative aspect-[3/4] rounded-image">
+          <div className="image-frame slant-cut relative aspect-[3/4]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.img
                 key={view}
@@ -85,7 +89,7 @@ export function Product() {
                 style={views[view].style}
               />
             </AnimatePresence>
-            {product.badge && <span className="absolute left-4 top-4 rounded-[10px] bg-surface/90 px-2.5 py-1 text-[12px] font-medium backdrop-blur">{product.badge}</span>}
+            {product.badge && <span className="slant-tag absolute left-4 top-4 bg-accent/95 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur">{product.badge}</span>}
           </div>
         </div>
 
@@ -109,11 +113,11 @@ export function Product() {
                     aria-pressed={option === v.label}
                     className={cx(
                       'inline-flex h-11 items-center gap-2 rounded-[12px] border px-4 text-[14px] transition-colors',
-                      option === v.label ? 'border-fg bg-fg text-bg' : 'border-line-strong text-fg hover:border-fg',
+                      option === v.label ? 'slant-tag border-accent bg-accent text-white' : 'slant-tag border-line-strong text-fg hover:border-accent',
                     )}
                   >
                     {v.label}
-                    <span className={cx('tabular-nums', option === v.label ? 'text-bg/65' : 'text-muted')}>{money(v.price)}</span>
+                    <span className={cx('tabular-nums', option === v.label ? 'text-white/75' : 'text-muted')}>{money(v.price)}</span>
                   </button>
                 ))}
               </div>
@@ -122,7 +126,7 @@ export function Product() {
 
           <div className="mt-8 grid grid-cols-[144px_1fr] gap-3">
             <Stepper value={quantity} onChange={setQuantity} />
-            <Button size="md" onClick={add} className={cx('h-12 w-full', added && 'bg-accent hover:bg-accent')}>
+            <Button size="md" onClick={add} className={cx('h-12 w-full', added && 'bg-fg hover:bg-fg')}>
               {added ? (
                 <>
                   <Check />
@@ -133,7 +137,7 @@ export function Product() {
               )}
             </Button>
           </div>
-          <p className="mt-3 text-[13px] text-faint">Free shipping over $75. 60-day grow guarantee.</p>
+          <p className="mt-3 text-[13px] text-faint">Free shipping over {money(FREE_SHIPPING_AT)}. 60-day grow guarantee.</p>
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
             {sections.map((s, i) => {

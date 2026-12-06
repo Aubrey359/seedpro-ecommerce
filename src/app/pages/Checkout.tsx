@@ -2,9 +2,10 @@ import { Check } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
-import { FREE_SHIPPING_AT } from '../../data/products'
+import { FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
 import { Button, ButtonLink, Container, inputClass } from '../components/ui'
-import { money, useCart } from '../lib/cart'
+import { useCart } from '../lib/cart'
+import { useMoney } from '../lib/currency'
 
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -17,8 +18,11 @@ function Field({ label, children, className }: { label: string; children: React.
 
 export function Checkout() {
   const cart = useCart()
+  const money = useMoney()
   const navigate = useNavigate()
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
   // Once the order is placed the cart is emptied on purpose, so the guard
@@ -27,21 +31,27 @@ export function Checkout() {
 
   if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
-  const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : 8
+  const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE
   const total = cart.subtotal + shipping
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState('sending')
+    setError('')
     try {
       const response = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: email, items: cart.items.map((i) => ({ id: i.slug, option: i.option, quantity: i.quantity })) }),
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          phone: phone,
+          items: cart.items.map((i) => ({ id: i.slug, option: i.option, quantity: i.quantity })),
+        }),
       })
-      const body = (await response.json()) as { reference?: string; error?: string }
-      if (!response.ok || !body.reference) throw new Error(body.error ?? 'Something went wrong.')
-      const summary = { reference: body.reference, email: email, items: cart.items, total }
+      const body = (await response.json().catch(() => null)) as { reference?: string; total?: number; error?: string } | null
+      if (!response.ok || !body?.reference) throw new Error(body?.error ?? 'Something went wrong.')
+      const summary = { reference: body.reference, email: email, total: body.total ?? total }
       placed.current = true
       cart.clear()
       navigate(`/order/${body.reference}`, { state: summary })
@@ -58,16 +68,24 @@ export function Checkout() {
         <form onSubmit={submit} className="flex flex-col gap-10">
           <section>
             <h2 className="text-[16px] font-medium">Contact</h2>
-            <Field label="Email" className="mt-4 block">
-              <input type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            </Field>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Field label="Name" className="block sm:col-span-2">
+                <input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              </Field>
+              <Field label="Email" className="block">
+                <input type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              </Field>
+              <Field label="Phone (for delivery)" className="block">
+                <input type="tel" required className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="07xx xxx xxx" />
+              </Field>
+            </div>
           </section>
           <p className="rounded-card border border-line bg-surface p-5 text-[14px] text-muted">
-            Demo checkout. No payment is taken, no order is saved and no email is sent.
+            We record this order straight away and call the number above to confirm delivery and payment. Payment is on delivery.
           </p>
           {state === 'error' && <p className="text-[14px] text-accent">{error}</p>}
           <Button type="submit" size="lg" loading={state === 'sending'} className="w-full sm:w-auto">
-            Try demo checkout
+            Place order
           </Button>
         </form>
 
@@ -115,17 +133,17 @@ export function OrderConfirmed() {
   return (
     <Container className="pt-16 sm:pt-24">
       <div className="mx-auto max-w-md text-center">
-        <span className="round mx-auto grid size-14 place-items-center rounded-full bg-fg text-bg">
+        <span className="slant-tag mx-auto grid size-14 place-items-center bg-accent text-white">
           <Check className="size-6" />
         </span>
-        <h1 className="font-display mt-6 text-[44px] leading-[1.02] sm:text-[56px]">Demo complete</h1>
+        <h1 className="font-display mt-6 text-[44px] leading-[1.02] sm:text-[56px]">Order received</h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
           {state ? (
             <>
-              Demo reference <span className="font-medium text-fg">{state.reference}</span>. No order was placed, payment taken or email sent.
+              Your order number is <span className="font-medium text-fg">{state.reference}</span>. We have sent it to our sales desk and will call you to confirm delivery and payment.
             </>
           ) : (
-            'This is a demo receipt. No order was placed.'
+            'Your order has been received. We will call you to confirm delivery and payment.'
           )}
         </p>
         <ButtonLink to="/shop" variant="secondary" className="mt-8">

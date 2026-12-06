@@ -11,7 +11,7 @@ type Size = 'md' | 'lg' | 'sm'
 const base =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,border-color] duration-200 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
 const variants: Record<Variant, string> = {
-  primary: 'bg-fg text-bg hover:bg-[#33302b]',
+  primary: 'slant-btn bg-accent text-white hover:bg-accent-strong',
   secondary: 'border border-line-strong bg-transparent text-fg hover:border-fg',
   ghost: 'text-muted hover:text-fg',
 }
@@ -41,7 +41,7 @@ export function ButtonLink({ variant = 'primary', size = 'md', className, childr
 }
 
 export const inputClass =
-  'h-12 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-[15px] text-fg placeholder:text-faint transition-colors focus:border-fg focus:outline-none'
+  'h-12 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-[15px] text-fg placeholder:text-faint transition-colors focus:border-accent focus:outline-none'
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cx('mx-auto w-full max-w-[1280px] px-5 sm:px-8', className)}>{children}</div>
@@ -54,7 +54,7 @@ export function Reveal({ children, delay = 0, className, y = 20 }: { children: R
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -65,7 +65,12 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
   return (
     <div className={cx('flex items-end justify-between gap-6', className)}>
       <div>
-        {eyebrow && <p className="mb-2 text-[13px] text-muted">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="mb-2 flex items-center gap-2 text-[13px] text-muted">
+            <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-accent" />
+            {eyebrow}
+          </p>
+        )}
         <h2 className="font-display text-balance text-[36px] sm:text-[44px]">{title}</h2>
       </div>
       {action}

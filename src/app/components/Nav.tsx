@@ -8,21 +8,22 @@ import { cx } from '../lib/cx'
 
 const links = [
   { to: '/shop', label: 'Shop' },
-  { to: '/shop?category=lawn', label: 'Lawn' },
-  { to: '/shop?category=garden', label: 'Garden' },
-  { to: '/shop?category=liquid', label: 'Liquids' },
+  { to: '/shop?category=fertilizer', label: 'Field grade' },
+  { to: '/shop?category=foliar', label: 'Foliar' },
+  { to: '/shop?category=livestock', label: 'Animal' },
   { to: '/about', label: 'About' },
 ]
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, imgClassName }: { className?: string; imgClassName?: string }) {
   return (
-    <Link to="/" className={cx('inline-flex items-center gap-2', className)}>
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 21v-8" />
-        <path d="M12 14c0-4.5 3-6.5 7.5-6.5 0 4.5-3 6.5-7.5 6.5Z" />
-        <path d="M12 17c0-3.5-2.5-5-6-5 0 3.5 2.5 5 6 5Z" />
-      </svg>
-      <span className="font-display text-[24px] leading-none">SeedPro</span>
+    <Link to="/" aria-label="SeedPro Africa Ltd — home" className={cx('inline-flex items-center', className)}>
+      <img
+        src="/images/seedpro-logo.jpg"
+        alt="SeedPro Africa Ltd"
+        className={cx('h-12 w-auto mix-blend-multiply', imgClassName)}
+        width={191}
+        height={148}
+      />
     </Link>
   )
 }
@@ -43,8 +44,8 @@ export function Nav() {
 
   return (
     <>
-      <div className="flex h-9 items-center justify-center bg-fg px-4 text-center text-[12.5px] text-bg">
-        Free shipping over $75 · Soil-tested formulas since 1998
+      <div className="flex h-9 items-center justify-center bg-brown px-4 text-center text-[12.5px] text-white">
+Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, Kenya
       </div>
       <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur-xl' : 'bg-bg')}>
         <div className="mx-auto grid h-16 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
@@ -55,8 +56,8 @@ export function Nav() {
                 to={l.to}
                 className={({ isActive }) =>
                   cx(
-                    'inline-flex h-9 items-center rounded-[11px] px-3 text-[14px] transition-colors hover:bg-surface-2',
-                    isActive && l.to === location.pathname + location.search ? 'text-fg' : 'text-muted hover:text-fg',
+                    'slant-tag inline-flex h-9 items-center px-3.5 text-[14px] transition-colors hover:bg-surface-2',
+                    isActive && l.to === location.pathname + location.search ? 'bg-accent-soft text-accent' : 'text-muted hover:text-fg',
                   )
                 }
               >
@@ -89,7 +90,7 @@ export function Nav() {
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
-                    className="round grid min-w-5 place-items-center rounded-full bg-fg px-1.5 text-[11px] font-semibold tabular-nums text-bg"
+                    className="round grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-semibold tabular-nums text-white"
                   >
                     {cart.count}
                   </motion.span>

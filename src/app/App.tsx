@@ -6,6 +6,8 @@ import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
 import { CartProvider } from './lib/cart'
+import { CurrencyProvider } from './lib/currency'
+import { ProductsProvider } from '../lib/productsContext'
 import { About } from './pages/About'
 import { Checkout, OrderConfirmed } from './pages/Checkout'
 import { Home } from './pages/Home'
@@ -29,7 +31,7 @@ function Pages() {
       key={location.pathname}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="min-h-[70vh]"
     >
       <Routes location={location}>
@@ -48,13 +50,17 @@ function Pages() {
 export function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <ScrollToTop />
-        <Nav />
-        <Pages />
-        <Footer />
-        <CartDrawer />
-      </CartProvider>
+      <CurrencyProvider>
+        <ProductsProvider>
+          <CartProvider>
+          <ScrollToTop />
+          <Nav />
+          <Pages />
+          <Footer />
+          <CartDrawer />
+        </CartProvider>
+        </ProductsProvider>
+      </CurrencyProvider>
     </BrowserRouter>
   )
 }

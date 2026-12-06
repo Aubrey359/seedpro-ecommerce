@@ -1,0 +1,3 @@
+# Local development only. Copy to .dev.vars (gitignored) and set the ERP that
+# records website orders. The ERP must be reachable from this machine.
+ERP_URL=http://127.0.0.1:3001

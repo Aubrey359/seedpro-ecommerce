@@ -3,18 +3,14 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { categories, products, type Category } from '../../data/products'
+import { useProducts } from '../../lib/productsContext'
+import { categories as staticCategories, type Category } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { Button, Container } from '../components/ui'
+import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 
-const categoryOptions: { key: Category; label: string }[] = categories.map(({ key, label }) => ({ key, label }))
-const priceOptions = [
-  { key: '', label: 'Any price' },
-  { key: '0-30', label: 'Under $30' },
-  { key: '30-40', label: '$30 to $40' },
-  { key: '40-', label: 'Over $40' },
-]
+const categoryOptions: { key: Category; label: string }[] = staticCategories.map(({ key, label }) => ({ key, label }))
 const sortOptions = [
   { key: 'featured', label: 'Featured' },
   { key: 'new', label: 'Newest' },
@@ -24,6 +20,15 @@ const sortOptions = [
 
 export function Shop() {
   const [params, setParams] = useSearchParams()
+  const money = useMoney()
+  const { products } = useProducts()
+  const priceOptions = [
+    { key: '', label: 'Any price' },
+    { key: '0-250', label: `Under ${money(250)}` },
+    { key: '250-1000', label: `${money(250)} to ${money(1000)}` },
+    { key: '1000-3000', label: `${money(1000)} to ${money(3000)}` },
+    { key: '3000-', label: `Over ${money(3000)}` },
+  ]
   const [mobileOpen, setMobileOpen] = useState(false)
   const category = params.get('category') ?? ''
   const price = params.get('price') ?? ''
@@ -109,7 +114,7 @@ export function Shop() {
           <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 xl:grid-cols-3 xl:gap-x-6">
             <AnimatePresence mode="popLayout">
               {list.map((p, i) => (
-                <motion.div key={p.slug} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                <motion.div key={p.slug} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
                   <ProductCard product={p} index={i} />
                 </motion.div>
               ))}
@@ -171,7 +176,7 @@ function FilterOption({ active, onClick, children }: { active: boolean; onClick:
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className={cx('flex h-9 w-full items-center gap-2 rounded-[11px] px-2.5 text-left text-[14px] transition-colors', active ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg')}
+        className={cx('flex h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-[14px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-fg')}
       >
         {children}
       </button>
