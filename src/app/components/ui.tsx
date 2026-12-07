@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Loader2 } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -45,6 +45,17 @@ export const inputClass =
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cx('mx-auto w-full max-w-[1280px] px-5 sm:px-8', className)}>{children}</div>
+}
+
+// A plain link rather than history.back(): arriving on a shared link should
+// still lead somewhere sensible, never off the site.
+export function BackLink({ to = '/', label = 'Home', className }: { to?: string; label?: string; className?: string }) {
+  return (
+    <Link to={to} className={cx('inline-flex h-9 items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg', className)}>
+      <ArrowLeft className="size-4" />
+      {label}
+    </Link>
+  )
 }
 
 export function Reveal({ children, delay = 0, className, y = 20 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {

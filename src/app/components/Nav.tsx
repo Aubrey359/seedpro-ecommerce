@@ -9,6 +9,7 @@ import { cx } from '../lib/cx'
 import { useMoney } from '../lib/currency'
 
 const links = [
+  { to: '/', label: 'Home' },
   { to: '/shop', label: 'Shop' },
   { to: '/shop?category=fertilizer', label: 'Field grade' },
   { to: '/shop?category=foliar', label: 'Foliar' },

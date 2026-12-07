@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router'
 import { useProducts } from '../../lib/productsContext'
 import { categories as staticCategories, type Category } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
-import { Button, Container } from '../components/ui'
+import { BackLink, Button, Container } from '../components/ui'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 
@@ -78,7 +78,8 @@ export function Shop() {
 
   return (
     <Container className="pt-10 sm:pt-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <BackLink to="/" label="Home" />
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[14px] text-muted">Shop</p>
           <h1 className="font-display mt-2 text-[44px] sm:text-[56px]">

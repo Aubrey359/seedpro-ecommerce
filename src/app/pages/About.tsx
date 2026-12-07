@@ -1,9 +1,10 @@
-import { ButtonLink, Container, Reveal } from '../components/ui'
+import { BackLink, ButtonLink, Container, Reveal } from '../components/ui'
 
 export function About() {
   return (
     <Container className="pt-10 sm:pt-16">
-      <div className="max-w-3xl">
+      <BackLink to="/" label="Home" />
+      <div className="mt-6 max-w-3xl">
         <p className="text-[14px] text-muted">About us</p>
         <h1 className="font-display mt-3 text-balance text-[48px] leading-[1] sm:text-[72px]">Who we are</h1>
       </div>

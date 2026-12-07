@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Check, Minus, Plus } from 'lucide-react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 
 import { FREE_SHIPPING_AT, categoryLabel, priceFor } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
 import { ProductCard } from '../components/ProductCard'
-import { Button, Container, Stepper } from '../components/ui'
+import { BackLink, Button, Container, Stepper } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
@@ -55,10 +55,7 @@ export function Product() {
 
   return (
     <Container className="pt-6 sm:pt-10">
-      <Link to="/shop" className="inline-flex h-9 items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg">
-        <ArrowLeft className="size-4" />
-        Shop
-      </Link>
+      <BackLink to="/shop" label="Shop" />
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="grid grid-cols-[64px_1fr] gap-3 sm:gap-4">

@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
 import { FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
-import { Button, ButtonLink, Container, inputClass } from '../components/ui'
+import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 
@@ -63,7 +63,8 @@ export function Checkout() {
 
   return (
     <Container className="pt-10 sm:pt-14">
-      <h1 className="font-display text-[44px] sm:text-[56px]">Checkout</h1>
+      <BackLink to="/shop" label="Back to shop" />
+      <h1 className="font-display mt-4 text-[44px] sm:text-[56px]">Checkout</h1>
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-20">
         <form onSubmit={submit} className="flex flex-col gap-10">
           <section>
@@ -132,7 +133,8 @@ export function OrderConfirmed() {
   const { state } = useLocation() as { state?: { reference: string; email: string; total: number } }
   return (
     <Container className="pt-16 sm:pt-24">
-      <div className="mx-auto max-w-md text-center">
+      <BackLink to="/" label="Home" />
+      <div className="mx-auto mt-8 max-w-md text-center">
         <span className="slant-tag mx-auto grid size-14 place-items-center bg-accent text-white">
           <Check className="size-6" />
         </span>
