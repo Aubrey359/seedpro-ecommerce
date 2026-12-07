@@ -87,6 +87,22 @@ Private**. Render can still deploy it once your GitHub account is connected.
 4. Add a payment method if asked (paid instances and the disk), then
    **Apply**. The first build takes a few minutes.
 
+### Or: a storefront service created by hand (no Blueprint)
+
+If you create `seedpro-shop` as a plain web service instead (runtime Node,
+which uses Bun because of `bun.lock`), use these settings:
+
+| Setting           | Value                                   |
+|-------------------|-----------------------------------------|
+| Branch            | `main`, once pull request #1 is merged  |
+| Build command     | `bun install && bun run build`          |
+| Start command     | `bun run start`                         |
+| Health check path | `/healthz`                              |
+| Environment       | `ERP_URL` and `STOREFRONT_KEY` (see `render.yaml`), once the ERP service exists |
+
+Without `ERP_URL` the shop runs on its built-in catalogue, and checkout says
+ordering is not connected yet.
+
 ## 4. Check it
 
 1. `https://seedpro-erp.onrender.com` (Render shows the exact URL) opens the ERP
