@@ -1,5 +1,9 @@
 # Deploying SeedPro on Render
 
+> **Not the live setup.** The live ERP is a static site on Render backed by
+> Supabase, and the shop runs on Railway (`deploy/railway.md`). This guide is
+> for hosting a `seedpro-system` ERP instead.
+
 Two Render web services, defined together in `render.yaml` (a Render
 "Blueprint"):
 

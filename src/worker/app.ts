@@ -3,12 +3,19 @@ import { bodyLimit } from 'hono/body-limit'
 
 import { COUNTIES } from '../data/counties'
 import { products as builtInProducts } from '../data/products'
+import { supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
 
-// The Worker in front of the storefront. The catalogue is static data shipped
-// with the app; this handles the parts a storefront needs a server for.
-// Orders are recorded by the SeedPro ERP through ERP_URL (see README).
+// The server in front of the storefront (Cloudflare Worker or Bun on Railway).
+// The catalogue ships with the app as a fallback; prices and orders come from
+// the SeedPro ERP. Two ERPs are supported:
+// - SUPABASE_URL + SUPABASE_KEY: the Supabase-backed ERP (live; see
+//   src/worker/supabase.ts). Takes precedence when set.
+// - ERP_URL: the self-hosted seedpro-system server (/api/public/*).
 export type Env = {
   ASSETS: Fetcher
+  SUPABASE_URL?: string
+  // The project's publishable (or legacy anon) key: public by design.
+  SUPABASE_KEY?: string
   ERP_URL?: string
   // Cloudflare Access service token for the ERP tunnel (docs/erp-tunnel.md).
   // Secrets: set with `wrangler secret put`, never in wrangler.jsonc.
@@ -68,7 +75,19 @@ function erpFetch(env: Partial<Env> | undefined, path: string, init: RequestInit
   })
 }
 
+function envValue(env: Partial<Env> | undefined, name: 'SUPABASE_URL' | 'SUPABASE_KEY'): string {
+  return (env?.[name] ?? (typeof process !== 'undefined' ? process.env?.[name] : '') ?? '').trim()
+}
+
+function supabase(env: Partial<Env> | undefined): SupabaseConfig | null {
+  const url = envValue(env, 'SUPABASE_URL').replace(/\/+$/, '')
+  const key = envValue(env, 'SUPABASE_KEY')
+  return url && key ? { url, key } : null
+}
+
 async function erpProducts(env: Partial<Env> | undefined): Promise<unknown[]> {
+  const sb = supabase(env)
+  if (sb) return supabaseCatalog(sb)
   const erpUrl = erpBase(env)
   if (!erpUrl) return []
   try {
@@ -82,7 +101,7 @@ async function erpProducts(env: Partial<Env> | undefined): Promise<unknown[]> {
 }
 
 app.get('/api/health', (c) =>
-  c.json({ ok: true, erp: Boolean(erpBase(c.env)), erpAccessToken: Boolean(setting(c.env, 'CF_ACCESS_CLIENT_ID') && setting(c.env, 'CF_ACCESS_CLIENT_SECRET')) }),
+  c.json({ ok: true, erp: Boolean(supabase(c.env) || erpBase(c.env)), erpKind: supabase(c.env) ? 'supabase' : erpBase(c.env) ? 'seedpro-system' : null, erpAccessToken: Boolean(setting(c.env, 'CF_ACCESS_CLIENT_ID') && setting(c.env, 'CF_ACCESS_CLIENT_SECRET')) }),
 )
 
 app.get('/api/products', async (c) => c.json(await erpProducts(c.env)))
@@ -108,8 +127,31 @@ app.post('/api/orders', async (c) => {
   if (items.some((item) => !item || typeof item.id !== 'string' || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99)) return c.json({ error: 'Check the items in your bag.' }, 400)
   if (items.some((item) => item.option !== undefined && (typeof item.option !== 'string' || item.option.length > 80))) return c.json({ error: 'Check the items in your bag.' }, 400)
 
+  const sb = supabase(c.env)
+  if (sb) {
+    // The Supabase ERP requires a name and a phone number it can call.
+    if (typeof order.name !== 'string' || !order.name.trim()) return c.json({ error: 'Enter your name.' }, 400)
+    if (typeof order.phone !== 'string' || order.phone.replace(/[^0-9]/g, '').length < 9) return c.json({ error: 'Enter a valid phone number, e.g. 0712 345 678.' }, 400)
+    const placed = await supabasePlaceOrder(sb, {
+      name: order.name.trim(),
+      phone: order.phone.trim(),
+      email: order.email.trim(),
+      address: `${delivery.landmark.trim()}, ${delivery.town.trim()}, ${delivery.county} County`,
+      notes: [
+        `Delivery: ${delivery.town.trim()}, ${delivery.county} County`,
+        `Landmark: ${delivery.landmark.trim()}`,
+        typeof order.notes === 'string' && order.notes.trim() ? `Customer notes: ${order.notes.trim()}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      items,
+    })
+    if (!placed.ok) return c.json({ error: placed.error }, placed.status as 400 | 409 | 502)
+    return c.json({ reference: placed.reference, total: placed.total }, 201)
+  }
+
   const erpUrl = erpBase(c.env)
-  if (!erpUrl) return c.json({ error: 'Ordering is not connected yet. The storefront has no ERP_URL configured.' }, 503)
+  if (!erpUrl) return c.json({ error: 'Ordering is not connected yet. The storefront has no ERP configured.' }, 503)
 
   let upstream: Response
   try {

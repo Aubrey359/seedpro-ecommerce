@@ -1,96 +1,72 @@
-# SeedPro on Railway
+# SeedPro website on Railway
 
-Live since 7 December 2026, in the Railway project **`seedpro`**:
+Live since 7 December 2026:
 
-| Service        | Address                                            | What it is                       |
-|----------------|----------------------------------------------------|----------------------------------|
-| `seedpro-shop` | https://seedpro-shop-production.up.railway.app     | The public website               |
-| `seedpro-erp`  | https://seedpro-erp-production.up.railway.app      | The ERP staff log in to          |
-
-```
- Customers ──► seedpro-shop ──(seedpro-erp.railway.internal:10000 + STOREFRONT_KEY)──► seedpro-erp ◄── Staff
-                                                                                         │
-                                                                           volume at /var/data (seedpro.db)
-```
-
-- The shop reaches the ERP over Railway's **private network**
-  (`ERP_URL=http://${{seedpro-erp.RAILWAY_PRIVATE_DOMAIN}}:10000`).
-- The ERP's `/api/public/*` routes answer only requests carrying
-  `STOREFRONT_KEY`. The shop takes the same value by reference
-  (`${{seedpro-erp.STOREFRONT_KEY}}`), so it's stored in one place. Staff
-  screens and the other `/api/*` routes still need a login.
-- The ERP's SQLite database lives on the volume mounted at `/var/data`, so it
-  survives deploys and restarts.
-- `JWT_SECRET` and `STOREFRONT_KEY` were generated at random straight into
-  Railway. Nobody has seen them, and there's no need to.
-
-## Settings
-
-**seedpro-erp**
-
-| Variable | Value |
+| What | Where |
 |---|---|
-| `PORT` | `10000` |
-| `HOST` | `0.0.0.0` (use `::` in a Railway project created before 16 Oct 2025, whose private network is IPv6-only) |
-| `NODE_ENV` | `production` (the ERP then refuses to start without `JWT_SECRET`) |
-| `DB_PATH` | `/var/data/seedpro.db` |
-| `JWT_SECRET`, `STOREFRONT_KEY` | random, generated |
-| `FREE_SHIPPING_AT`, `SHIPPING_FEE` | `10000`, `1000`. Must match `src/data/products.ts` in the shop. |
-| `ADMIN_EMAIL` | `ceo@seedpro.co.ke` |
-| `ADMIN_PASSWORD` | **you set this** (see below), then delete it |
+| The public website (`seedpro-shop`, Railway project `seedpro`) | https://seedpro-shop-production.up.railway.app |
+| The ERP staff log in to (static site on Render, free plan) | https://seedpro-erp.onrender.com |
+| The ERP's data: products, prices, orders, stock (Supabase project `seedpro`) | `https://zktosatjlmhsqciljreg.supabase.co` |
 
-Health check: `/api/health`.
+```
+ Customers ──► seedpro-shop (Railway) ──► Supabase "seedpro" ◄── SeedPro ERP (Render) ◄── Staff
+                                           get_catalog()
+                                           place_online_order()
+```
 
-**seedpro-shop**
+The website and the ERP never talk to each other directly. Both read and write the
+same Supabase database:
+
+- **Catalogue and prices.** The shop calls `get_catalog()`, which returns one row per
+  pack for every product marked as sold online. A product shows on the website
+  when its ERP SKU is `<storefront slug>-<pack without spaces>`, for example
+  `calmagzinc-100ml`. Prices are refreshed on every page load. If Supabase can't
+  be reached, the shop shows its built-in prices from `src/data/products.ts`.
+- **Orders.** Checkout calls `place_online_order()`. The ERP prices the order
+  itself from `products.sell_price` (it ignores any price the browser sends), adds
+  shipping from its company settings, and returns the order number the customer
+  sees. Delivery county, town and landmark go into the order's address and notes.
+  Staff then fulfil it in the ERP, which deducts the stock.
+- The key the shop uses (`SUPABASE_KEY`) is the project's **publishable** key. It's
+  public by design: the ERP's own web pages ship the same key to every browser.
+  What it can do is decided by the database's permissions, not by keeping it secret.
+
+Because the ERP on Render is just web pages and the data lives in Supabase, the
+Render free plan is fine for it: a restart or a sleep loses nothing.
+
+## Settings (seedpro-shop)
 
 | Variable | Value |
 |---|---|
 | `PORT` | `10000` |
 | `NODE_ENV` | `production` |
-| `ERP_URL` | `http://${{seedpro-erp.RAILWAY_PRIVATE_DOMAIN}}:10000` |
-| `STOREFRONT_KEY` | `${{seedpro-erp.STOREFRONT_KEY}}` |
+| `SUPABASE_URL` | `https://zktosatjlmhsqciljreg.supabase.co` |
+| `SUPABASE_KEY` | the project's publishable key (`sb_publishable_…`) |
 
-Health check: `/healthz`.
+Health check: `/healthz`. `/api/health` shows `"erpKind": "supabase"` when the
+catalogue connection is configured.
 
-Both build from their `Dockerfile`. There's no `railway.json`: Railway
+The service builds from the `Dockerfile`. There's no `railway.json`: Railway
 deprecated that file format (it stops working on 1 January 2027). The health
-checks are set on the services themselves.
+check is set on the service itself.
+
+`ERP_URL` / `STOREFRONT_KEY` (the `seedpro-system` connection) are still supported
+by the code but aren't set; `SUPABASE_URL` takes precedence if both are.
 
 ## Still to do
 
-1. **First login, or bring over the existing data.** The ERP's database
-   started empty, so there are no products and no logins yet, and the shop
-   answers every order with "no longer sold online". Do one of these:
-   - **Keep the existing office data (recommended):** copy the current
-     `data/seedpro.db` onto the volume, replacing `/var/data/seedpro.db`. Stop
-     the office ERP first, so no orders arrive mid-copy. The existing products,
-     orders and logins then just work.
-   - **Start fresh:** in Railway, open **seedpro-erp → Variables**, add
-     `ADMIN_PASSWORD` (12+ characters, typed straight into Railway), and let it
-     redeploy. That creates the CEO login `ceo@seedpro.co.ke`. Sign in, delete
-     `ADMIN_PASSWORD`, then add the products in the Products screen with "Show
-     on website" ticked and the storefront slug and pack label filled in.
-
-   Don't run `bun run db:seed` or `bun run db:import` against this database:
-   - The seed script creates logins with the passwords published in the repository.
-   - The importer invents stock levels and sets every cost price to 75% of the
-     selling price.
-
-2. **Put the ERP changes into its repository.** The running ERP was uploaded
-   from a copy of `seedpro-system` with `deploy/seedpro-system-render.patch`
-   applied (the name says Render, but nothing in it is Render-specific). Apply
-   the same patch to `seedpro-system`'s `main` branch, or the next upload from
-   the unpatched repository will break the deployment. Make that repository
-   private too: its seed script contains every account's password.
-
+1. **Place one real test order** on the website, find it among the online orders
+   in the ERP, then cancel it.
+2. **Stock levels.** Every product currently reports `in_stock: false`, because
+   no stock has been recorded in the ERP yet. The website doesn't hide products
+   for that, and `place_online_order()` doesn't check stock, so orders still go
+   through. Record opening stock in the ERP when ready.
 3. **Merge pull request #1** in `seedpro-ecommerce`. The live shop was uploaded
    from that branch.
-
-4. **Optional: deploy on every push.** Both services were deployed by uploading
-   code, so pushes to GitHub don't redeploy them yet. Install Railway's GitHub app
-   on both repositories, then in each service's **Settings → Source** connect the
-   repository and branch (`main`).
-
+4. **Optional: deploy on every push.** The shop was deployed by uploading code, so
+   pushes to GitHub don't redeploy it yet. Install Railway's GitHub app on the
+   repository, then in **seedpro-shop → Settings → Source** connect it (branch
+   `main`).
 5. **Optional: your own domain.** In **seedpro-shop → Settings → Networking**,
    add e.g. `shop.seedpro.co.ke`, and create the DNS record Railway shows. Leave
    the email (MX) records alone. Share links, the sitemap and canonical links
@@ -98,15 +74,9 @@ checks are set on the services themselves.
 
 ## Redeploying by hand
 
-With the Railway CLI, signed in and linked to the `seedpro` project:
+With the Railway CLI, signed in and linked to the `seedpro` project, from this
+repository:
 
 ```sh
-# storefront, from this repository
 railway up --service seedpro-shop
-# ERP, from the seedpro-system repository (with the patch applied)
-railway up --service seedpro-erp
 ```
-
-A deploy of `seedpro-erp` takes it offline for a moment, because a service with
-a volume can't run two copies at once. Meanwhile the shop shows its built-in
-prices and asks customers to try again or call.

@@ -150,7 +150,7 @@ test('ERP requests carry the Access service token and never follow redirects', a
   expect(seen[1].headers.get('content-type')).toBe('application/json')
 
   const health = await (await app.request('https://example.test/api/health', {}, tokenEnv)).json()
-  expect(health).toEqual({ ok: true, erp: true, erpAccessToken: true })
+  expect(health).toEqual({ ok: true, erp: true, erpKind: 'seedpro-system', erpAccessToken: true })
 })
 
 test('the Render storefront key is sent, and a bare host:port ERP address works', async () => {
@@ -182,4 +182,85 @@ test('without a service token configured, no Access headers are sent', async () 
   await app.request('https://example.test/api/products', {}, env)
   expect(headers.has('CF-Access-Client-Id')).toBe(false)
   expect(headers.has('CF-Access-Client-Secret')).toBe(false)
+})
+
+const sbEnv = { ...env, ERP_URL: '', SUPABASE_URL: 'https://proj.supabase.test/', SUPABASE_KEY: 'sb_publishable_test' }
+
+test('the Supabase ERP catalogue is grouped into storefront products', async () => {
+  let seen: { url: string; headers: Headers } | null = null
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen = { url, headers: new Headers(init.headers) }
+    return Response.json([
+      { product_id: 'b', sku: 'calmagzinc-1litre', name: 'Calmagzinc 1 litre', category: 'Foliar liquid fertilizers', unit: 'pcs', pack_size: '1 litre', price: '830', description: null, image_url: null, in_stock: false },
+      { product_id: 'a', sku: 'calmagzinc-100ml', name: 'Calmagzinc 100 ml', category: 'Foliar liquid fertilizers', unit: 'pcs', pack_size: '100 ml', price: 130, description: null, image_url: null, in_stock: false },
+      { product_id: 'c', sku: 'common-salt-coarse-10kg', name: 'Common Salt (Coarse) 10 kg', category: 'Salts', unit: 'pcs', pack_size: '10 kg', price: 200, description: null, image_url: null, in_stock: true },
+    ])
+  }) as unknown as typeof fetch
+
+  const products = await (await app.request('https://example.test/api/products', {}, sbEnv)).json()
+  expect(seen!.url).toBe('https://proj.supabase.test/rest/v1/rpc/get_catalog')
+  expect(seen!.headers.get('apikey')).toBe('sb_publishable_test')
+  expect(seen!.headers.has('authorization')).toBe(false)
+  expect(products).toEqual([
+    { slug: 'calmagzinc', name: 'Calmagzinc', category: 'foliar', variants: [{ label: '100 ml', price: 130, sku: 'calmagzinc-100ml' }, { label: '1 litre', price: 830, sku: 'calmagzinc-1litre' }] },
+    { slug: 'common-salt-coarse', name: 'Common Salt (Coarse)', category: 'salt', variants: [{ label: '10 kg', price: 200, sku: 'common-salt-coarse-10kg' }] },
+  ])
+  const health = await (await app.request('https://example.test/api/health', {}, sbEnv)).json()
+  expect(health.erpKind).toBe('supabase')
+})
+
+test('orders go to place_online_order with ERP SKUs, the address and notes', async () => {
+  let sent: { url: string; body: any } | null = null
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    sent = { url, body: JSON.parse(String(init.body)) }
+    return Response.json([{ order_no: 'ON-000123', total: 14400 }])
+  }) as unknown as typeof fetch
+
+  const response = await app.request(
+    'https://example.test/api/orders',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...validOrder, notes: 'Call after 2 pm' }) },
+    sbEnv,
+  )
+  expect(response.status).toBe(201)
+  expect(await response.json()).toEqual({ reference: 'ON-000123', total: 14400 })
+  expect(sent!.url).toBe('https://proj.supabase.test/rest/v1/rpc/place_online_order')
+  expect(sent!.body).toEqual({
+    p_customer: { name: 'Wanjiku', phone: '0712 345 678', email: 'buyer@example.test', address: "Next to the market, Kabati, Murang'a County" },
+    p_items: [{ sku: 'dap-plus-50kg', qty: 2 }],
+    p_notes: "Delivery: Kabati, Murang'a County\nLandmark: Next to the market\nCustomer notes: Call after 2 pm",
+    p_external_ref: null,
+    p_payment: null,
+  })
+})
+
+test("the Supabase ERP's errors become plain customer messages", async () => {
+  const cases: [number, unknown, number, RegExp][] = [
+    [400, { code: 'P0001', message: 'Product dap-plus-50kg is not available online' }, 409, /no longer sold online/],
+    [400, { code: 'P0001', message: 'Customer name and a valid phone number are required' }, 400, /valid phone/],
+    [401, { message: 'Invalid API key' }, 502, /unavailable/],
+    [503, null, 502, /unavailable/],
+  ]
+  for (const [status, body, expected, message] of cases) {
+    globalThis.fetch = (async () => Response.json(body, { status })) as unknown as typeof fetch
+    const response = await app.request(
+      'https://example.test/api/orders',
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(validOrder) },
+      sbEnv,
+    )
+    expect(response.status).toBe(expected)
+    const { error } = await response.json()
+    expect(error).toMatch(message)
+    expect(error).not.toContain('P0001')
+    expect(error).not.toContain('dap-plus-50kg')
+  }
+  // Without a usable phone number the ERP is never called.
+  let called = false
+  globalThis.fetch = (async () => ((called = true), Response.json([]))) as unknown as typeof fetch
+  const noPhone = await app.request(
+    'https://example.test/api/orders',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...validOrder, phone: '12' }) },
+    sbEnv,
+  )
+  expect(noPhone.status).toBe(400)
+  expect(called).toBe(false)
 })

@@ -1,6 +1,13 @@
 # Local development only. Copy to .dev.vars (gitignored) and set the ERP that
-# records website orders. The ERP must be reachable from this machine.
-ERP_URL=http://127.0.0.1:3001
+# records website orders.
+
+# The live ERP keeps its data in Supabase (deploy/railway.md). The key is the
+# project's publishable key, which is public by design.
+SUPABASE_URL=https://zktosatjlmhsqciljreg.supabase.co
+SUPABASE_KEY=
+
+# Or a seedpro-system ERP server (ignored while SUPABASE_URL is set).
+# ERP_URL=http://127.0.0.1:3001
 
 # Only when pointing local development at the Access-protected ERP tunnel
 # (docs/erp-tunnel.md). In production these are Worker secrets, set with

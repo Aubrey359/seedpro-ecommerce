@@ -38,19 +38,22 @@ through Vite middleware, so checkout can be tested. Production builds always use
   (nav, bag drawer, product card, footer, primitives).
 - `src/styles.css` holds the tokens: cream canvas, ink text, a single
   terracotta accent, Instrument Serif for display type and Inter for the rest.
-- `src/worker/index.ts` reads the catalogue from the ERP (`/api/products`),
+- `src/worker/app.ts` reads the catalogue from the ERP (`/api/products`),
   sends orders to it (`/api/orders`), and serves `robots.txt`, `sitemap.xml`
   and the absolute social-preview and canonical URLs for whatever domain the
-  site runs on. Set `ERP_URL` per environment (`.dev.vars` locally).
+  site runs on. The live ERP keeps its data in Supabase: set `SUPABASE_URL`
+  and `SUPABASE_KEY` (`src/worker/supabase.ts`). `ERP_URL` instead connects a
+  `seedpro-system` server. Locally, put them in `.dev.vars`.
 - Checkout asks for a county (`src/data/counties.ts`), town and landmark.
   The Worker sends the address both as the customer's address and at the top
   of the order notes, where the sales desk sees it with each order.
 
 ## Deploy
 
-- **Railway** (live): the shop and the ERP in the `seedpro` project. See
-  `deploy/railway.md` for addresses, settings and remaining steps.
-- **Render** (storefront and ERP together): `render.yaml` and
+- **Railway** (live): the shop in the `seedpro` project, connected to the
+  Supabase-backed ERP. See `deploy/railway.md` for addresses, settings and
+  remaining steps.
+- **Render** (alternative, for a `seedpro-system` ERP): `render.yaml` and
   `deploy/render.md`. The storefront runs as a Bun server
   (`src/server/render.ts`, `Dockerfile`).
 - **Cloudflare Workers**: `bun run build`, then `npx wrangler deploy`, with
