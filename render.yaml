@@ -1,0 +1,63 @@
+# Render Blueprint for SeedPro: the storefront and the ERP, side by side.
+# Setup steps and what each setting does: deploy/render.md.
+#
+# Before applying it, seedpro-system's main branch must contain the changes in
+# deploy/seedpro-system-render.patch (Dockerfile, HOST, STOREFRONT_KEY), and
+# this repository's main branch must contain src/server/render.ts.
+services:
+  # The ERP: staff log in here. Its SQLite database lives on the disk, so it
+  # survives deploys and restarts. A disk needs a paid instance.
+  - type: web
+    name: seedpro-erp
+    runtime: docker
+    repo: https://github.com/Aubrey359/seedpro-system
+    branch: main
+    dockerfilePath: ./Dockerfile
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: seedpro-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      # Shared with the storefront below; the ERP refuses /api/public/* without it.
+      - key: STOREFRONT_KEY
+        generateValue: true
+      # Only for a brand-new database: creates the first CEO login. Render asks
+      # for these when the Blueprint is applied. Delete ADMIN_PASSWORD after
+      # the first successful login.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Must match FREE_SHIPPING_AT / SHIPPING_FEE in the storefront's
+      # src/data/products.ts.
+      - key: FREE_SHIPPING_AT
+        value: "10000"
+      - key: SHIPPING_FEE
+        value: "1000"
+
+  # The storefront. It reaches the ERP over Render's private network.
+  - type: web
+    name: seedpro-shop
+    runtime: docker
+    repo: https://github.com/Aubrey359/seedpro-ecommerce
+    branch: main
+    dockerfilePath: ./Dockerfile
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: ERP_URL
+        fromService:
+          type: web
+          name: seedpro-erp
+          property: hostport
+      - key: STOREFRONT_KEY
+        fromService:
+          type: web
+          name: seedpro-erp
+          envVarKey: STOREFRONT_KEY

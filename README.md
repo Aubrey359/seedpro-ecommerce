@@ -43,10 +43,15 @@ through Vite middleware, so checkout can be tested. Production builds always use
   and the absolute social-preview and canonical URLs for whatever domain the
   site runs on. Set `ERP_URL` per environment (`.dev.vars` locally).
 - Checkout asks for a county (`src/data/counties.ts`), town and landmark.
-  The ERP order intake only takes free-text `notes`, so the Worker writes the
-  delivery address at the top of the notes for the sales desk.
+  The Worker sends the address both as the customer's address and at the top
+  of the order notes, where the sales desk sees it with each order.
 
-## Deploy with Freebuff Sites
+## Deploy
 
-`deploy.json` points at the build output. After `bun run build`, deploy with
-the `sites_deploy` tool from this directory.
+- **Render** (storefront and ERP together): `render.yaml` and
+  `deploy/render.md`. The storefront runs as a Bun server
+  (`src/server/render.ts`, `Dockerfile`).
+- **Cloudflare Workers**: `bun run build`, then `npx wrangler deploy`, with
+  the ERP reached through a Cloudflare Tunnel (`docs/erp-tunnel.md`).
+
+Both share the routes in `src/worker/app.ts`.

@@ -93,6 +93,7 @@ test("the ERP's staff-facing errors are never shown to customers", async () => {
     [409, { error: 'Unknown product "dap-plus" (50 kg). Re-import the storefront catalogue into the ERP (bun run db:import).' }, 409, /no longer sold online/],
     [400, { error: 'customer.phone: String must contain at most 40 character(s)' }, 400, /call us/],
     [500, null, 502, /unavailable/],
+    [401, { error: 'Unauthorized' }, 502, /unavailable/],
   ]
   for (const [status, body, expected, message] of cases) {
     globalThis.fetch = (async () => Response.json(body, { status })) as unknown as typeof fetch
@@ -150,6 +151,26 @@ test('ERP requests carry the Access service token and never follow redirects', a
 
   const health = await (await app.request('https://example.test/api/health', {}, tokenEnv)).json()
   expect(health).toEqual({ ok: true, erp: true, erpAccessToken: true })
+})
+
+test('the Render storefront key is sent, and a bare host:port ERP address works', async () => {
+  let seen: { url: string; headers: Headers } | null = null
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen = { url, headers: new Headers(init.headers) }
+    return Response.json([])
+  }) as unknown as typeof fetch
+  await app.request('https://example.test/api/products', {}, { ...env, ERP_URL: 'seedpro-erp:10000', STOREFRONT_KEY: 'shared-key' })
+  expect(seen!.url).toBe('http://seedpro-erp:10000/api/public/products')
+  expect(seen!.headers.get('X-Storefront-Key')).toBe('shared-key')
+})
+
+test('pages get absolute share and canonical links for the public domain', async () => {
+  const { absolutizeHtml } = await import('../src/worker/app')
+  const html = '<head><meta property="og:url" content="/" /><meta property="og:image" content="/images/a.jpg" /><meta name="twitter:image" content="/images/a.jpg" /></head>'
+  const out = absolutizeHtml(html, new Request('http://internal:10000/shop', { headers: { 'x-forwarded-proto': 'https', host: 'shop.example.test' } }))
+  expect(out).toContain('og:url" content="https://internal:10000/shop"')
+  expect(out).toContain('<link rel="canonical" href="https://internal:10000/shop" />')
+  expect(out).toContain('twitter:image" content="https://internal:10000/images/a.jpg"')
 })
 
 test('without a service token configured, no Access headers are sent', async () => {
