@@ -48,6 +48,8 @@ through Vite middleware, so checkout can be tested. Production builds always use
 
 ## Deploy
 
+- **Railway** (live): the shop and the ERP in the `seedpro` project. See
+  `deploy/railway.md` for addresses, settings and remaining steps.
 - **Render** (storefront and ERP together): `render.yaml` and
   `deploy/render.md`. The storefront runs as a Bun server
   (`src/server/render.ts`, `Dockerfile`).
