@@ -14,7 +14,7 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     region: frankfurt
-    plan: starter
+    plan: 0.5c-512mb  # 0.5 CPU, 512 MB: the smallest paid plan (Render plan IDs)
     healthCheckPath: /api/health
     disk:
       name: seedpro-data
@@ -48,7 +48,7 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     region: frankfurt
-    plan: starter
+    plan: 0.5c-512mb  # 0.5 CPU, 512 MB: the smallest paid plan (Render plan IDs)
     healthCheckPath: /healthz
     envVars:
       - key: ERP_URL

@@ -5,8 +5,8 @@ Two Render web services, defined together in `render.yaml` (a Render
 
 | Service        | Repository                  | What it is                                   | Plan                  |
 |----------------|-----------------------------|----------------------------------------------|-----------------------|
-| `seedpro-shop` | `Aubrey359/seedpro-ecommerce` | The public website                          | Starter               |
-| `seedpro-erp`  | `Aubrey359/seedpro-system`    | The ERP staff log in to, with a 1 GB disk  | Starter + disk        |
+| `seedpro-shop` | `Aubrey359/seedpro-ecommerce` | The public website                          | `0.5c-512mb`          |
+| `seedpro-erp`  | `Aubrey359/seedpro-system`    | The ERP staff log in to, with a 1 GB disk  | `0.5c-512mb` + disk   |
 
 ```
  Customers ──► seedpro-shop ──(Render private network + STOREFRONT_KEY)──► seedpro-erp ◄── Staff
@@ -131,10 +131,8 @@ sitemap and canonical links follow whichever domain is used.
 
 ## Notes
 
-- `render.yaml` was written from Render's Blueprint format without checking it
-  against Render's live docs (they weren't reachable when this was set up). If
-  Render rejects a field, its error names it. The field names to check first are
-  `runtime`, `disk`, and `fromService.property: hostport`.
+- `render.yaml` was checked against Render's Blueprint reference (render.com/docs/blueprint-spec).
+  `0.5c-512mb` is Render's smallest paid plan (0.5 CPU, 512 MB), formerly called Starter.
 - Shipping is charged by the ERP (`FREE_SHIPPING_AT`, `SHIPPING_FEE` in
   `render.yaml`) and shown by the shop (`src/data/products.ts`). Change both
   together.
