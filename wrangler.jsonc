@@ -9,7 +9,7 @@
     "run_worker_first": true
   },
   "observability": { "enabled": true },
-  // Base URL of the SeedPro ERP that records website orders. Leave empty to keep
-  // ordering disconnected; set it per environment (local: .dev.vars).
-  "vars": { "ERP_URL": "" }
+  // SeedPro ERP (Supabase project "seedpro") storefront API, which records website
+  // orders. Set it to "" to disconnect ordering; override locally in .dev.vars.
+  "vars": { "ERP_URL": "https://zktosatjlmhsqciljreg.supabase.co/functions/v1/storefront-api" }
 }
