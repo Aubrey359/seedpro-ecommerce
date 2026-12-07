@@ -10,6 +10,9 @@
   },
   "observability": { "enabled": true },
   // Base URL of the SeedPro ERP that records website orders. Leave empty to keep
-  // ordering disconnected; set it per environment (local: .dev.vars).
+  // ordering disconnected; set it per environment (local: .dev.vars). In
+  // production this is the Cloudflare Tunnel hostname, and the Access service
+  // token goes in the CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET secrets
+  // (docs/erp-tunnel.md), never here.
   "vars": { "ERP_URL": "" }
 }

@@ -102,3 +102,45 @@ test('robots.txt and sitemap.xml use the domain the site is served from', async 
   // With the ERP unreachable it falls back to the built-in catalogue.
   expect(xml).toContain('<loc>https://shop.seedpro.test/product/dap-plus</loc>')
 })
+
+test('ERP requests carry the Access service token and never follow redirects', async () => {
+  const seen: { url: string; headers: Headers; redirect?: RequestRedirect }[] = []
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen.push({ url, headers: new Headers(init.headers), redirect: init.redirect })
+    // What Access answers when the token is missing or not allowed.
+    return new Response(null, { status: 302, headers: { location: 'https://seedpro.cloudflareaccess.com/cdn-cgi/access/login' } })
+  }) as unknown as typeof fetch
+  const tokenEnv = { ...env, CF_ACCESS_CLIENT_ID: 'id.access', CF_ACCESS_CLIENT_SECRET: 'not-a-real-secret' }
+
+  const products = await app.request('https://example.test/api/products', {}, tokenEnv)
+  expect(await products.json()).toEqual([])
+  const order = await app.request(
+    'https://example.test/api/orders',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(validOrder) },
+    tokenEnv,
+  )
+  expect(order.status).toBe(400)
+  expect((await order.json()).error).toBeString()
+
+  expect(seen).toHaveLength(2)
+  for (const request of seen) {
+    expect(request.redirect).toBe('manual')
+    expect(request.headers.get('CF-Access-Client-Id')).toBe('id.access')
+    expect(request.headers.get('CF-Access-Client-Secret')).toBe('not-a-real-secret')
+  }
+  expect(seen[1].headers.get('content-type')).toBe('application/json')
+
+  const health = await (await app.request('https://example.test/api/health', {}, tokenEnv)).json()
+  expect(health).toEqual({ ok: true, erp: true, erpAccessToken: true })
+})
+
+test('without a service token configured, no Access headers are sent', async () => {
+  let headers = new Headers()
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    headers = new Headers(init.headers)
+    return Response.json([])
+  }) as unknown as typeof fetch
+  await app.request('https://example.test/api/products', {}, env)
+  expect(headers.has('CF-Access-Client-Id')).toBe(false)
+  expect(headers.has('CF-Access-Client-Secret')).toBe(false)
+})

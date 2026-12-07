@@ -7,7 +7,14 @@ import { products as builtInProducts } from '../data/products'
 // The Worker in front of the storefront. The catalogue is static data shipped
 // with the app; this handles the parts a storefront needs a server for.
 // Orders are recorded by the SeedPro ERP through ERP_URL (see README).
-type Env = { ASSETS: Fetcher; ERP_URL?: string }
+type Env = {
+  ASSETS: Fetcher
+  ERP_URL?: string
+  // Cloudflare Access service token for the ERP tunnel (docs/erp-tunnel.md).
+  // Secrets: set with `wrangler secret put`, never in wrangler.jsonc.
+  CF_ACCESS_CLIENT_ID?: string
+  CF_ACCESS_CLIENT_SECRET?: string
+}
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -20,11 +27,44 @@ function erpBase(env: Partial<Env> | undefined): string {
   return raw.trim().replace(/\/+$/, '')
 }
 
+function setting(env: Partial<Env> | undefined, name: 'CF_ACCESS_CLIENT_ID' | 'CF_ACCESS_CLIENT_SECRET'): string {
+  return (env?.[name] ?? (typeof process !== 'undefined' ? process.env?.[name] : '') ?? '').trim()
+}
+
+// Headers for every ERP request. With the ERP behind Cloudflare Access, the
+// service token is what lets the storefront through; without one configured
+// (local development straight to the ERP) no extra headers are sent.
+function erpHeaders(env: Partial<Env> | undefined, extra: Record<string, string> = {}): Record<string, string> {
+  const id = setting(env, 'CF_ACCESS_CLIENT_ID')
+  const secret = setting(env, 'CF_ACCESS_CLIENT_SECRET')
+  return id && secret ? { ...extra, 'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret } : extra
+}
+
+// Never follow redirects from the ERP: Access answers a missing or wrong
+// service token with a redirect to its login page, and following it would
+// both hide the real problem and carry the token headers to another host.
+function erpFetch(env: Partial<Env> | undefined, path: string, init: RequestInit & { timeout: number }): Promise<Response> {
+  const { timeout, headers, ...rest } = init
+  return fetch(`${erpBase(env)}${path}`, {
+    ...rest,
+    headers: erpHeaders(env, (headers as Record<string, string>) ?? {}),
+    redirect: 'manual',
+    signal: AbortSignal.timeout(timeout),
+  }).then((response) => {
+    if (response.status >= 300 && response.status < 400) {
+      console.error('ERP request was redirected, most likely to the Cloudflare Access login: check the service token and the Service Auth policy', path, response.status)
+    } else if (response.status === 401 || response.status === 403) {
+      console.error('ERP refused the storefront: check the Cloudflare Access service token', path, response.status)
+    }
+    return response
+  })
+}
+
 async function erpProducts(env: Partial<Env> | undefined): Promise<unknown[]> {
   const erpUrl = erpBase(env)
   if (!erpUrl) return []
   try {
-    const upstream = await fetch(`${erpUrl}/api/public/products`, { signal: AbortSignal.timeout(8000) })
+    const upstream = await erpFetch(env, '/api/public/products', { timeout: 8000 })
     if (!upstream.ok) return []
     const data = await upstream.json().catch(() => null)
     return Array.isArray(data) ? data : []
@@ -33,7 +73,9 @@ async function erpProducts(env: Partial<Env> | undefined): Promise<unknown[]> {
   }
 }
 
-app.get('/api/health', (c) => c.json({ ok: true, erp: Boolean(erpBase(c.env)) }))
+app.get('/api/health', (c) =>
+  c.json({ ok: true, erp: Boolean(erpBase(c.env)), erpAccessToken: Boolean(setting(c.env, 'CF_ACCESS_CLIENT_ID') && setting(c.env, 'CF_ACCESS_CLIENT_SECRET')) }),
+)
 
 app.get('/api/products', async (c) => c.json(await erpProducts(c.env)))
 
@@ -63,7 +105,7 @@ app.post('/api/orders', async (c) => {
 
   let upstream: Response
   try {
-    upstream = await fetch(`${erpUrl}/api/public/orders`, {
+    upstream = await erpFetch(c.env, '/api/public/orders', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -80,7 +122,7 @@ app.post('/api/orders', async (c) => {
           .join('\n'),
         items: items.map((item) => ({ id: item.id, option: item.option, quantity: item.quantity })),
       }),
-      signal: AbortSignal.timeout(10_000),
+      timeout: 10_000,
     })
   } catch (err) {
     console.error('ERP order intake unreachable', err)
