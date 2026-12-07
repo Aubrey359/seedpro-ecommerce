@@ -110,7 +110,14 @@ app.post('/api/orders', async (c) => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: order.email,
-        customer: { name: typeof order.name === 'string' ? order.name : undefined, phone: typeof order.phone === 'string' ? order.phone : undefined },
+        customer: {
+          name: typeof order.name === 'string' ? order.name : undefined,
+          phone: typeof order.phone === 'string' ? order.phone : undefined,
+          // The ERP stores this on the customer record (max 240 characters),
+          // but only when the customer has no address yet; the notes below
+          // carry this order's address every time.
+          address: `${delivery.landmark.trim()}, ${delivery.town.trim()}, ${delivery.county} County`.slice(0, 240),
+        },
         // The ERP intake takes free-text notes, so the delivery address travels
         // there, first, where the sales desk sees it with the order.
         notes: [
@@ -133,12 +140,16 @@ app.post('/api/orders', async (c) => {
     | { order_number?: string; subtotal?: number; shipping?: number; total?: number; error?: string }
     | null
   if (!upstream.ok || !result?.order_number) {
+    // The ERP's own messages are written for staff (for example "re-import the
+    // catalogue"), so log them and show the customer a plain explanation.
     console.error('ERP rejected website order', upstream.status, result)
-    const retryable = upstream.status >= 500
-    return c.json(
-      { error: result?.error ?? (retryable ? 'The order desk is unavailable right now. Please try again shortly.' : 'The order desk could not take that order.') },
-      retryable ? 502 : 400,
-    )
+    if (upstream.status === 409) {
+      return c.json({ error: 'One of the items in your bag is no longer sold online. Remove it, or call us on +254 719 332 102 to order it.' }, 409)
+    }
+    if (upstream.status >= 500 || upstream.status < 400) {
+      return c.json({ error: 'The order desk is unavailable right now. Please try again shortly, or call us on +254 719 332 102.' }, 502)
+    }
+    return c.json({ error: 'The order desk could not take that order. Please call us on +254 719 332 102 and we will place it for you.' }, 400)
   }
 
   return c.json({ reference: result.order_number, subtotal: result.subtotal, shipping: result.shipping, total: result.total }, 201)

@@ -85,6 +85,24 @@ test('the delivery address reaches the ERP in the order notes', async () => {
   expect(sent!.url).toBe('https://erp.example.test/api/public/orders')
   expect(sent!.body.notes).toBe("Delivery: Kabati, Murang'a County\nLandmark: Next to the market\nCustomer notes: Call after 2 pm")
   expect(sent!.body.items).toEqual([{ id: 'dap-plus', option: '50 kg', quantity: 2 }])
+  expect(sent!.body.customer).toEqual({ name: 'Wanjiku', phone: '0712 345 678', address: "Next to the market, Kabati, Murang'a County" })
+})
+
+test("the ERP's staff-facing errors are never shown to customers", async () => {
+  const cases: [number, unknown, number, RegExp][] = [
+    [409, { error: 'Unknown product "dap-plus" (50 kg). Re-import the storefront catalogue into the ERP (bun run db:import).' }, 409, /no longer sold online/],
+    [400, { error: 'customer.phone: String must contain at most 40 character(s)' }, 400, /call us/],
+    [500, null, 502, /unavailable/],
+  ]
+  for (const [status, body, expected, message] of cases) {
+    globalThis.fetch = (async () => Response.json(body, { status })) as unknown as typeof fetch
+    const response = await postOrder(validOrder)
+    expect(response.status).toBe(expected)
+    const { error } = await response.json()
+    expect(error).toMatch(message)
+    expect(error).not.toContain('db:import')
+    expect(error).not.toContain('customer.phone')
+  }
 })
 
 test('robots.txt and sitemap.xml use the domain the site is served from', async () => {
@@ -119,7 +137,7 @@ test('ERP requests carry the Access service token and never follow redirects', a
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(validOrder) },
     tokenEnv,
   )
-  expect(order.status).toBe(400)
+  expect(order.status).toBe(502)
   expect((await order.json()).error).toBeString()
 
   expect(seen).toHaveLength(2)

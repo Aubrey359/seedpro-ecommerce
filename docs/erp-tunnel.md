@@ -32,8 +32,28 @@ storefront, without opening any port on the office network.
 > closest equivalent (for example, "Tunnels" may appear under "Networks" or
 > "Connectors").
 
-`erp-api.seedpro.co.ke` and port `3001` are examples. Use your own subdomain and
-the port your ERP really listens on.
+`erp-api.seedpro.co.ke` is an example subdomain; use your own.
+
+## About the ERP side (seedpro-system)
+
+- The ERP (`seedpro-system`, started with `bun run start`) listens on
+  `127.0.0.1:3001`, the local machine only. So **`cloudflared` must be installed
+  on the same computer as the ERP**: from any other machine it can't reach it.
+  If you change the ERP's `PORT`, use that port in Step 2.
+- The storefront uses `GET /api/public/products` and `POST /api/public/orders`.
+  `/api/public/health` (product count and shipping settings) is also exposed by
+  the path filter; it holds nothing private. Everything else, including the ERP's
+  staff screens and its logged-in `/api/*` routes, stays unreachable from the
+  internet.
+- The ERP's `/api/public/*` routes need no login. Cloudflare Access is what
+  keeps strangers out, so don't skip Step 4.
+- Shipping is worked out twice: the storefront shows it at checkout, and the ERP
+  charges it. Both default to free over KSh 10,000, otherwise KSh 1,000. If you
+  change the ERP's `FREE_SHIPPING_AT` or `SHIPPING_FEE`, change
+  `src/data/products.ts` in the storefront to match.
+- Before exposing anything, set a long random `JWT_SECRET` in the ERP's `.env`,
+  and change every account password that `bun run db:seed` created. The seed
+  passwords are written in the source code.
 
 ---
 
