@@ -96,7 +96,7 @@ export function Checkout() {
               {cart.items.map((item) => (
                 <li key={`${item.slug}-${item.option ?? ''}`} className="flex items-center gap-4 py-3">
                   <span className="image-frame relative size-16 shrink-0 rounded-[14px]">
-                    <img src={item.product.image} alt="" className="size-full object-cover" />
+                    <img src={item.product.image} alt="" className="size-full object-contain" />
                     <span className="round absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-fg px-1.5 text-[11px] font-semibold tabular-nums text-bg">{item.quantity}</span>
                   </span>
                   <span className="min-w-0 flex-1">

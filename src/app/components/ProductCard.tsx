@@ -33,7 +33,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
             src={product.image}
             alt={product.name}
             loading={priority ? 'eager' : 'lazy'}
-            className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+            className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
           />
           {product.badge && (
             <span

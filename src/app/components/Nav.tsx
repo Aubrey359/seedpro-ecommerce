@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, ShoppingBag, X } from 'lucide-react'
+import { Menu, MessageCircle, Phone, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 
+import { FREE_SHIPPING_AT } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
+import { useMoney } from '../lib/currency'
 
 const links = [
   { to: '/shop', label: 'Shop' },
@@ -14,13 +16,17 @@ const links = [
   { to: '/about', label: 'About' },
 ]
 
+const phoneHref = 'tel:+254719332102'
+const whatsappUrl =
+  'https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20advice%20on%20the%20right%20fertilizer%20for%20my%20crop%3A'
+
 export function Logo({ className, imgClassName }: { className?: string; imgClassName?: string }) {
   return (
     <Link to="/" aria-label="SeedPro Africa Ltd — home" className={cx('inline-flex items-center', className)}>
       <img
         src="/images/seedpro-logo.jpg"
         alt="SeedPro Africa Ltd"
-        className={cx('h-12 w-auto mix-blend-multiply', imgClassName)}
+        className={cx('h-12 w-auto shrink-0 object-contain mix-blend-multiply', imgClassName)}
         width={191}
         height={148}
       />
@@ -30,6 +36,7 @@ export function Logo({ className, imgClassName }: { className?: string; imgClass
 
 export function Nav() {
   const cart = useCart()
+  const money = useMoney()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
@@ -45,18 +52,20 @@ export function Nav() {
   return (
     <>
       <div className="flex h-9 items-center justify-center bg-brown px-4 text-center text-[12.5px] text-white">
-Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, Kenya
+        Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, Kenya
       </div>
       <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur-xl' : 'bg-bg')}>
-        <div className="mx-auto grid h-16 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
-          <nav className="hidden items-center gap-1 lg:flex">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
+          <Logo imgClassName="h-10 sm:h-11" />
+
+          <nav className="hidden items-center gap-0.5 lg:flex">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 className={({ isActive }) =>
                   cx(
-                    'slant-tag inline-flex h-9 items-center px-3.5 text-[14px] transition-colors hover:bg-surface-2',
+                    'slant-tag inline-flex h-9 items-center px-3 text-[14px] transition-colors hover:bg-surface-2',
                     isActive && l.to === location.pathname + location.search ? 'bg-accent-soft text-accent' : 'text-muted hover:text-fg',
                   )
                 }
@@ -65,16 +74,21 @@ Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, K
               </NavLink>
             ))}
           </nav>
-          <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control lg:hidden">
-            <Menu className="size-5" />
-          </button>
 
-          <Logo />
-
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex items-center gap-1">
             <Link to="/about" className="hidden h-9 items-center rounded-[11px] px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex lg:hidden">
               About
             </Link>
+            <a
+              href={phoneHref}
+              className="hidden h-10 items-center gap-2 rounded-control px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg xl:inline-flex"
+            >
+              <Phone className="size-4" />
+              +254 719 332 102
+            </a>
+            <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2 lg:hidden">
+              <Menu className="size-5" />
+            </button>
             <button
               type="button"
               aria-label={`Bag, ${cart.count} items`}
@@ -113,20 +127,32 @@ Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, K
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <Logo />
+                <Logo imgClassName="h-10" />
                 <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
                   <X className="size-5" />
                 </button>
               </div>
-              <ul className="mt-8 flex flex-col gap-1">
+              <ul className="mt-6 flex flex-col gap-0.5">
                 {links.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="flex h-12 items-center rounded-control px-3 font-display text-[28px] hover:bg-surface-2">
+                    <Link to={l.to} className="flex h-11 items-center rounded-control px-3 font-display text-[24px] hover:bg-surface-2">
                       {l.label}
                     </Link>
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-auto flex flex-col gap-3 border-t border-line pt-5">
+                <a href={phoneHref} className="flex items-center gap-3 text-[14px] text-muted transition-colors hover:text-fg">
+                  <Phone className="size-4 shrink-0" />
+                  +254 719 332 102
+                </a>
+                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-[14px] text-muted transition-colors hover:text-fg">
+                  <MessageCircle className="size-4 shrink-0" />
+                  WhatsApp the sales desk
+                </a>
+                <p className="text-[13px] leading-relaxed text-faint">Free delivery on orders over {money(FREE_SHIPPING_AT)}, countrywide.</p>
+              </div>
             </motion.nav>
           </motion.div>
         )}

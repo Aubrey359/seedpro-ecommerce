@@ -71,7 +71,7 @@ export function Product() {
                 onClick={() => setView(i)}
                 className={cx('image-frame slant-tag aspect-[3/4] border-2 transition-colors', view === i ? 'border-accent' : 'border-transparent')}
               >
-                <img src={product.image} alt="" className="size-full object-cover" style={v.style} />
+                <img src={product.image} alt="" className="size-full object-contain" style={v.style} />
               </button>
             ))}
           </div>
@@ -85,7 +85,7 @@ export function Product() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="absolute inset-0 size-full object-cover"
+                className="absolute inset-0 size-full object-contain"
                 style={views[view].style}
               />
             </AnimatePresence>

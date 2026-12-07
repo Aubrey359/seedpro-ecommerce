@@ -1,15 +1,56 @@
 import { motion } from 'motion/react'
-import { ArrowRight, Leaf, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowRight, Leaf, MessageCircle, Plus, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { useProducts } from '../../lib/productsContext'
-import { categories as staticCategories } from '../../data/products'
+import { categories as staticCategories, FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
-import { Scroll3D } from '../components/Scroll3D'
+import { ProductSlider } from '../components/ProductSlider'
 import { useMoney } from '../lib/currency'
 import { ButtonLink, Container, Reveal, SectionTitle } from '../components/ui'
 
 const ease = [0.22, 1, 0.36, 1] as const
+
+const whatsappUrl =
+  'https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20advice%20on%20the%20right%20fertilizer%20for%20my%20crop%3A'
+
+const orderSteps = [
+  {
+    title: 'Pick your products',
+    body: 'Shop by crop or browse the full range. Every pack size and price sits on the product page, so you know what a bag costs before you order.',
+  },
+  {
+    title: 'We call to confirm',
+    body: 'Place the order and our sales desk calls the number you leave to confirm the quantity, the drop-off point and the total.',
+  },
+  {
+    title: 'Pay on delivery',
+    body: 'We deliver to your farm or the nearest pickup point, countrywide. You pay when the goods arrive.',
+  },
+]
+
+const faqs = [
+  {
+    q: 'Do you deliver outside Muranga?',
+    a: 'Yes — we deliver countrywide. Orders over KSh 10,000 are delivered free; below that, delivery is a flat KSh 1,000.',
+  },
+  {
+    q: 'How do I pay for an order?',
+    a: 'Payment is on delivery. Our sales desk calls to confirm the order and the total first, so there is nothing to pay online.',
+  },
+  {
+    q: 'Can I buy smaller packs?',
+    a: 'Many lines come in small packs — 100 ml and 250 ml foliar bottles, 250 g water-soluble sachets and 1 kg licks — alongside the 25 kg and 50 kg sacks.',
+  },
+  {
+    q: 'Which fertilizer suits my crop?',
+    a: 'Tell us the crop, the growth stage and, if you have one, the soil test. Call or WhatsApp +254 719 332 102 and an agronomist will point you to the right blend.',
+  },
+  {
+    q: 'Can I collect from the store?',
+    a: 'Yes. Ask for collection when we call to confirm and pick the order up from Kabati, Muranga County, instead of paying delivery.',
+  },
+]
 
 export function Home() {
   const money = useMoney()
@@ -62,15 +103,15 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
               className="relative"
             >
               <div aria-hidden className="stripe-field absolute -inset-x-4 -bottom-4 top-8 -skew-y-2 bg-accent-soft" />
-              <div className="image-frame slant-cut relative aspect-[4/3] lg:aspect-[5/4]">
-                <img src="/images/hero.jpg" alt="Fertilizer sacks at the edge of a maize field in late afternoon light" className="size-full object-cover" fetchPriority="high" />
+              <div className="image-frame slant-cut relative aspect-[4/3] lg:aspect-[5/4]" style={{ background: '#fff' }}>
+                <img src="/images/hero.jpg" alt="SeedPro Africa Ltd" className="size-full object-contain" fetchPriority="high" />
               </div>
               <Link
                 to="/product/dap-plus"
                 className="absolute bottom-4 left-4 flex items-center gap-3 rounded-[16px] bg-surface/90 py-2 pl-2 pr-4 text-[13px] shadow-soft backdrop-blur transition-colors hover:bg-surface"
               >
                 <span className="image-frame size-10 rounded-[12px]">
-                  <img src="/images/crop-fertilizer.jpg" alt="" className="size-full object-cover" />
+                  <img src="/images/crop-fertilizer.jpg" alt="" className="size-full object-contain" />
                 </span>
                 <span>
                   <span className="block font-medium">DAP Plus</span>
@@ -83,16 +124,55 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
         </Container>
       </section>
 
-      {/* 3D scroll showcase */}
-      <Scroll3D />
+      {/* Sliding product range */}
+      <ProductSlider />
+
+      {/* Delivery promise */}
+      <section className="pt-24 sm:pt-32">
+        <Container>
+          <Reveal>
+            <div className="slant-cut overflow-hidden bg-brown px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
+              <div className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+                <div>
+                  <p className="flex items-center gap-2 text-[13px] uppercase tracking-[0.16em] text-white/60">
+                    <Truck className="size-4" />
+                    Countrywide delivery
+                  </p>
+                  <h2 className="font-display mt-4 text-balance text-[38px] leading-[1.02] sm:text-[50px]">
+                    Free delivery on orders over {money(FREE_SHIPPING_AT)}
+                  </h2>
+                  <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/70">
+                    Below that, delivery is a flat {money(SHIPPING_FEE)} anywhere we deliver. Every order gets a call to confirm the drop-off point, and payment is on delivery.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <ButtonLink to="/shop" size="lg" className="bg-white text-fg hover:bg-white/90">
+                    Shop the range
+                    <ArrowRight />
+                  </ButtonLink>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-14 items-center justify-center gap-2 rounded-[16px] border border-white/30 px-7 text-[16px] font-medium text-white transition-colors hover:border-white"
+                  >
+                    <MessageCircle className="size-4" />
+                    Ask an agronomist
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </Container>
+      </section>
 
       {/* New arrivals */}
       <section className="pt-24 sm:pt-32">
         <Container>
           <Reveal>
             <SectionTitle
-              eyebrow="Across the range"
-              title="Lines we keep in stock"
+              eyebrow="Just landed"
+              title="New arrivals"
               action={
                 <Link to="/shop" className="hidden items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg sm:inline-flex">
                   View all
@@ -116,7 +196,7 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
             {categories.map((c, i) => (
               <Reveal key={c.key} delay={i * 0.08}>
                 <Link to={`/shop?category=${c.key}`} className="group image-frame slant-cut relative block aspect-[4/5]">
-                  <img src={c.image} alt={c.label} className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
+                  <img src={c.image} alt={c.label} className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
                   <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2 rounded-[18px] bg-surface/90 p-4 backdrop-blur">
                     <div>
                       <p className="font-display text-[26px] leading-none">{c.label}</p>
@@ -138,7 +218,7 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
         <Container>
           <div className="slant-cut grid items-center gap-10 bg-brown-soft/70 p-5 sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
             <Reveal className="image-frame slant-cut aspect-[4/3]">
-              <img src="/images/lookbook.jpg" alt="A handful of fertilizer granules held over dark farm soil" className="size-full object-cover" loading="lazy" />
+              <img src="/images/lookbook.jpg" alt="A handful of fertilizer granules held over dark farm soil" className="size-full object-contain" loading="lazy" />
             </Reveal>
             <Reveal delay={0.1} className="lg:pr-8">
               <p className="text-[14px] text-muted">Who we are</p>
@@ -173,6 +253,26 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
         </Container>
       </section>
 
+      {/* How ordering works */}
+      <section className="pt-24 sm:pt-32">
+        <Container>
+          <Reveal>
+            <SectionTitle eyebrow="From bag to farm" title="How ordering works" />
+          </Reveal>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {orderSteps.map((step, i) => (
+              <Reveal key={step.title} delay={i * 0.08}>
+                <div className="flex h-full flex-col rounded-card border border-line bg-surface p-6">
+                  <span className="font-display text-[46px] leading-none text-accent/25">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className="mt-4 text-[16px] font-medium">{step.title}</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{step.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
+
       {/* Testimonials */}
       <section className="pt-24 sm:pt-32">
         <Container>
@@ -195,6 +295,40 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
                 </blockquote>
               </Reveal>
             ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* FAQ */}
+      <section className="pt-24 sm:pt-32">
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
+            <Reveal>
+              <p className="mb-2 flex items-center gap-2 text-[13px] text-muted">
+                <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-accent" />
+                Good to know
+              </p>
+              <h2 className="font-display text-balance text-[36px] sm:text-[44px]">Before you order</h2>
+              <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
+                The questions we get on the phone every day — delivery, payment and pack sizes.
+              </p>
+              <ButtonLink to="/about" variant="secondary" className="mt-6">
+                Talk to us
+              </ButtonLink>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="border-t border-line">
+                {faqs.map(({ q, a }) => (
+                  <details key={q} className="group border-b border-line py-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium marker:hidden [&::-webkit-details-marker]:hidden">
+                      {q}
+                      <Plus className="size-4 shrink-0 text-muted transition-transform duration-300 group-open:rotate-45" />
+                    </summary>
+                    <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted">{a}</p>
+                  </details>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </Container>
       </section>
