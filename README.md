@@ -22,9 +22,8 @@ storefront on its own with the API still working:
 VITE_WORKER=off bun run dev
 ```
 
-That mode serves `/api/orders` and `/api/newsletter` from the same Hono
-app in `src/worker/index.ts` through Vite middleware, so the demo checkout
-can be tested. Production builds always use the real Worker.
+That mode serves `/api/*` from the same Hono app in `src/worker/index.ts`
+through Vite middleware, so checkout can be tested. Production builds always use the real Worker.
 
 ## Make it yours
 
@@ -39,9 +38,13 @@ can be tested. Production builds always use the real Worker.
   (nav, bag drawer, product card, footer, primitives).
 - `src/styles.css` holds the tokens: cream canvas, ink text, a single
   terracotta accent, Instrument Serif for display type and Inter for the rest.
-- `src/worker/index.ts` handles `/api/orders` and `/api/newsletter`. The
-  checkout is a demo: swap the order handler for a Stripe Checkout session
-  (keep the secret in Sites → Secrets) or save orders to D1.
+- `src/worker/index.ts` reads the catalogue from the ERP (`/api/products`),
+  sends orders to it (`/api/orders`), and serves `robots.txt`, `sitemap.xml`
+  and the absolute social-preview and canonical URLs for whatever domain the
+  site runs on. Set `ERP_URL` per environment (`.dev.vars` locally).
+- Checkout asks for a county (`src/data/counties.ts`), town and landmark.
+  The ERP order intake only takes free-text `notes`, so the Worker writes the
+  delivery address at the top of the notes for the sales desk.
 
 ## Deploy with Freebuff Sites
 
