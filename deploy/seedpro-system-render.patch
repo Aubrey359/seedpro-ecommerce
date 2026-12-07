@@ -1,0 +1,138 @@
+diff --git a/.dockerignore b/.dockerignore
+new file mode 100644
+index 0000000..c233263
+--- /dev/null
++++ b/.dockerignore
+@@ -0,0 +1,7 @@
++node_modules
++client/dist
++dist
++data
++.git
++.env
++*.log
+diff --git a/Dockerfile b/Dockerfile
+new file mode 100644
+index 0000000..a378ac3
+--- /dev/null
++++ b/Dockerfile
+@@ -0,0 +1,11 @@
++# SeedPro System image for Render. The SQLite database lives on the Render
++# disk mounted at /var/data, so it survives deploys and restarts.
++FROM oven/bun:1
++WORKDIR /app
++ENV NODE_ENV=production HOST=0.0.0.0 PORT=10000 DB_PATH=/var/data/seedpro.db
++COPY package.json bun.lock ./
++RUN bun install --frozen-lockfile
++COPY . .
++RUN bun run build
++EXPOSE 10000
++CMD ["bun", "server/index.ts"]
+diff --git a/server/auth.ts b/server/auth.ts
+index 541dd9e..a48c37f 100644
+--- a/server/auth.ts
++++ b/server/auth.ts
+@@ -2,6 +2,10 @@ import { hash, compare } from 'bcryptjs';
+ import { SignJWT, jwtVerify } from 'jose';
+ import { db } from './db';
+ 
++// The fallback is public (it is in this file), so production must set its own.
++if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
++  throw new Error('JWT_SECRET must be set in production: anyone could forge logins with the built-in default.');
++}
+ const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'seedpro-dev-secret-change-me');
+ 
+ export async function hashPassword(pw: string): Promise<string> {
+diff --git a/server/db.ts b/server/db.ts
+index 014a1a1..2d46602 100644
+--- a/server/db.ts
++++ b/server/db.ts
+@@ -1,9 +1,10 @@
+ import { Database } from 'bun:sqlite';
+-import { readFileSync } from 'node:fs';
+-import { resolve } from 'node:path';
++import { mkdirSync, readFileSync } from 'node:fs';
++import { dirname, resolve } from 'node:path';
+ 
+ const DB_PATH = process.env.DB_PATH || resolve(process.cwd(), 'data', 'seedpro.db');
+ 
++mkdirSync(dirname(DB_PATH), { recursive: true });
+ export const db = new Database(DB_PATH, { create: true });
+ 
+ db.exec('PRAGMA journal_mode = WAL;');
+@@ -79,7 +80,10 @@ if (coaCount.c === 0) {
+ }
+ 
+ // The four trading branches. Kenol is the head office the website sells from.
++// On a fresh database ids 1 and 2 do not exist yet, so create them first;
++// otherwise the website's orders would land on Narok.
+ db.exec(`
++  INSERT OR IGNORE INTO branches (id, code, name, is_main) VALUES (1, 'KEN', 'Kenol', 1), (2, 'ELD', 'Eldoret', 0);
+   UPDATE OR IGNORE branches SET code='KEN', name='Kenol', is_main=1 WHERE id=1;
+   UPDATE OR IGNORE branches SET code='ELD', name='Eldoret', is_main=0 WHERE id=2;
+   INSERT OR IGNORE INTO branches (id, code, name, is_main) VALUES (3, 'NAR', 'Narok', 0), (4, 'NAK', 'Nakuru', 0);
+diff --git a/server/index.ts b/server/index.ts
+index 1286d21..e2f6713 100644
+--- a/server/index.ts
++++ b/server/index.ts
+@@ -2,7 +2,8 @@ import { Hono } from 'hono';
+ import { cors } from 'hono/cors';
+ import { serve } from 'bun';
+ import { db } from './db';
+-import { verifyToken, isCeo } from './auth';
++import { verifyToken, isCeo, hashPassword } from './auth';
++import { timingSafeEqual } from 'node:crypto';
+ import authRoutes from './routes/auth';
+ import branchRoutes from './routes/branches';
+ import userRoutes from './routes/users';
+@@ -24,8 +25,19 @@ app.use('*', cors({ origin: '*', credentials: true }));
+ // Auth middleware
+ app.use('/api/*', async (c, next) => {
+   const path = c.req.path;
+-  // The storefront posts orders here without logging in; CORS preflights carry no token either.
+-  if (path === '/api/public' || path.startsWith('/api/public/')) return next();
++  // The storefront posts orders here without logging in. When STOREFRONT_KEY is
++  // set (always, on Render), only callers that send it as X-Storefront-Key get in.
++  if (path === '/api/public' || path.startsWith('/api/public/')) {
++    const expected = process.env.STOREFRONT_KEY ?? '';
++    if (expected) {
++      const given = Buffer.from(c.req.header('X-Storefront-Key') ?? '');
++      const want = Buffer.from(expected);
++      if (given.length !== want.length || !timingSafeEqual(given, want)) return c.json({ error: 'Unauthorized' }, 401);
++    }
++    return next();
++  }
++  // Render's health check calls this without a login.
++  if (path === '/api/health') return next();
+   if (c.req.method === 'OPTIONS') return next();
+   if (path === '/api/auth/login') return next();
+   const header = c.req.header('Authorization') || '';
+@@ -71,6 +83,26 @@ app.get('*', async (c) => {
+   return c.html('<h1>SeedPro System</h1><p>Build the client first: bun run build</p>');
+ });
+ 
++// First login on a brand-new database (Render): create the CEO account from
++// ADMIN_EMAIL / ADMIN_PASSWORD instead of the seed script's sample passwords.
++// Does nothing once any user exists.
++const userCount = (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c;
++if (userCount === 0 && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
++  if (process.env.ADMIN_PASSWORD.length < 12) {
++    console.error('ADMIN_PASSWORD must be at least 12 characters; no account was created.');
++  } else {
++    db.prepare('INSERT INTO users (email, password_hash, name, role, branch_id) VALUES (?, ?, ?, ?, NULL)').run(
++      process.env.ADMIN_EMAIL.trim().toLowerCase(),
++      await hashPassword(process.env.ADMIN_PASSWORD),
++      'CEO',
++      'ceo',
++    );
++    console.log(`Created the CEO account ${process.env.ADMIN_EMAIL}. Remove ADMIN_PASSWORD from the environment now.`);
++  }
++}
++
+ const port = Number(process.env.PORT) || 3001;
+-console.log(`SeedPro System server running on http://127.0.0.1:${port}`);
+-serve({ fetch: app.fetch, port, hostname: '127.0.0.1' });
++// Local machine only by default. Render sets HOST=0.0.0.0 so its router can reach the app.
++const hostname = process.env.HOST || '127.0.0.1';
++console.log(`SeedPro System server running on http://${hostname}:${port}`);
++serve({ fetch: app.fetch, port, hostname });

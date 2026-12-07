@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
+import { COUNTIES } from '../../data/counties'
 import { FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
@@ -23,12 +24,21 @@ export function Checkout() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [county, setCounty] = useState('')
+  const [town, setTown] = useState('')
+  const [landmark, setLandmark] = useState('')
+  const [notes, setNotes] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
   // Once the order is placed the cart is emptied on purpose, so the guard
   // below must not bounce to the shop before the confirmation renders.
   const placed = useRef(false)
 
+  // A saved bag can hold products that only the ERP catalogue knows, so wait
+  // for it to load before deciding the bag is empty.
+  if (!placed.current && cart.loading && cart.lines.length > 0) {
+    return <Container className="min-h-[50vh] pt-16 text-[15px] text-muted">Loading your bag…</Container>
+  }
   if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
   const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE
@@ -46,6 +56,8 @@ export function Checkout() {
           name: name,
           email: email,
           phone: phone,
+          delivery: { county, town, landmark },
+          notes: notes || undefined,
           items: cart.items.map((i) => ({ id: i.slug, option: i.option, quantity: i.quantity })),
         }),
       })
@@ -78,6 +90,32 @@ export function Checkout() {
               </Field>
               <Field label="Phone (for delivery)" className="block">
                 <input type="tel" required className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="07xx xxx xxx" />
+              </Field>
+            </div>
+          </section>
+          <section>
+            <h2 className="text-[16px] font-medium">Delivery</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Field label="County" className="block">
+                <select required className={inputClass} value={county} onChange={(e) => setCounty(e.target.value)} autoComplete="address-level1">
+                  <option value="" disabled>
+                    Choose a county
+                  </option>
+                  {COUNTIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Town or area" className="block">
+                <input required maxLength={80} className={inputClass} value={town} onChange={(e) => setTown(e.target.value)} autoComplete="address-level2" placeholder="e.g. Kabati" />
+              </Field>
+              <Field label="Landmark or drop-off point" className="block sm:col-span-2">
+                <input required maxLength={160} className={inputClass} value={landmark} onChange={(e) => setLandmark(e.target.value)} autoComplete="street-address" placeholder="e.g. Next to Kabati market, or the stage name" />
+              </Field>
+              <Field label="Notes for the sales desk (optional)" className="block sm:col-span-2">
+                <textarea maxLength={500} rows={3} className={`${inputClass} h-auto py-3`} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Crop, best time to call, or anything else we should know" />
               </Field>
             </div>
           </section>

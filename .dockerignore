@@ -1,0 +1,10 @@
+node_modules
+dist
+.wrangler
+.git
+.dev.vars
+.dev.vars.*
+*.log
+# Screenshots and source photos are not part of the site.
+/*.png
+product-photos

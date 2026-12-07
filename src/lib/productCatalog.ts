@@ -26,15 +26,17 @@ function transform(erp: ErpProduct): Product {
   }
 }
 
-export async function fetchProducts(): Promise<Product[]> {
+export type Catalog = { products: Product[]; source: 'erp' | 'built-in' }
+
+export async function fetchProducts(): Promise<Catalog> {
   try {
     const res = await fetch('/api/products', { signal: AbortSignal.timeout(8000) })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as ErpProduct[]
     if (!Array.isArray(data) || data.length === 0) throw new Error('empty catalog')
-    return data.map(transform)
+    return { products: data.map(transform), source: 'erp' }
   } catch {
-    return fallbackProducts
+    return { products: fallbackProducts, source: 'built-in' }
   }
 }
 

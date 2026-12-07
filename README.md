@@ -22,9 +22,8 @@ storefront on its own with the API still working:
 VITE_WORKER=off bun run dev
 ```
 
-That mode serves `/api/orders` and `/api/newsletter` from the same Hono
-app in `src/worker/index.ts` through Vite middleware, so the demo checkout
-can be tested. Production builds always use the real Worker.
+That mode serves `/api/*` from the same Hono app in `src/worker/index.ts`
+through Vite middleware, so checkout can be tested. Production builds always use the real Worker.
 
 ## Make it yours
 
@@ -39,11 +38,25 @@ can be tested. Production builds always use the real Worker.
   (nav, bag drawer, product card, footer, primitives).
 - `src/styles.css` holds the tokens: cream canvas, ink text, a single
   terracotta accent, Instrument Serif for display type and Inter for the rest.
-- `src/worker/index.ts` handles `/api/orders` and `/api/newsletter`. The
-  checkout is a demo: swap the order handler for a Stripe Checkout session
-  (keep the secret in Sites → Secrets) or save orders to D1.
+- `src/worker/app.ts` reads the catalogue from the ERP (`/api/products`),
+  sends orders to it (`/api/orders`), and serves `robots.txt`, `sitemap.xml`
+  and the absolute social-preview and canonical URLs for whatever domain the
+  site runs on. The live ERP keeps its data in Supabase: set `SUPABASE_URL`
+  and `SUPABASE_KEY` (`src/worker/supabase.ts`). `ERP_URL` instead connects a
+  `seedpro-system` server. Locally, put them in `.dev.vars`.
+- Checkout asks for a county (`src/data/counties.ts`), town and landmark.
+  The Worker sends the address both as the customer's address and at the top
+  of the order notes, where the sales desk sees it with each order.
 
-## Deploy with Freebuff Sites
+## Deploy
 
-`deploy.json` points at the build output. After `bun run build`, deploy with
-the `sites_deploy` tool from this directory.
+- **Railway** (live): the shop in the `seedpro` project, connected to the
+  Supabase-backed ERP. See `deploy/railway.md` for addresses, settings and
+  remaining steps.
+- **Render** (alternative, for a `seedpro-system` ERP): `render.yaml` and
+  `deploy/render.md`. The storefront runs as a Bun server
+  (`src/server/render.ts`, `Dockerfile`).
+- **Cloudflare Workers**: `bun run build`, then `npx wrangler deploy`, with
+  the ERP reached through a Cloudflare Tunnel (`docs/erp-tunnel.md`).
+
+Both share the routes in `src/worker/app.ts`.

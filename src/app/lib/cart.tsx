@@ -13,6 +13,8 @@ export type CartItem = CartLine & { product: Product; price: number; lineTotal: 
 
 interface CartState {
   lines: CartLine[]
+  /** True until the catalogue has loaded and every saved line can be priced. */
+  loading: boolean
   open: boolean
   add: (product: Product, option?: string, quantity?: number) => void
   setQuantity: (slug: string, option: string | undefined, quantity: number) => void
@@ -28,16 +30,34 @@ const CartContext = createContext<CartState | null>(null)
 const KEY = 'seedpro-cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { bySlug } = useProducts()
+  const { bySlug, loading, source } = useProducts()
+  // Restore the saved bag as-is. The catalogue may still be loading from the
+  // ERP here, so a line for a product the built-in list does not know must
+  // not be dropped yet: the pruning effect below waits for the real list.
   const [lines, setLines] = useState<CartLine[]>(() => {
     try {
       const raw = localStorage.getItem(KEY)
-      return raw ? (JSON.parse(raw) as CartLine[]).filter((l) => bySlug(l.slug)) : []
+      const parsed: unknown = raw ? JSON.parse(raw) : []
+      if (!Array.isArray(parsed)) return []
+      return parsed.filter(
+        (l): l is CartLine => !!l && typeof l.slug === 'string' && Number.isInteger(l.quantity) && l.quantity > 0,
+      )
     } catch {
       return []
     }
   })
   const [open, setOpen] = useState(false)
+
+  // Once the ERP catalogue has loaded, drop lines for products it no longer
+  // sells. Never prune against the built-in fallback: during an ERP outage that
+  // would wipe products only the ERP knows from the customer's saved bag.
+  useEffect(() => {
+    if (loading || source !== 'erp') return
+    setLines((prev) => {
+      const kept = prev.filter((l) => bySlug(l.slug))
+      return kept.length === prev.length ? prev : kept
+    })
+  }, [loading, source, bySlug])
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(lines))
@@ -72,6 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .filter((x): x is CartItem => x !== null)
     return {
       lines,
+      loading,
       open,
       add,
       setQuantity,
@@ -82,7 +103,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count: items.reduce((n, l) => n + l.quantity, 0),
       subtotal: items.reduce((n, l) => n + l.lineTotal, 0),
     }
-  }, [lines, open, add, setQuantity, remove, clear, bySlug])
+  }, [lines, loading, open, add, setQuantity, remove, clear, bySlug])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
