@@ -5,7 +5,7 @@ import { cx } from '../lib/cx'
 import { Container } from './ui'
 import { Logo } from './Nav'
 
-const whatsappUrl = 'https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20to%20know%20more%20about%3A'
+const whatsappUrl = 'https://wa.me/254719332102?text=Hello%2C%20I%20need%20to%20know%20more%20about%3A'
 
 const columns = [
   {

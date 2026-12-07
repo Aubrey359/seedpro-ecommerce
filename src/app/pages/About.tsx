@@ -84,7 +84,7 @@ export function About() {
             <li><a href="https://www.facebook.com/Seedprofessional/" target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">Facebook</a></li>
             <li><a href="https://x.com/Cocopeatkenya" target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">X (Twitter)</a></li>
             <li><a href="https://www.youtube.com/channel/UCON7h_GUjIIqrixB_qexQag" target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">YouTube</a></li>
-            <li><a href="https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20to%20know%20more%20about%3A" target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">WhatsApp</a></li>
+            <li><a href="https://wa.me/254719332102?text=Hello%2C%20I%20need%20to%20know%20more%20about%3A" target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">WhatsApp</a></li>
           </ul>
         </div>
       </div>

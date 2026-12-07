@@ -19,7 +19,7 @@ const links = [
 
 const phoneHref = 'tel:+254719332102'
 const whatsappUrl =
-  'https://web.whatsapp.com/send?phone=254719332102&text=Hello%2C%20I%20need%20advice%20on%20the%20right%20fertilizer%20for%20my%20crop%3A'
+  'https://wa.me/254719332102?text=Hello%2C%20I%20need%20advice%20on%20the%20right%20fertilizer%20for%20my%20crop%3A'
 
 export function Logo({ className, imgClassName }: { className?: string; imgClassName?: string }) {
   return (
