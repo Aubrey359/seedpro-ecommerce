@@ -9,6 +9,7 @@ import { ProductCard } from '../components/ProductCard'
 import { BackLink, Button, Container } from '../components/ui'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
+import { CountyPicker } from '../components/CountyPicker'
 
 const categoryOptions: { key: Category; label: string }[] = staticCategories.map(({ key, label }) => ({ key, label }))
 const sortOptions = [
@@ -85,6 +86,7 @@ export function Shop() {
           <h1 className="font-display mt-2 text-[35px] sm:text-[45px]">
             {title} <span className="text-[24px] text-faint">{list.length}</span>
           </h1>
+          <CountyPicker className="mt-3 md:hidden" label="Prices for" />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>

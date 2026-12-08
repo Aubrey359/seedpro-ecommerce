@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { categories as staticCategories, categoryLabel, priceFor, hasPriceRange, SHIPPING_FEE, type Product, type Category } from '../data/products'
+import { useCounty } from './county'
 import { fetchProducts, fallbackProducts } from './productCatalog'
 
 interface ProductsState {
@@ -17,10 +18,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(fallbackProducts)
   const [loading, setLoading] = useState(true)
   const [source, setSource] = useState<'erp' | 'built-in'>('built-in')
+  const { county } = useCounty()
 
+  // Reload when the county changes: its branch may charge different prices.
   useEffect(() => {
+    // `loading` stays false on a reload, so pages keep their content while the new prices arrive.
     let cancelled = false
-    fetchProducts().then((catalog) => {
+    fetchProducts(county).then((catalog) => {
       if (!cancelled) {
         setProducts(catalog.products)
         setSource(catalog.source)
@@ -28,7 +32,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       }
     })
     return () => { cancelled = true }
-  }, [])
+  }, [county])
 
   const bySlug = useCallback((slug: string) => products.find((p) => p.slug === slug), [products])
 

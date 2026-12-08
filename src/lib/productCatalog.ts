@@ -28,9 +28,10 @@ function transform(erp: ErpProduct): Product {
 
 export type Catalog = { products: Product[]; source: 'erp' | 'built-in' }
 
-export async function fetchProducts(): Promise<Catalog> {
+export async function fetchProducts(county?: string | null): Promise<Catalog> {
   try {
-    const res = await fetch('/api/products', { signal: AbortSignal.timeout(8000) })
+    const url = county ? `/api/products?county=${encodeURIComponent(county)}` : '/api/products'
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as ErpProduct[]
     if (!Array.isArray(data) || data.length === 0) throw new Error('empty catalog')
