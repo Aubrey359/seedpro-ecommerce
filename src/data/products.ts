@@ -7,7 +7,7 @@ export type Category = 'fertilizer' | 'soluble' | 'foliar' | 'livestock' | 'lime
 export const categories: { key: Category; label: string; image: string; blurb: string }[] = [
   { key: 'fertilizer', label: 'Field grade fertilizers', image: '/images/crop-fertilizer.jpg', blurb: 'CAN, Urea, DAP and Siri blends' },
   { key: 'soluble', label: 'Water-soluble NPK', image: '/images/soluble.jpg', blurb: 'EC and crystallised soluble NPK' },
-  { key: 'foliar', label: 'Foliar liquid fertilizers', image: '/images/foliar.jpg', blurb: 'Liquid feeds, 100 ml to 1 litre' },
+  { key: 'foliar', label: 'Foliar liquid fertilizers', image: '/images/products/macro-pro.jpg', blurb: 'Liquid feeds, 100 ml to 1 litre' },
   { key: 'livestock', label: 'Animal supplements', image: '/images/nyama.jpg', blurb: 'Licks, minerals and milk replacer' },
   { key: 'lime', label: 'Soil conditioners', image: '/images/siri-planta.jpg', blurb: 'Lime, gypsum and soil enhancers' },
   { key: 'salt', label: 'Salts', image: '/images/stock-kick.jpg', blurb: 'Common salt, coarse and fine' },
@@ -60,7 +60,7 @@ export const products: Product[] = [
     name: 'NPK 17:17:17',
     price: 2825,
     category: 'fertilizer',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/npk-17-17-17.jpg',
     badge: 'Bestseller',
     short: 'Balanced NPK, 25 and 50 kg',
     description:
@@ -76,7 +76,7 @@ export const products: Product[] = [
     name: 'NPK 22:6:13',
     price: 2550,
     category: 'fertilizer',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/npk-22-6-13.jpg',
     short: 'Vegetative blend, 25 and 50 kg',
     description:
       'A nitrogen-forward blend for the stretch when a crop is building leaf and stem: cereals before tillering, leafy vegetables, and young coffee and tea. Less phosphorus than a planting blend, more of the nitrogen the plant is hungry for.',
@@ -132,7 +132,7 @@ export const products: Product[] = [
     name: 'Siri Tunda',
     price: 1080,
     category: 'fertilizer',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/siri-tunda.jpg',
     badge: 'Bestseller',
     short: 'Fruiting and grain-fill blend',
     description:
@@ -148,7 +148,7 @@ export const products: Product[] = [
     name: 'Calci-Topper',
     price: 4500,
     category: 'fertilizer',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/calci-topper.jpg',
     short: 'Calcium top-dressing, 50 kg',
     description:
       'A calcium top-dressing for soils that have gone sour and crops that show it: blossom-end rot in tomatoes, hollow heart in brassicas, weak stems in cereals. It feeds the plant and lifts the pH a little at the same time.',
@@ -238,7 +238,7 @@ export const products: Product[] = [
     name: 'Calmagzinc',
     price: 130,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/calmagzinc.jpg',
     badge: 'Bestseller',
     short: 'Calcium, magnesium and zinc',
     description:
@@ -254,7 +254,7 @@ export const products: Product[] = [
     name: 'Macro-Pro',
     price: 130,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/macro-pro.jpg',
     short: 'Balanced macro foliar feed',
     description:
       'A balanced macro feed for a crop that needs a general lift rather than a specific correction. The everyday foliar for horticulture, applied between soil feeds.',
@@ -268,7 +268,7 @@ export const products: Product[] = [
     name: 'Magbozinc',
     price: 175,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/magbozinc.jpg',
     short: 'Magnesium, boron and zinc',
     description:
       'Magnesium with boron and zinc, for the mid-season slump: leaves yellowing between the veins, flowers dropping, and fruit setting poorly. Common on sandy soils and after heavy leaching rain.',
@@ -282,7 +282,7 @@ export const products: Product[] = [
     name: 'Maximizer',
     price: 240,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/maximizer.jpg',
     short: 'Broad-spectrum foliar boost',
     description:
       'The strongest foliar on the list: macro elements with a full trace package, for high-value crops under drip and heavy picking. Costs more per litre and is dosed lighter than the rest of the range.',
@@ -296,7 +296,7 @@ export const products: Product[] = [
     name: 'Starter Plus',
     price: 130,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/starter-plus.jpg',
     short: 'Phosphorus starter for transplants',
     description:
       'A phosphorus-led starter feed for the week a seedling goes into the field. It shortens the stall after transplanting and gets new roots out into the bed.',
@@ -310,7 +310,7 @@ export const products: Product[] = [
     name: 'Sure K',
     price: 130,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/sure-k.jpg',
     short: 'Liquid potassium for fruit fill',
     description:
       'Liquid potassium for the weeks when fruit is sizing and grain is filling. It keeps the plant working when the soil cannot supply potassium fast enough, and improves how the crop stores.',
@@ -324,7 +324,7 @@ export const products: Product[] = [
     name: 'Vegetative Plus',
     price: 130,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/vegetative-plus.jpg',
     short: 'Nitrogen foliar for leaf growth',
     description:
       'A nitrogen foliar for the leaf-building weeks, when a crop is working through its vegetative stage and wants a quick top-up between soil feeds.',
@@ -338,7 +338,7 @@ export const products: Product[] = [
     name: 'Tuber Master',
     price: 1750,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/tuber-master.jpg',
     short: 'Potato and root-crop foliar, 1 litre',
     description:
       'A foliar built for potatoes and root crops, aimed at the bulking stage when the tuber is doing the work. One litre is enough for a hectare of spraying.',
@@ -353,7 +353,7 @@ export const products: Product[] = [
     name: 'Sure Calcia',
     price: 150,
     category: 'foliar',
-    image: '/images/foliar.jpg',
+    image: '/images/products/sure-calcia.jpg',
     short: 'Liquid calcium for firm fruit',
     description:
       'Liquid calcium in a form the leaf can take up, for crops that keep losing fruit to calcium shortage despite lime in the soil. Sprayed on the fruit, not just the leaf.',
@@ -556,7 +556,7 @@ export const products: Product[] = [
     name: 'Granulated Lime',
     price: 1850,
     category: 'lime',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/granulated-lime.jpg',
     short: 'Fast-acting lime, 50 kg',
     description:
       'Granulated lime that spreads through a fertilizer spinner and starts lifting pH within weeks, rather than the months ground limestone takes. For correcting a field between seasons.',
@@ -571,7 +571,7 @@ export const products: Product[] = [
     name: 'Agricultural Lime',
     price: 650,
     category: 'lime',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/agricultural-lime.jpg',
     short: 'Ground limestone, 50 kg',
     description:
       'Ground limestone for raising soil pH over a season. The cheapest way to correct acidity, if you can apply it a season ahead of the crop and work it in.',
@@ -585,7 +585,7 @@ export const products: Product[] = [
     name: 'Agricultural Gypsum',
     price: 1350,
     category: 'lime',
-    image: '/images/crop-fertilizer.jpg',
+    image: '/images/products/agricultural-gypsum.jpg',
     short: 'Calcium sulphate, 50 kg',
     description:
       'Agricultural gypsum adds calcium and sulphur without shifting pH, and opens up sodic clay so water soaks in instead of running off. For ground that has been irrigated too long.',
