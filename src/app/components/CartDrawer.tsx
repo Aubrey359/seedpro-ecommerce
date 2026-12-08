@@ -3,7 +3,7 @@ import { ShoppingBag, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-import { FREE_SHIPPING_AT } from '../../data/products'
+import { SHIPPING_FEE } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { Button } from './ui'
@@ -23,9 +23,6 @@ export function CartDrawer() {
       document.body.style.overflow = ''
     }
   }, [cart])
-
-  const remaining = Math.max(0, FREE_SHIPPING_AT - cart.subtotal)
-  const progress = Math.min(1, cart.subtotal / FREE_SHIPPING_AT)
 
   return (
     <AnimatePresence>
@@ -75,10 +72,7 @@ export function CartDrawer() {
             ) : (
               <>
                 <div className="px-6 pt-5">
-                  <p className="text-[13px] text-muted">{remaining > 0 ? `${money(remaining)} away from free shipping` : 'Free shipping unlocked'}</p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-[3px] bg-surface-2">
-                    <motion.div className="h-full rounded-[3px] bg-fg" initial={false} animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
-                  </div>
+                  <p className="text-[13px] text-muted">Countrywide delivery, a flat {money(SHIPPING_FEE)} per order.</p>
                 </div>
 
                 <ul className="flex-1 divide-y divide-line overflow-y-auto px-6 py-2">
@@ -130,7 +124,7 @@ export function CartDrawer() {
                     <span className="text-muted">Subtotal</span>
                     <span className="tabular-nums">{money(cart.subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-[12.5px] text-faint">Shipping and taxes are calculated at checkout.</p>
+                  <p className="mt-1 text-[12.5px] text-faint">Delivery is added at checkout.</p>
                   <Button
                     size="lg"
                     className="mt-4 w-full"

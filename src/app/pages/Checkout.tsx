@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
-import { FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
+import { SHIPPING_FEE } from '../../data/products'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
@@ -41,7 +41,7 @@ export function Checkout() {
   }
   if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
-  const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE
+  const shipping = SHIPPING_FEE
   const total = cart.subtotal + shipping
 
   async function submit(e: FormEvent) {
@@ -153,7 +153,7 @@ export function Checkout() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Shipping</dt>
-                <dd className="tabular-nums">{shipping === 0 ? 'Free' : money(shipping)}</dd>
+                <dd className="tabular-nums">{money(shipping)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-[16px] font-medium">
                 <dt>Total</dt>

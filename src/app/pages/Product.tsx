@@ -3,7 +3,7 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 
-import { FREE_SHIPPING_AT, categoryLabel, priceFor } from '../../data/products'
+import { SHIPPING_FEE, categoryLabel, priceFor } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
 import { ProductCard } from '../components/ProductCard'
 import { BackLink, Button, Container, Stepper } from '../components/ui'
@@ -44,7 +44,7 @@ export function Product() {
   const sections = [
     { title: 'Details', body: product.details },
     { title: 'How to apply', body: [product.materials] },
-    { title: 'Shipping and returns', body: [`Ships in 2 to 4 working days from the blending plant. Free over ${money(FREE_SHIPPING_AT)}.`, 'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.'] },
+    { title: 'Shipping and returns', body: [`Ships in 2 to 4 working days from the blending plant. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`, 'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.'] },
   ]
 
   function add() {
@@ -134,7 +134,7 @@ export function Product() {
               )}
             </Button>
           </div>
-          <p className="mt-3 text-[13px] text-faint">Free shipping over {money(FREE_SHIPPING_AT)}. 60-day grow guarantee.</p>
+          <p className="mt-3 text-[13px] text-faint">Countrywide delivery, flat {money(SHIPPING_FEE)}. 60-day grow guarantee.</p>
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
             {sections.map((s, i) => {

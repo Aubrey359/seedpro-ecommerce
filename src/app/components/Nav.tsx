@@ -3,7 +3,7 @@ import { Menu, MessageCircle, Phone, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 
-import { FREE_SHIPPING_AT } from '../../data/products'
+import { SHIPPING_FEE } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
 import { useMoney } from '../lib/currency'
@@ -152,7 +152,7 @@ export function Nav() {
                   <MessageCircle className="size-4 shrink-0" />
                   WhatsApp the sales desk
                 </a>
-                <p className="text-[13px] leading-relaxed text-faint">Free delivery on orders over {money(FREE_SHIPPING_AT)}, countrywide.</p>
+                <p className="text-[13px] leading-relaxed text-faint">Countrywide delivery, a flat {money(SHIPPING_FEE)} per order.</p>
               </div>
             </motion.nav>
           </motion.div>

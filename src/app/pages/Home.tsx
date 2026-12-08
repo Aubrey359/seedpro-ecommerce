@@ -3,7 +3,7 @@ import { ArrowRight, Leaf, MessageCircle, Plus, ShieldCheck, Truck } from 'lucid
 import { Link } from 'react-router'
 
 import { useProducts } from '../../lib/productsContext'
-import { categories as staticCategories, FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
+import { categories as staticCategories, SHIPPING_FEE } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { ProductSlider } from '../components/ProductSlider'
 import { useMoney } from '../lib/currency'
@@ -32,7 +32,7 @@ const orderSteps = [
 const faqs = [
   {
     q: 'Do you deliver outside Muranga?',
-    a: 'Yes — we deliver countrywide. Orders over KSh 10,000 are delivered free; below that, delivery is a flat KSh 1,000.',
+    a: 'Yes — we deliver countrywide, for a flat KSh 1,000 per order.',
   },
   {
     q: 'How do I pay for an order?',
@@ -139,10 +139,10 @@ At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted t
                     Countrywide delivery
                   </p>
                   <h2 className="font-display mt-4 text-balance text-[38px] leading-[1.02] sm:text-[50px]">
-                    Free delivery on orders over {money(FREE_SHIPPING_AT)}
+                    Delivered countrywide for a flat {money(SHIPPING_FEE)}
                   </h2>
                   <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/70">
-                    Below that, delivery is a flat {money(SHIPPING_FEE)} anywhere we deliver. Every order gets a call to confirm the drop-off point, and payment is on delivery.
+                    Every order gets a call to confirm the drop-off point, and payment is on delivery.
                   </p>
                 </div>
                 <div className="flex flex-col gap-3">
