@@ -85,9 +85,9 @@ function supabase(env: Partial<Env> | undefined): SupabaseConfig | null {
   return url && key ? { url, key } : null
 }
 
-async function erpProducts(env: Partial<Env> | undefined): Promise<unknown[]> {
+async function erpProducts(env: Partial<Env> | undefined, county?: string): Promise<unknown[]> {
   const sb = supabase(env)
-  if (sb) return supabaseCatalog(sb)
+  if (sb) return supabaseCatalog(sb, county)
   const erpUrl = erpBase(env)
   if (!erpUrl) return []
   try {
@@ -104,7 +104,19 @@ app.get('/api/health', (c) =>
   c.json({ ok: true, erp: Boolean(supabase(c.env) || erpBase(c.env)), erpKind: supabase(c.env) ? 'supabase' : erpBase(c.env) ? 'seedpro-system' : null, erpAccessToken: Boolean(setting(c.env, 'CF_ACCESS_CLIENT_ID') && setting(c.env, 'CF_ACCESS_CLIENT_SECRET')) }),
 )
 
-app.get('/api/products', async (c) => c.json(await erpProducts(c.env)))
+// Prices can differ by branch; ?county= picks the branch that serves that county.
+// The staff price page signs in to the ERP's Supabase project from the browser.
+// Both values are public by design: the ERP's own pages ship the same key.
+app.get('/api/staff-config', (c) => {
+  const sb = supabase(c.env)
+  return sb ? c.json({ url: sb.url, key: sb.key }) : c.json({ error: 'The ERP is not connected.' }, 503)
+})
+
+app.get('/api/products', async (c) => {
+  const county = c.req.query('county')
+  const known = county && (COUNTIES as readonly string[]).includes(county) ? county : undefined
+  return c.json(await erpProducts(c.env, known))
+})
 
 type OrderItem = { id: string; option?: string; quantity: number }
 
@@ -136,6 +148,7 @@ app.post('/api/orders', async (c) => {
       name: order.name.trim(),
       phone: order.phone.trim(),
       email: order.email.trim(),
+      county: delivery.county,
       address: `${delivery.landmark.trim()}, ${delivery.town.trim()}, ${delivery.county} County`,
       notes: [
         `Delivery: ${delivery.town.trim()}, ${delivery.county} County`,
@@ -147,7 +160,7 @@ app.post('/api/orders', async (c) => {
       items,
     })
     if (!placed.ok) return c.json({ error: placed.error }, placed.status as 400 | 409 | 502)
-    return c.json({ reference: placed.reference, total: placed.total }, 201)
+    return c.json({ reference: placed.reference, total: placed.total, branch: placed.branch }, 201)
   }
 
   const erpUrl = erpBase(c.env)
@@ -233,7 +246,7 @@ export function absolutizeHtml(html: string, req: Request): string {
 // domain the site is served from, without hard-coding it.
 app.get('/robots.txt', (c) => {
   const origin = publicOrigin(c.req.raw)
-  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`)
+  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\nDisallow: /staff\n\nSitemap: ${origin}/sitemap.xml\n`)
 })
 
 app.get('/sitemap.xml', async (c) => {

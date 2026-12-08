@@ -7,6 +7,7 @@ import { SHIPPING_FEE } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
 import { useMoney } from '../lib/currency'
+import { CountyPicker } from './CountyPicker'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -83,6 +84,7 @@ export function Nav() {
             <Link to="/about" className="hidden h-9 items-center rounded-[11px] px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex lg:hidden">
               About
             </Link>
+            <CountyPicker className="mr-1 hidden md:inline-flex" label="Prices for" />
             <a
               href={phoneHref}
               className="hidden h-10 items-center gap-2 rounded-control px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg xl:inline-flex"
@@ -136,7 +138,8 @@ export function Nav() {
                   <X className="size-5" />
                 </button>
               </div>
-              <ul className="mt-6 flex flex-col gap-0.5">
+              <CountyPicker className="mt-5" />
+              <ul className="mt-4 flex flex-col gap-0.5">
                 {links.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="flex h-11 items-center rounded-control px-3 font-display text-[20px] hover:bg-surface-2">

@@ -10,6 +10,7 @@ import { BackLink, Button, Container, Stepper } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
+import { CountyPicker } from '../components/CountyPicker'
 
 export function Product() {
   const { slug } = useParams()
@@ -94,6 +95,7 @@ export function Product() {
           <p className="text-[14px] text-muted">{categoryLabel(product.category)}</p>
           <h1 className="font-display mt-2 text-[35px] leading-[1] sm:text-[45px]">{product.name}</h1>
           <p className="mt-4 text-[22px] tabular-nums">{money(unitPrice)}</p>
+          <CountyPicker className="mt-3" label="Price for" />
           <p className="mt-6 text-pretty text-[16px] leading-relaxed text-muted">{product.description}</p>
 
           {product.options && (

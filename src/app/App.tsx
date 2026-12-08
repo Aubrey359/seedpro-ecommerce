@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { CartDrawer } from './components/CartDrawer'
@@ -7,12 +7,16 @@ import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
 import { CartProvider } from './lib/cart'
 import { CurrencyProvider } from './lib/currency'
+import { CountyProvider } from '../lib/county'
 import { ProductsProvider } from '../lib/productsContext'
 import { About } from './pages/About'
 import { Checkout, OrderConfirmed } from './pages/Checkout'
 import { Home } from './pages/Home'
 import { Product } from './pages/Product'
 import { Shop } from './pages/Shop'
+
+// Staff-only, so customers never download it (it carries the Supabase client).
+const StaffPrices = lazy(() => import('./pages/StaffPrices').then((m) => ({ default: m.StaffPrices })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -41,6 +45,7 @@ function Pages() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:reference" element={<OrderConfirmed />} />
           <Route path="about" element={<About />} />
+          <Route path="staff/prices" element={<Suspense fallback={null}><StaffPrices /></Suspense>} />
           <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </motion.main>
@@ -51,6 +56,7 @@ export function App() {
   return (
     <BrowserRouter>
       <CurrencyProvider>
+        <CountyProvider>
         <ProductsProvider>
           <CartProvider>
           <ScrollToTop />
@@ -60,6 +66,7 @@ export function App() {
           <CartDrawer />
         </CartProvider>
         </ProductsProvider>
+        </CountyProvider>
       </CurrencyProvider>
     </BrowserRouter>
   )

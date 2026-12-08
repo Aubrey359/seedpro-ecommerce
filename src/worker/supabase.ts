@@ -1,7 +1,11 @@
 // The SeedPro ERP that runs on Supabase (the Render-hosted "SeedPro ERP").
-// It exposes two public database functions for the website:
-//   get_catalog()          one row per pack: sku, name, category, pack_size, price, in_stock
-//   place_online_order()   customer + [{ sku, qty }] -> { order_no, total }, priced by the ERP
+// It exposes public database functions for the website:
+//   get_catalog_for(county)          one row per pack: sku, name, category, pack_size, price, in_stock,
+//                                    priced for the branch that serves the county
+//   place_online_order_for(county, customer, [{ sku, qty }]) -> { order_no, total, branch_name },
+//                                    priced by the ERP and sent to that branch
+//   get_catalog()                    the standard prices, used when no county is known
+// Branch prices are edited by the CEO and branch managers on /staff/prices.
 // Both are callable with the project's publishable key, which is public by
 // design (the ERP's own web app ships it). See deploy/railway.md.
 
@@ -77,9 +81,9 @@ export function groupCatalog(rows: CatalogRow[]): CatalogProduct[] {
   return [...bySlug.values()]
 }
 
-export async function supabaseCatalog(cfg: SupabaseConfig): Promise<CatalogProduct[]> {
+export async function supabaseCatalog(cfg: SupabaseConfig, county?: string): Promise<CatalogProduct[]> {
   try {
-    const response = await rpc(cfg, 'get_catalog', {}, 8000)
+    const response = county ? await rpc(cfg, 'get_catalog_for', { p_county: county }, 8000) : await rpc(cfg, 'get_catalog', {}, 8000)
     if (!response.ok) {
       console.error('ERP catalogue request failed', response.status)
       return []
@@ -92,11 +96,12 @@ export async function supabaseCatalog(cfg: SupabaseConfig): Promise<CatalogProdu
   }
 }
 
-export type PlacedOrder = { ok: true; reference: string; total: number } | { ok: false; status: number; error: string }
+export type PlacedOrder = { ok: true; reference: string; total: number; branch?: string } | { ok: false; status: number; error: string }
 
 export async function supabasePlaceOrder(
   cfg: SupabaseConfig,
   order: {
+    county: string
     name: string
     phone: string
     email: string
@@ -109,13 +114,12 @@ export async function supabasePlaceOrder(
   try {
     response = await rpc(
       cfg,
-      'place_online_order',
+      'place_online_order_for',
       {
+        p_county: order.county,
         p_customer: { name: order.name, phone: order.phone, email: order.email, address: order.address },
         p_items: order.items.map((item) => ({ sku: skuFor(item.id, item.option), qty: item.quantity })),
         p_notes: order.notes,
-        p_external_ref: null,
-        p_payment: null,
       },
       // Long enough for a cold start of the database connection.
       20_000,
@@ -126,8 +130,8 @@ export async function supabasePlaceOrder(
   }
 
   const body = (await response.json().catch(() => null)) as unknown
-  const row = Array.isArray(body) ? (body[0] as { order_no?: string; total?: number | string } | undefined) : undefined
-  if (response.ok && row?.order_no) return { ok: true, reference: row.order_no, total: Number(row.total) }
+  const row = Array.isArray(body) ? (body[0] as { order_no?: string; total?: number | string; branch_name?: string } | undefined) : undefined
+  if (response.ok && row?.order_no) return { ok: true, reference: row.order_no, total: Number(row.total), branch: row.branch_name ?? undefined }
 
   // The database's messages are written for staff; log them, show customers plain words.
   const message = String((body as { message?: unknown } | null)?.message ?? '')

@@ -7,6 +7,7 @@ import { SHIPPING_FEE } from '../../data/products'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
+import { useCounty } from '../../lib/county'
 
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -24,7 +25,9 @@ export function Checkout() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [county, setCounty] = useState('')
+  // The same county the prices are for: changing it here re-prices the bag.
+  const { county: chosenCounty, setCounty } = useCounty()
+  const county = chosenCounty ?? ''
   const [town, setTown] = useState('')
   const [landmark, setLandmark] = useState('')
   const [notes, setNotes] = useState('')
@@ -96,7 +99,7 @@ export function Checkout() {
           <section>
             <h2 className="text-[16px] font-medium">Delivery</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="County" className="block">
+              <Field label="County (prices follow the branch that serves it)" className="block">
                 <select required className={inputClass} value={county} onChange={(e) => setCounty(e.target.value)} autoComplete="address-level1">
                   <option value="" disabled>
                     Choose a county

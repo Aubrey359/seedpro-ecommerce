@@ -209,11 +209,11 @@ test('the Supabase ERP catalogue is grouped into storefront products', async () 
   expect(health.erpKind).toBe('supabase')
 })
 
-test('orders go to place_online_order with ERP SKUs, the address and notes', async () => {
+test('orders go to place_online_order_for with the county, ERP SKUs, the address and notes', async () => {
   let sent: { url: string; body: any } | null = null
   globalThis.fetch = (async (url: string, init: RequestInit) => {
     sent = { url, body: JSON.parse(String(init.body)) }
-    return Response.json([{ order_no: 'ON-000123', total: 14400 }])
+    return Response.json([{ order_no: 'ON-000123', total: 14400, branch_name: 'Kenol' }])
   }) as unknown as typeof fetch
 
   const response = await app.request(
@@ -222,15 +222,27 @@ test('orders go to place_online_order with ERP SKUs, the address and notes', asy
     sbEnv,
   )
   expect(response.status).toBe(201)
-  expect(await response.json()).toEqual({ reference: 'ON-000123', total: 14400 })
-  expect(sent!.url).toBe('https://proj.supabase.test/rest/v1/rpc/place_online_order')
+  expect(await response.json()).toEqual({ reference: 'ON-000123', total: 14400, branch: 'Kenol' })
+  expect(sent!.url).toBe('https://proj.supabase.test/rest/v1/rpc/place_online_order_for')
   expect(sent!.body).toEqual({
+    p_county: "Murang'a",
     p_customer: { name: 'Wanjiku', phone: '0712 345 678', email: 'buyer@example.test', address: "Next to the market, Kabati, Murang'a County" },
     p_items: [{ sku: 'dap-plus-50kg', qty: 2 }],
     p_notes: "Delivery: Kabati, Murang'a County\nLandmark: Next to the market\nCustomer notes: Call after 2 pm",
-    p_external_ref: null,
-    p_payment: null,
   })
+})
+
+test('the catalogue is priced for the county asked for, and only for known counties', async () => {
+  const calls: { url: string; body: any }[] = []
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push({ url, body: JSON.parse(String(init.body)) })
+    return Response.json([])
+  }) as unknown as typeof fetch
+  await app.request('https://example.test/api/products?county=Nakuru', {}, sbEnv)
+  await app.request('https://example.test/api/products?county=Atlantis', {}, sbEnv)
+  await app.request('https://example.test/api/products', {}, sbEnv)
+  expect(calls.map((c) => c.url.split('/rpc/')[1])).toEqual(['get_catalog_for', 'get_catalog', 'get_catalog'])
+  expect(calls[0].body).toEqual({ p_county: 'Nakuru' })
 })
 
 test("the Supabase ERP's errors become plain customer messages", async () => {
