@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
-import { FREE_SHIPPING_AT, SHIPPING_FEE } from '../../data/products'
+import { SHIPPING_FEE } from '../../data/products'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
@@ -41,7 +41,7 @@ export function Checkout() {
   }
   if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
-  const shipping = cart.subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE
+  const shipping = SHIPPING_FEE
   const total = cart.subtotal + shipping
 
   async function submit(e: FormEvent) {
@@ -76,7 +76,7 @@ export function Checkout() {
   return (
     <Container className="pt-10 sm:pt-14">
       <BackLink to="/shop" label="Back to shop" />
-      <h1 className="font-display mt-4 text-[44px] sm:text-[56px]">Checkout</h1>
+      <h1 className="font-display mt-4 text-[35px] sm:text-[45px]">Checkout</h1>
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-20">
         <form onSubmit={submit} className="flex flex-col gap-10">
           <section>
@@ -153,7 +153,7 @@ export function Checkout() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Shipping</dt>
-                <dd className="tabular-nums">{shipping === 0 ? 'Free' : money(shipping)}</dd>
+                <dd className="tabular-nums">{money(shipping)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-[16px] font-medium">
                 <dt>Total</dt>
@@ -176,7 +176,7 @@ export function OrderConfirmed() {
         <span className="slant-tag mx-auto grid size-14 place-items-center bg-accent text-white">
           <Check className="size-6" />
         </span>
-        <h1 className="font-display mt-6 text-[44px] leading-[1.02] sm:text-[56px]">Order received</h1>
+        <h1 className="font-display mt-6 text-[35px] leading-[1.02] sm:text-[45px]">Order received</h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
           {state ? (
             <>

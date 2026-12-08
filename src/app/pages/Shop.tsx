@@ -82,7 +82,7 @@ export function Shop() {
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[14px] text-muted">Shop</p>
-          <h1 className="font-display mt-2 text-[44px] sm:text-[56px]">
+          <h1 className="font-display mt-2 text-[35px] sm:text-[45px]">
             {title} <span className="text-[24px] text-faint">{list.length}</span>
           </h1>
         </div>
@@ -112,7 +112,7 @@ export function Shop() {
           <div className="sticky top-24">{filters}</div>
         </aside>
         <div>
-          <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 xl:grid-cols-3 xl:gap-x-6">
+          <motion.div layout className="grid grid-cols-2 gap-4 lg:gap-5 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {list.map((p, i) => (
                 <motion.div key={p.slug} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
@@ -123,7 +123,7 @@ export function Shop() {
           </motion.div>
           {list.length === 0 && (
             <div className="py-24 text-center">
-              <p className="font-display text-[32px]">Nothing in this range yet</p>
+              <p className="font-display text-[26px]">Nothing in this range yet</p>
               <Button variant="secondary" className="mt-6" onClick={() => update({ category: '', price: '' })}>
                 Clear filters
               </Button>
@@ -144,7 +144,7 @@ export function Shop() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <p className="font-display text-[28px]">Filters</p>
+                <p className="font-display text-[22px]">Filters</p>
                 <button type="button" aria-label="Close" onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
                   <X className="size-5" />
                 </button>

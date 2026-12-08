@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { categories as staticCategories, categoryLabel, priceFor, hasPriceRange, FREE_SHIPPING_AT, SHIPPING_FEE, type Product, type Category } from '../data/products'
+import { categories as staticCategories, categoryLabel, priceFor, hasPriceRange, SHIPPING_FEE, type Product, type Category } from '../data/products'
 import { fetchProducts, fallbackProducts } from './productCatalog'
 
 interface ProductsState {
@@ -43,5 +43,5 @@ export function useProducts(): ProductsState {
   return ctx
 }
 
-export { staticCategories as categories, categoryLabel, priceFor, hasPriceRange, FREE_SHIPPING_AT, SHIPPING_FEE }
+export { staticCategories as categories, categoryLabel, priceFor, hasPriceRange, SHIPPING_FEE }
 export type { Product, Category }

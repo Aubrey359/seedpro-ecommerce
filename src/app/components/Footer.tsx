@@ -44,18 +44,18 @@ const contactButton = 'inline-flex h-12 items-center gap-2 px-5 text-[15px] font
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t-2 border-brown bg-brown-soft/40">
+    <footer className="mt-24 bg-forest text-white">
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div className="max-w-md">
-            <h2 className="font-display text-[36px] leading-[1.05]">Get in touch with Seed Pro Africa</h2>
-            <p className="mt-3 text-[15px] text-muted">Call +254 719 332 102, email info@seedpro.co.ke, or WhatsApp us. Mon – Fri, 8:00 am to 5:00 pm.</p>
+            <h2 className="font-display text-[29px] leading-[1.05]">Get in touch with Seed Pro Africa</h2>
+            <p className="mt-3 text-[15px] text-white/70">Call +254 719 332 102, email info@seedpro.co.ke, or WhatsApp us. Mon – Fri, 8:00 am to 5:00 pm.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="tel:+254719332102" className={cx(contactButton, 'slant-btn bg-brown text-white hover:bg-brown-strong')}>
+              <a href="tel:+254719332102" className={cx(contactButton, 'slant-btn bg-white text-forest hover:bg-accent-soft')}>
                 <Phone />
                 Call the sales desk
               </a>
-              <a href={whatsappUrl} target="_blank" rel="noreferrer" className={cx(contactButton, 'rounded-control border border-line-strong text-fg hover:border-fg')}>
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" className={cx(contactButton, 'rounded-control border border-white/30 text-white hover:border-white')}>
                 <MessageCircle />
                 WhatsApp us
               </a>
@@ -64,16 +64,16 @@ export function Footer() {
           <div className="grid grid-cols-3 gap-6">
             {columns.map((col) => (
               <div key={col.title}>
-                <p className="text-[13px] font-medium">{col.title}</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/50">{col.title}</p>
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(([label, to]) => (
                     <li key={label}>
                       {/^https?:|^tel:|^mailto:/.test(to) ? (
-                        <a href={to} className="text-[14px] text-muted transition-colors hover:text-fg" target={to.startsWith('http') ? '_blank' : undefined} rel={to.startsWith('http') ? 'noreferrer' : undefined}>
+                        <a href={to} className="text-[14px] text-white/75 transition-colors hover:text-white" target={to.startsWith('http') ? '_blank' : undefined} rel={to.startsWith('http') ? 'noreferrer' : undefined}>
                           {label}
                         </a>
                       ) : (
-                        <Link to={to} className="text-[14px] text-muted transition-colors hover:text-fg">
+                        <Link to={to} className="text-[14px] text-white/75 transition-colors hover:text-white">
                           {label}
                         </Link>
                       )}
@@ -84,9 +84,9 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <div className="mt-16 flex flex-col-reverse items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
-          <p className="text-[13px] text-faint">© {new Date().getFullYear()} Seed Pro Africa Ltd. Premium fertilizers for Kenyan farms.</p>
-          <Logo imgClassName="h-16" />
+        <div className="mt-16 flex flex-col-reverse items-start justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center">
+          <p className="text-[13px] text-white/50">© {new Date().getFullYear()} Seed Pro Africa Ltd. Premium fertilizers for Kenyan farms.</p>
+          <Logo className="rounded-[12px] bg-white px-3 py-1.5" imgClassName="h-12" />
         </div>
       </Container>
     </footer>

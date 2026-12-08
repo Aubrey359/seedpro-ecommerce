@@ -6,7 +6,7 @@ export function About() {
       <BackLink to="/" label="Home" />
       <div className="mt-6 max-w-3xl">
         <p className="text-[14px] text-muted">About us</p>
-        <h1 className="font-display mt-3 text-balance text-[48px] leading-[1] sm:text-[72px]">Who we are</h1>
+        <h1 className="font-display mt-3 text-balance text-[38px] leading-[1] sm:text-[58px]">Who we are</h1>
       </div>
 
       <Reveal className="image-frame slant-cut mt-12 aspect-[16/9]">
@@ -15,7 +15,7 @@ export function About() {
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_2fr]">
         <Reveal>
-          <p className="font-display text-[32px] leading-[1.1]">At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted to enhance crop yields and nourish soil health.</p>
+          <p className="font-display text-[26px] leading-[1.1]">At Seed Pro Africa Ltd, we specialize in providing premium fertilizers crafted to enhance crop yields and nourish soil health.</p>
         </Reveal>
         <Reveal delay={0.1} className="flex flex-col gap-5 text-[17px] leading-relaxed text-muted">
           <p>
@@ -33,13 +33,13 @@ export function About() {
       <div className="mt-20 grid gap-10 border-t border-line pt-10 lg:grid-cols-2">
         <Reveal>
           <p className="text-[14px] text-muted">Our vision</p>
-          <p className="font-display mt-3 text-[24px] leading-[1.2]">
+          <p className="font-display mt-3 text-[20px] leading-[1.2]">
             To be the leader in sustainable fertilizer solutions, pioneering agricultural innovation to nourish crops, empower farmers, and foster a thriving, resilient food ecosystem.
           </p>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="text-[14px] text-muted">Our mission</p>
-          <p className="font-display mt-3 text-[24px] leading-[1.2]">
+          <p className="font-display mt-3 text-[20px] leading-[1.2]">
             To revolutionize agriculture through cutting-edge fertilizer technologies and sustainable practices. We are dedicated to providing African farmers with premium, environmentally responsible fertilizers that optimize yields, promote soil health, and contribute to a more food-secure future.
           </p>
         </Reveal>
@@ -48,7 +48,7 @@ export function About() {
       <div className="mt-20">
         <Reveal>
           <p className="text-[14px] text-muted">Our company values</p>
-          <h2 className="font-display mt-3 text-[36px] leading-[1.05]">What we stand for</h2>
+          <h2 className="font-display mt-3 text-[29px] leading-[1.05]">What we stand for</h2>
         </Reveal>
         <dl className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[

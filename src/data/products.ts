@@ -642,5 +642,4 @@ export const hasPriceRange = (product: Product) =>
   !!product.options && new Set(product.options.values.map((v) => v.price)).size > 1
 
 // Prices in Kenyan shillings.
-export const FREE_SHIPPING_AT = 10000
 export const SHIPPING_FEE = 1000

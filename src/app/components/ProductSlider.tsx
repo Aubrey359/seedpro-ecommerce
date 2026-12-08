@@ -87,7 +87,7 @@ export function ProductSlider() {
               <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-accent" />
               The range
             </p>
-            <h2 className="font-display text-balance text-[36px] sm:text-[44px]">See what goes in the bag</h2>
+            <h2 className="font-display text-balance text-[29px] sm:text-[35px]">See what goes in the bag</h2>
           </div>
           <div className="hidden shrink-0 gap-2 sm:flex">
             <button
