@@ -52,11 +52,14 @@ export function Nav() {
 
   return (
     <>
-      <div className="flex h-9 items-center justify-center bg-brown px-4 text-center text-[12.5px] text-white">
-        Call anytime +254 719 332 102 · info@seedpro.co.ke · Kabati, Muranga County, Kenya
+      <div className="flex h-9 items-center justify-center bg-forest px-4 text-center text-[12.5px] text-white/85">
+        <span>
+          Call anytime <a href={phoneHref} className="font-medium text-white">+254 719 332 102</a>
+          <span className="hidden sm:inline"> · info@seedpro.co.ke · Kabati, Muranga County, Kenya</span>
+        </span>
       </div>
-      <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur-xl' : 'bg-bg')}>
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
+      <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-surface/90 shadow-[0_1px_12px_rgb(20_36_26/0.06)] backdrop-blur-xl' : 'border-b border-line bg-surface')}>
+        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
           <Logo imgClassName="h-10 sm:h-11" />
 
           <nav className="hidden items-center gap-0.5 lg:flex">
@@ -66,7 +69,7 @@ export function Nav() {
                 to={l.to}
                 className={({ isActive }) =>
                   cx(
-                    'slant-tag inline-flex h-9 items-center px-3 text-[14px] transition-colors hover:bg-surface-2',
+                    'inline-flex h-9 items-center rounded-[10px] px-3.5 text-[14px] font-medium transition-colors hover:bg-surface-2',
                     isActive && l.to === location.pathname + location.search ? 'bg-accent-soft text-accent' : 'text-muted hover:text-fg',
                   )
                 }
@@ -136,7 +139,7 @@ export function Nav() {
               <ul className="mt-6 flex flex-col gap-0.5">
                 {links.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="flex h-11 items-center rounded-control px-3 font-display text-[24px] hover:bg-surface-2">
+                    <Link to={l.to} className="flex h-11 items-center rounded-control px-3 font-display text-[20px] hover:bg-surface-2">
                       {l.label}
                     </Link>
                   </li>

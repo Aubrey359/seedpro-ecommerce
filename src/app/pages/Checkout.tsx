@@ -76,7 +76,7 @@ export function Checkout() {
   return (
     <Container className="pt-10 sm:pt-14">
       <BackLink to="/shop" label="Back to shop" />
-      <h1 className="font-display mt-4 text-[44px] sm:text-[56px]">Checkout</h1>
+      <h1 className="font-display mt-4 text-[35px] sm:text-[45px]">Checkout</h1>
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-20">
         <form onSubmit={submit} className="flex flex-col gap-10">
           <section>
@@ -176,7 +176,7 @@ export function OrderConfirmed() {
         <span className="slant-tag mx-auto grid size-14 place-items-center bg-accent text-white">
           <Check className="size-6" />
         </span>
-        <h1 className="font-display mt-6 text-[44px] leading-[1.02] sm:text-[56px]">Order received</h1>
+        <h1 className="font-display mt-6 text-[35px] leading-[1.02] sm:text-[45px]">Order received</h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
           {state ? (
             <>

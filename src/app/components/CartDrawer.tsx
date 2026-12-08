@@ -45,7 +45,7 @@ export function CartDrawer() {
             className="absolute inset-y-2 right-2 flex w-[calc(100%-16px)] max-w-[440px] flex-col rounded-dialog bg-bg shadow-drawer"
           >
             <header className="flex h-16 items-center justify-between border-b border-line px-6">
-              <h2 className="font-display text-[26px]">
+              <h2 className="font-display text-[21px]">
                 Your bag {cart.count > 0 && <span className="ml-1.5 font-sans text-[14px] text-muted">{cart.count}</span>}
               </h2>
               <button type="button" aria-label="Close" onClick={() => cart.setOpen(false)} className="grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2">
@@ -56,7 +56,7 @@ export function CartDrawer() {
             {cart.items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
                 <ShoppingBag className="size-6 text-faint" />
-                <p className="mt-4 font-display text-[28px]">Nothing here yet</p>
+                <p className="mt-4 font-display text-[22px]">Nothing here yet</p>
                 <p className="mt-1 text-[14px] text-muted">Pick a feed and get growing.</p>
                 <Button
                   variant="secondary"

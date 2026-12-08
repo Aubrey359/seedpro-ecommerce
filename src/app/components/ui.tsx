@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 
 import { cx } from '../lib/cx'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'outline-light'
 type Size = 'md' | 'lg' | 'sm'
 
 const base =
@@ -14,6 +14,9 @@ const variants: Record<Variant, string> = {
   primary: 'slant-btn bg-accent text-white hover:bg-accent-strong',
   secondary: 'border border-line-strong bg-transparent text-fg hover:border-fg',
   ghost: 'text-muted hover:text-fg',
+  // For dark bands and photos.
+  light: 'slant-btn bg-white text-forest hover:bg-accent-soft',
+  'outline-light': 'border border-white/40 bg-white/5 text-white backdrop-blur hover:border-white hover:bg-white/10',
 }
 // Heights pair with inputs: sm 40, md 48, lg 56.
 const sizes: Record<Size, string> = {
@@ -77,12 +80,12 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
     <div className={cx('flex items-end justify-between gap-6', className)}>
       <div>
         {eyebrow && (
-          <p className="mb-2 flex items-center gap-2 text-[13px] text-muted">
-            <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-accent" />
+          <p className="eyebrow mb-3 flex items-center gap-2">
+            <span aria-hidden className="h-0.5 w-6 bg-accent" />
             {eyebrow}
           </p>
         )}
-        <h2 className="font-display text-balance text-[36px] sm:text-[44px]">{title}</h2>
+        <h2 className="font-display text-balance text-[29px] sm:text-[35px]">{title}</h2>
       </div>
       {action}
     </div>

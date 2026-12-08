@@ -1,23 +1,25 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource/instrument-serif';
-@import '@fontsource/instrument-serif/400-italic.css';
 
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
 
-  --color-bg: #f2f6f0;
-  --color-surface: #fbfdf9;
-  --color-surface-2: #e3ecdd;
-  --color-line: #d5e1cd;
+  --color-bg: #f6f8f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #e8efe3;
+  --color-line: #dfe7da;
   --color-line-strong: #b9cbaf;
   --color-fg: #14241a;
-  --color-muted: #566a5c;
+  --color-muted: #4d5f52;
   --color-faint: #87988c;
   --color-accent: #2c7a4c;
   --color-accent-strong: #215e3a;
-  --color-accent-soft: #d7ecdc;
+  --color-accent-soft: #dcefe1;
+
+  /* Deep forest green for the hero, bands and footer. */
+  --color-forest: #0f2e1c;
+  --color-forest-2: #17402a;
 
   /* Second brand colour — earth/soil brown, pairs with the green. */
   --color-brown: #6b4f3a;
@@ -98,10 +100,18 @@
 }
 
 @utility font-display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+}
+
+@utility eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 
 @utility text-balance {
@@ -122,7 +132,7 @@
 /* Product imagery sits on a cream that matches the photos, so the frame
    disappears and the object floats. */
 @utility image-frame {
-  background: #ebe3d6;
+  background: #f1ede6;
   overflow: hidden;
 }
 

@@ -25,10 +25,10 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -6% 0px' }}
       transition={{ duration: 0.9, delay: (index % 4) * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      className="group"
+      className="group h-full"
     >
-      <Link to={`/product/${product.slug}`} className="block">
-        <div className="image-frame slant-cut relative aspect-[3/4]">
+      <Link to={`/product/${product.slug}`} className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-soft">
+        <div className="image-frame relative aspect-[4/5]">
           <img
             src={product.image}
             alt={product.name}
@@ -38,7 +38,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
           {product.badge && (
             <span
               className={cx(
-                'slant-tag absolute left-3 top-3 px-3 py-1 text-[12px] font-medium backdrop-blur',
+                'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11.5px] font-semibold backdrop-blur',
                 product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-accent/95 text-white',
               )}
             >
@@ -49,21 +49,21 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
             type="button"
             onClick={quickAdd}
             className={cx(
-              'slant-btn absolute inset-x-3 bottom-3 h-11 translate-y-2 bg-accent text-[14px] font-medium text-white opacity-0 transition-[opacity,transform,background-color] duration-300 hover:bg-accent-strong group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100',
+              'absolute inset-x-3 bottom-3 h-11 rounded-control translate-y-2 bg-accent text-[14px] font-medium text-white opacity-0 transition-[opacity,transform,background-color] duration-300 hover:bg-accent-strong group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100',
               added && 'bg-fg hover:bg-fg',
             )}
           >
             {added ? 'Added to bag' : 'Add to bag'}
           </button>
         </div>
-        <div className="mt-3.5 flex items-start justify-between gap-3">
+        <div className="flex flex-1 flex-col gap-3 p-4">
           <div className="min-w-0">
-            <h3 className="truncate text-[15px] font-medium">{product.name}</h3>
+            <h3 className="truncate text-[15px] font-semibold">{product.name}</h3>
             <p className="mt-0.5 truncate text-[13px] text-muted">{product.short}</p>
           </div>
-          <p className="shrink-0 text-[15px] tabular-nums">
+          <p className="mt-auto text-[16px] font-semibold tabular-nums text-accent-strong">
             {product.compareAt && <span className="mr-2 text-faint line-through">{money(product.compareAt)}</span>}
-            {hasPriceRange(product) && <span className="mr-1 text-[13px] text-muted">from</span>}
+            {hasPriceRange(product) && <span className="mr-1 text-[12.5px] font-normal text-muted">from</span>}
             {money(product.price)}
           </p>
         </div>
