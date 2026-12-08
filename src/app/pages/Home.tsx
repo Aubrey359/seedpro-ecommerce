@@ -266,33 +266,6 @@ export function Home() {
         </Container>
       </section>
 
-      {/* Testimonials */}
-      <section className="pt-24 sm:pt-32">
-        <Container>
-          <Reveal>
-            <SectionTitle eyebrow="What they're talking about us" title="Our testimonials" />
-          </Reveal>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              { quote: 'Using SeedPro fertilizers has been a game-changer for my farm. My maize yields have doubled in just one season, and the crops are healthier than ever. I highly recommend SeedPro to any farmer looking to maximize productivity.', name: 'John Mwangi', role: 'Maize Farmer' },
-              { quote: 'As an advocate for sustainable farming, I was thrilled to discover SeedPro\'s eco-friendly fertilizers. They not only improved my soil health but also aligned perfectly with my mission to farm responsibly. Thank you, SeedPro!', name: 'Grace Atieno', role: 'Organic Farmer' },
-              { quote: 'SeedPro fertilizers offer incredible value for money. I\'ve seen significant improvements in crop quality and yield without breaking the bank. It\'s the best investment I\'ve made for my farm.', name: 'Lucy Chebet', role: 'Wheat Farmer' },
-            ].map(({ quote, name, role }, i) => (
-              <Reveal key={name} delay={i * 0.08}>
-                <blockquote className="flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-7 shadow-soft">
-                  <span aria-hidden className="text-[40px] font-bold leading-none text-accent">“</span>
-                  <p className="-mt-4 text-[15px] leading-relaxed text-fg/80">{quote}</p>
-                  <footer className="mt-auto">
-                    <p className="text-[14px] font-semibold">{name}</p>
-                    <p className="text-[13px] text-faint">{role}</p>
-                  </footer>
-                </blockquote>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {/* FAQ */}
       <section className="pt-24 sm:pt-32">
         <Container>
