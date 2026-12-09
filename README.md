@@ -47,6 +47,13 @@ through Vite middleware, so checkout can be tested. Production builds always use
 - Checkout asks for a county (`src/data/counties.ts`), town and landmark.
   The Worker sends the address both as the customer's address and at the top
   of the order notes, where the sales desk sees it with each order.
+- After an order is placed, the confirmation page offers "Pay with M-Pesa"
+  (and "Pay into bank (via M-Pesa)") when the ERP says those prompts are set
+  up (`src/app/components/MpesaPay.tsx`). The Worker forwards
+  `/api/payments`, `/api/orders/:ref/pay` and `/api/orders/:ref/payment` to
+  the ERP's `storefront-api` edge function (`<SUPABASE_URL>/functions/v1/storefront-api`,
+  or `ERP_URL`). The ERP charges the order's own total and checks the phone
+  on the order; paying on delivery stays open either way.
 
 ## Deploy
 

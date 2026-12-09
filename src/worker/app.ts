@@ -220,6 +220,104 @@ app.post('/api/orders', async (c) => {
   return c.json({ reference: result.order_number, subtotal: result.subtotal, shipping: result.shipping, total: result.total }, 201)
 })
 
+// M-Pesa payment prompts (STK push) for orders already placed. The ERP's
+// storefront-api edge function sends them and always charges the order's own
+// total; the browser only says which phone and which till (M-Pesa or bank).
+// With the Supabase ERP the function lives at <SUPABASE_URL>/functions/v1/storefront-api;
+// otherwise ERP_URL is used (set it to that function URL to reach the same routes).
+function paymentsBase(env: Partial<Env> | undefined): string {
+  const sb = supabase(env)
+  return sb ? `${sb.url}/functions/v1/storefront-api` : erpBase(env)
+}
+
+function paymentsFetch(env: Partial<Env> | undefined, path: string, init: RequestInit = {}): Promise<Response> {
+  const { headers, ...rest } = init
+  return fetch(`${paymentsBase(env)}${path}`, {
+    ...rest,
+    headers: erpHeaders(env, (headers as Record<string, string>) ?? {}),
+    redirect: 'manual',
+    signal: AbortSignal.timeout(20_000),
+  })
+}
+
+const NOT_SET_UP = { mpesa: false, bank: false, sandbox: false }
+const ORDER_REF = /^[A-Za-z0-9-]{1,30}$/
+const NO_STORE = { 'cache-control': 'no-store' }
+
+function validPhone(phone: unknown): phone is string {
+  return typeof phone === 'string' && phone.length <= 40 && phone.replace(/[^0-9]/g, '').length >= 9
+}
+
+// Which payment buttons to show. Anything other than a clear answer from the
+// ERP hides them: the order can always be paid on delivery.
+app.get('/api/payments', async (c) => {
+  if (!paymentsBase(c.env)) return c.json(NOT_SET_UP)
+  try {
+    const upstream = await paymentsFetch(c.env, '/api/public/payments')
+    const body = (await upstream.json().catch(() => null)) as { mpesa?: unknown; bank?: unknown; sandbox?: unknown } | null
+    if (!upstream.ok || !body) return c.json(NOT_SET_UP)
+    return c.json({ mpesa: body.mpesa === true, bank: body.bank === true, sandbox: body.sandbox === true }, 200, { 'cache-control': 'public, max-age=60' })
+  } catch {
+    return c.json(NOT_SET_UP)
+  }
+})
+
+app.post('/api/orders/:reference/pay', async (c) => {
+  const reference = c.req.param('reference')
+  if (!ORDER_REF.test(reference)) return c.json({ error: 'Order not found.' }, 404)
+  const body = await c.req.json<{ phone?: unknown; target?: unknown }>().catch(() => null)
+  if (!validPhone(body?.phone)) return c.json({ error: 'Enter the M-Pesa phone number, e.g. 0712 345 678.' }, 400)
+  const target = body?.target === 'bank' ? 'bank' : 'mpesa'
+  if (!paymentsBase(c.env)) return c.json({ error: 'M-Pesa payments are not set up. You can pay on delivery.' }, 503)
+
+  let upstream: Response
+  try {
+    upstream = await paymentsFetch(c.env, `/api/public/orders/${encodeURIComponent(reference)}/pay`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ phone: body!.phone, target }),
+    })
+  } catch (err) {
+    console.error('M-Pesa prompt: ERP unreachable', err)
+    return c.json({ error: 'We could not reach M-Pesa just now. Please try again, or pay on delivery.' }, 502, NO_STORE)
+  }
+  const result = (await upstream.json().catch(() => null)) as { payment_id?: unknown; status?: unknown; error?: unknown } | null
+  if (upstream.ok && result?.status === 'sent') return c.json({ status: 'sent' }, 202, NO_STORE)
+  console.error('M-Pesa prompt refused', upstream.status, result)
+  // 404 (wrong phone), 409 (paid, closed or too old) and 429 (too many prompts)
+  // carry messages written for customers; anything else gets plain words.
+  if ([404, 409, 429].includes(upstream.status) && typeof result?.error === 'string') {
+    return c.json({ error: result.error }, upstream.status as 404 | 409 | 429, NO_STORE)
+  }
+  if (upstream.status === 400) return c.json({ error: 'M-Pesa could not send the prompt. Check the number and try again, or pay on delivery.' }, 400, NO_STORE)
+  return c.json({ error: 'M-Pesa payments are unavailable right now. Please try again shortly, or pay on delivery.' }, 502, NO_STORE)
+})
+
+app.get('/api/orders/:reference/payment', async (c) => {
+  const reference = c.req.param('reference')
+  const phone = c.req.query('phone')
+  if (!ORDER_REF.test(reference) || !validPhone(phone)) return c.json({ error: 'Order not found.' }, 404, NO_STORE)
+  if (!paymentsBase(c.env)) return c.json({ status: 'none' }, 200, NO_STORE)
+  try {
+    const upstream = await paymentsFetch(c.env, `/api/public/orders/${encodeURIComponent(reference)}/payment?phone=${encodeURIComponent(phone)}`)
+    const result = (await upstream.json().catch(() => null)) as { status?: unknown; receipt?: unknown; message?: unknown; error?: unknown } | null
+    if (upstream.status === 404) return c.json({ error: typeof result?.error === 'string' ? result.error : 'Order not found.' }, 404, NO_STORE)
+    const status = typeof result?.status === 'string' && ['sent', 'paid', 'failed', 'cancelled', 'none'].includes(result.status) ? result.status : null
+    if (!upstream.ok || !status) return c.json({ error: 'Could not check the payment just now.' }, 502, NO_STORE)
+    return c.json(
+      {
+        status,
+        receipt: typeof result?.receipt === 'string' ? result.receipt : undefined,
+        message: typeof result?.message === 'string' ? result.message : undefined,
+      },
+      200,
+      NO_STORE,
+    )
+  } catch {
+    return c.json({ error: 'Could not check the payment just now.' }, 502, NO_STORE)
+  }
+})
+
 app.all('/api/*', (c) => c.json({ error: 'Not found.' }, 404))
 
 /** The origin visitors use. Behind a proxy that ends TLS (Render), the request

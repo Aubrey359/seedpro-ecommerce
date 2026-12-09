@@ -1,9 +1,10 @@
 import { Check } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
 import { SHIPPING_FEE } from '../../data/products'
+import { MpesaPay, usePaymentOptions } from '../components/MpesaPay'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
@@ -36,6 +37,8 @@ export function Checkout() {
   // Once the order is placed the cart is emptied on purpose, so the guard
   // below must not bounce to the shop before the confirmation renders.
   const placed = useRef(false)
+  const payments = usePaymentOptions()
+  const canPayNow = Boolean(payments && (payments.mpesa || payments.bank))
 
   // A saved bag can hold products that only the ERP catalogue knows, so wait
   // for it to load before deciding the bag is empty.
@@ -66,7 +69,8 @@ export function Checkout() {
       })
       const body = (await response.json().catch(() => null)) as { reference?: string; total?: number; error?: string } | null
       if (!response.ok || !body?.reference) throw new Error(body?.error ?? 'Something went wrong.')
-      const summary = { reference: body.reference, email: email, total: body.total ?? total }
+      const summary: OrderSummary = { reference: body.reference, email: email, phone: phone, total: body.total ?? total }
+      rememberOrder(summary)
       placed.current = true
       cart.clear()
       navigate(`/order/${body.reference}`, { state: summary })
@@ -123,7 +127,8 @@ export function Checkout() {
             </div>
           </section>
           <p className="rounded-card border border-line bg-surface p-5 text-[14px] text-muted">
-            We record this order straight away and call the number above to confirm delivery and payment. Payment is on delivery.
+            We record this order straight away and call the number above to confirm delivery.{' '}
+            {canPayNow ? 'Once it is placed you can pay with M-Pesa straight away, or pay on delivery.' : 'Payment is on delivery.'}
           </p>
           {state === 'error' && <p className="text-[14px] text-accent">{error}</p>}
           <Button type="submit" size="lg" loading={state === 'sending'} className="w-full sm:w-auto">
@@ -170,8 +175,35 @@ export function Checkout() {
   )
 }
 
+type OrderSummary = { reference: string; email: string; phone: string; total: number }
+
+// Kept for this browser tab, so reloading the confirmation page still offers
+// the M-Pesa step. The order number alone is not enough to pay: the ERP also
+// checks the phone on the order.
+const orderKey = (reference: string) => `seedpro:order:${reference}`
+
+function rememberOrder(summary: OrderSummary) {
+  try {
+    sessionStorage.setItem(orderKey(summary.reference), JSON.stringify(summary))
+  } catch {
+    // Private mode or storage full: the page still works from router state.
+  }
+}
+
+function recallOrder(reference: string | undefined): OrderSummary | null {
+  if (!reference) return null
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(orderKey(reference)) ?? 'null') as OrderSummary | null
+    return saved?.reference === reference ? saved : null
+  } catch {
+    return null
+  }
+}
+
 export function OrderConfirmed() {
-  const { state } = useLocation() as { state?: { reference: string; email: string; total: number } }
+  const { reference } = useParams()
+  const location = useLocation() as { state?: OrderSummary }
+  const state = location.state && location.state.reference === reference ? location.state : recallOrder(reference)
   return (
     <Container className="pt-16 sm:pt-24">
       <BackLink to="/" label="Home" />
@@ -189,6 +221,7 @@ export function OrderConfirmed() {
             'Your order has been received. We will call you to confirm delivery and payment.'
           )}
         </p>
+        {state?.phone && Number.isFinite(state.total) && <MpesaPay reference={state.reference} total={state.total} phone={state.phone} />}
         <ButtonLink to="/shop" variant="secondary" className="mt-8">
           Continue shopping
         </ButtonLink>
