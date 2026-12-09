@@ -23,6 +23,7 @@ function transform(erp: ErpProduct): Product {
     materials: rich?.materials ?? '',
     options: values.length ? { name: 'Size', values } : undefined,
     featured: rich?.featured,
+    gallery: rich?.gallery,
   }
 }
 

@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
-import { SHIPPING_FEE } from '../../data/products'
+import { SHIPPING_FEE, imageFor } from '../../data/products'
 import { MpesaPay } from '../components/MpesaPay'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
@@ -143,7 +143,7 @@ export function Checkout() {
               {cart.items.map((item) => (
                 <li key={`${item.slug}-${item.option ?? ''}`} className="flex items-center gap-4 py-3">
                   <span className="image-frame relative size-16 shrink-0 rounded-[14px]">
-                    <img src={item.product.image} alt="" className="size-full object-contain" />
+                    <img src={imageFor(item.product, item.option)} alt="" className="size-full object-contain" />
                     <span className="round absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-fg px-1.5 text-[11px] font-semibold tabular-nums text-bg">{item.quantity}</span>
                   </span>
                   <span className="min-w-0 flex-1">
