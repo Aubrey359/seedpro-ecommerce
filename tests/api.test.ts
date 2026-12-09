@@ -276,3 +276,20 @@ test("the Supabase ERP's errors become plain customer messages", async () => {
   expect(noPhone.status).toBe(400)
   expect(called).toBe(false)
 })
+
+test('branches come from website_branch_counties, and fail closed when the ERP is unreachable', async () => {
+  const map = { default: 'Kenol', branches: ['Kenol', 'Nakuru'], counties: { Nakuru: 'Nakuru' } }
+  let url = ''
+  globalThis.fetch = (async (u: string) => {
+    url = u
+    return Response.json(map)
+  }) as unknown as typeof fetch
+  const ok = await app.request('https://example.test/api/branches', {}, sbEnv)
+  expect(ok.status).toBe(200)
+  expect(await ok.json()).toEqual(map)
+  expect(url).toBe('https://proj.supabase.test/rest/v1/rpc/website_branch_counties')
+
+  globalThis.fetch = (async () => new Response('down', { status: 503 })) as unknown as typeof fetch
+  const down = await app.request('https://example.test/api/branches', {}, sbEnv)
+  expect(down.status).toBe(503)
+})

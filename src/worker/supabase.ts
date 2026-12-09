@@ -96,6 +96,20 @@ export async function supabaseCatalog(cfg: SupabaseConfig, county?: string): Pro
   }
 }
 
+export type BranchMap = { default: string; branches: string[]; counties: Record<string, string> }
+
+/** Branches and the counties each one serves, for the website's "Where are you?" prompt. */
+export async function supabaseBranches(cfg: SupabaseConfig): Promise<BranchMap | null> {
+  try {
+    const response = await rpc(cfg, 'website_branch_counties', {}, 8000)
+    if (!response.ok) return null
+    const body = (await response.json().catch(() => null)) as BranchMap | null
+    return body && typeof body.default === 'string' && Array.isArray(body.branches) ? body : null
+  } catch {
+    return null
+  }
+}
+
 export type PlacedOrder = { ok: true; reference: string; total: number; branch?: string } | { ok: false; status: number; error: string }
 
 export async function supabasePlaceOrder(

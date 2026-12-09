@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
+import { BranchPrompt } from './components/BranchPrompt'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
@@ -64,6 +65,7 @@ export function App() {
           <Pages />
           <Footer />
           <CartDrawer />
+          <BranchPrompt />
         </CartProvider>
         </ProductsProvider>
         </CountyProvider>
