@@ -22,6 +22,12 @@ same Supabase database:
   when its ERP SKU is `<storefront slug>-<pack without spaces>`, for example
   `calmagzinc-100ml`. Prices are refreshed on every page load. If Supabase can't
   be reached, the shop shows its built-in prices from `src/data/products.ts`.
+- **Prices per branch.** Each customer picks the branch they're close to, then
+  their county; the shop then calls `get_catalog_for(county)`, which uses that
+  branch's price where one is set and the standard price otherwise. The CEO and
+  branch managers set branch prices, and which branch serves each county, on the
+  ERP's **Website prices** screen (tables `branch_prices` and `branch_counties`).
+  Orders go through `place_online_order_for()`, priced and sent to that branch.
 - **Orders.** Checkout calls `place_online_order()`. The ERP prices the order
   itself from `products.sell_price` (it ignores any price the browser sends), adds
   shipping from its company settings, and returns the order number the customer

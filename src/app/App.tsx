@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { BranchPrompt } from './components/BranchPrompt'
@@ -15,9 +15,6 @@ import { Checkout, OrderConfirmed } from './pages/Checkout'
 import { Home } from './pages/Home'
 import { Product } from './pages/Product'
 import { Shop } from './pages/Shop'
-
-// Staff-only, so customers never download it (it carries the Supabase client).
-const StaffPrices = lazy(() => import('./pages/StaffPrices').then((m) => ({ default: m.StaffPrices })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -46,7 +43,6 @@ function Pages() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:reference" element={<OrderConfirmed />} />
           <Route path="about" element={<About />} />
-          <Route path="staff/prices" element={<Suspense fallback={null}><StaffPrices /></Suspense>} />
           <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </motion.main>

@@ -113,13 +113,6 @@ app.get('/api/branches', async (c) => {
   return c.json(map, 200, { 'cache-control': 'public, max-age=300' })
 })
 
-// The staff price page signs in to the ERP's Supabase project from the browser.
-// Both values are public by design: the ERP's own pages ship the same key.
-app.get('/api/staff-config', (c) => {
-  const sb = supabase(c.env)
-  return sb ? c.json({ url: sb.url, key: sb.key }) : c.json({ error: 'The ERP is not connected.' }, 503)
-})
-
 app.get('/api/products', async (c) => {
   const county = c.req.query('county')
   const known = county && (COUNTIES as readonly string[]).includes(county) ? county : undefined
@@ -254,7 +247,7 @@ export function absolutizeHtml(html: string, req: Request): string {
 // domain the site is served from, without hard-coding it.
 app.get('/robots.txt', (c) => {
   const origin = publicOrigin(c.req.raw)
-  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\nDisallow: /staff\n\nSitemap: ${origin}/sitemap.xml\n`)
+  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`)
 })
 
 app.get('/sitemap.xml', async (c) => {
