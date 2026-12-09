@@ -80,7 +80,7 @@ export function Nav() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1">
             <Link to="/about" className="hidden h-9 items-center rounded-[11px] px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex lg:hidden">
               About
             </Link>
@@ -138,7 +138,7 @@ export function Nav() {
                   <X className="size-5" />
                 </button>
               </div>
-              <CountyPicker className="mt-5" />
+              <CountyPicker className="mt-5" onOpen={() => setOpen(false)} />
               <ul className="mt-4 flex flex-col gap-0.5">
                 {links.map((l) => (
                   <li key={l.to}>

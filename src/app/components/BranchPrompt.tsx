@@ -1,38 +1,47 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ChevronRight, MapPin } from 'lucide-react'
+import { ArrowLeft, ChevronRight, MapPin, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
+import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
+import { cx } from '../lib/cx'
 import { inputClass } from './ui'
 
-type BranchMap = { default: string; branches: string[]; counties: Record<string, string> }
-
 // The county each branch is in, listed first under that branch.
-const HOME_COUNTY: Record<string, string> = { Kenol: "Murang'a", Eldoret: 'Uasin Gishu', Nakuru: 'Nakuru', Narok: 'Narok' }
+const HOME_COUNTY: Record<string, string> = {
+  Kenol: "Murang'a",
+  Eldoret: 'Uasin Gishu',
+  Nakuru: 'Nakuru',
+  Narok: 'Narok',
+}
 
-// First visit: ask where the customer is, by the SeedPro branch nearest them,
-// then their county. Prices, and the branch an order goes to, follow that
-// choice. It is remembered on the device, so it is asked once.
+// First visit: ask which SeedPro branch the customer is close to, then their
+// county. Prices, and the branch an order goes to, follow that choice. It is
+// remembered on the device; the location picker opens this again to change it.
 export function BranchPrompt() {
-  const { county, setCounty } = useCounty()
+  const { county, setCounty, choosing, chooseLocation } = useCounty()
   const { pathname } = useLocation()
   const hidden = pathname.startsWith('/staff') || pathname.startsWith('/order/')
-  const open = !county && !hidden
+  const open = (!county || choosing) && !hidden
+  // A first-time visitor must choose; someone changing location can close it.
+  const closable = !!county
 
-  const [map, setMap] = useState<BranchMap | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { map, failed } = useBranchMap(open)
   const [branch, setBranch] = useState<string | null>(null)
   const dialog = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open || map) return
-    fetch('/api/branches', { signal: AbortSignal.timeout(8000) })
-      .then((r) => (r.ok ? (r.json() as Promise<BranchMap>) : Promise.reject(new Error(String(r.status)))))
-      .then(setMap)
-      .catch(() => setFailed(true))
-  }, [open, map])
+    if (open) setBranch(null) // always start from the list of branches
+  }, [open])
+
+  useEffect(() => {
+    if (!open || !closable) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && chooseLocation(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, closable, chooseLocation])
 
   useEffect(() => {
     if (!open) return
@@ -58,11 +67,18 @@ export function BranchPrompt() {
   }, [map])
 
   const chosen = groups.find((g) => g.name === branch)
+  const current = branchFor(map, county)
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-forest/60 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-forest/60 p-4 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={(e) => closable && e.target === e.currentTarget && chooseLocation(false)}
+        >
           <motion.div
             ref={dialog}
             role="dialog"
@@ -74,18 +90,28 @@ export function BranchPrompt() {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="flex max-h-[90vh] w-full min-w-0 max-w-xl flex-col overflow-hidden rounded-dialog bg-surface shadow-drawer"
           >
-            <div className="bg-forest px-6 pb-5 pt-6 text-white">
+            <div className="relative bg-forest px-6 pb-5 pt-6 text-white">
+              {closable && (
+                <button
+                  type="button"
+                  onClick={() => chooseLocation(false)}
+                  aria-label="Close"
+                  className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="size-5" />
+                </button>
+              )}
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">
                 <MapPin className="size-4" />
-                Welcome to SeedPro
+                {closable ? 'Change your location' : 'Welcome to SeedPro'}
               </p>
-              <h2 id="branch-prompt-title" className="font-display mt-2 text-[26px] sm:text-[30px]">
-                {chosen ? `Which county near ${chosen.name}?` : 'Where are you?'}
+              <h2 id="branch-prompt-title" className="font-display mt-2 pr-8 text-[26px] sm:text-[30px]">
+                {chosen ? `Which county near ${chosen.name}?` : 'Where are you close to?'}
               </h2>
               <p className="mt-1.5 text-[14px] text-white/75">
                 {chosen
                   ? 'Pick your county so we show the right prices and send your order to the right branch.'
-                  : 'Choose the SeedPro branch nearest you. Prices and delivery follow your nearest branch.'}
+                  : `Choose the SeedPro branch closest to you${map ? ` (we have ${map.branches.length})` : ''}. Prices and delivery follow your nearest branch.`}
               </p>
             </div>
 
@@ -123,7 +149,10 @@ export function BranchPrompt() {
                         key={c}
                         type="button"
                         onClick={() => setCounty(c)}
-                        className="rounded-control border border-line-strong px-3 py-3 text-left text-[14px] font-medium transition-colors hover:border-accent hover:bg-accent-soft"
+                        className={cx(
+                          'rounded-control border px-3 py-3 text-left text-[14px] font-medium transition-colors hover:border-accent hover:bg-accent-soft',
+                          c === county ? 'border-accent bg-accent-soft' : 'border-line-strong',
+                        )}
                       >
                         {c}
                       </button>
@@ -131,29 +160,39 @@ export function BranchPrompt() {
                   </div>
                 </>
               ) : (
-                <ul className="grid gap-3">
-                  {groups.map((g) => (
-                    <li key={g.name}>
-                      <button
-                        type="button"
-                        onClick={() => setBranch(g.name)}
-                        className="group flex w-full items-center gap-4 rounded-card border border-line-strong p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/60"
-                      >
-                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-                          <MapPin className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[16px] font-semibold">{g.name} branch</span>
-                          <span className="mt-0.5 block truncate text-[13px] text-muted">
-                            Serves {g.counties.slice(0, 4).join(', ')}
-                            {g.counties.length > 4 ? ` and ${g.counties.length - 4} more` : ''}
+                <>
+                  <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">SeedPro branches</p>
+                  <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
+                    {groups.map((g) => (
+                      <li key={g.name}>
+                        <button
+                          type="button"
+                          onClick={() => setBranch(g.name)}
+                          className={cx(
+                            'group flex w-full items-center gap-4 rounded-card border p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/60',
+                            g.name === current ? 'border-accent bg-accent-soft/60' : 'border-line-strong',
+                          )}
+                        >
+                          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+                            <MapPin className="size-5" />
                           </span>
-                        </span>
-                        <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[16px] font-semibold">
+                              Close to {g.name}
+                              {g.name === map?.default && <span className="ml-2 text-[12px] font-medium text-muted">Main branch</span>}
+                              {g.name === current && <span className="ml-2 text-[12px] font-medium text-accent">· Your branch</span>}
+                            </span>
+                            <span className="mt-0.5 block truncate text-[13px] text-muted">
+                              Serves {g.counties.slice(0, 4).join(', ')}
+                              {g.counties.length > 4 ? ` and ${g.counties.length - 4} more` : ''}
+                            </span>
+                          </span>
+                          <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </div>
           </motion.div>

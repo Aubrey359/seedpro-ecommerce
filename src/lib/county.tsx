@@ -7,7 +7,14 @@ import { COUNTIES } from '../data/counties'
 // same prices that checkout will charge.
 const KEY = 'seedpro.county'
 
-type CountyState = { county: string | null; setCounty: (county: string) => void }
+type CountyState = {
+  county: string | null
+  setCounty: (county: string) => void
+  /** True while the customer is choosing their location again. */
+  choosing: boolean
+  /** Open the "which branch are you close to?" window. */
+  chooseLocation: (open?: boolean) => void
+}
 
 const CountyContext = createContext<CountyState | null>(null)
 
@@ -22,16 +29,19 @@ function saved(): string | null {
 
 export function CountyProvider({ children }: { children: ReactNode }) {
   const [county, setState] = useState<string | null>(saved)
+  const [choosing, setChoosing] = useState(false)
+  const chooseLocation = useCallback((open = true) => setChoosing(open), [])
   const setCounty = useCallback((value: string) => {
     if (!(COUNTIES as readonly string[]).includes(value)) return
     setState(value)
+    setChoosing(false)
     try {
       localStorage.setItem(KEY, value)
     } catch {
       // private mode: keep it for this visit only
     }
   }, [])
-  const value = useMemo(() => ({ county, setCounty }), [county, setCounty])
+  const value = useMemo(() => ({ county, setCounty, choosing, chooseLocation }), [county, setCounty, choosing, chooseLocation])
   return <CountyContext.Provider value={value}>{children}</CountyContext.Provider>
 }
 

@@ -1,34 +1,48 @@
-import { MapPin } from 'lucide-react'
+import { ChevronDown, MapPin } from 'lucide-react'
 
-import { COUNTIES } from '../../data/counties'
+import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
 import { cx } from '../lib/cx'
 
-/** Which county the customer is buying for. Prices follow the branch that serves it. */
-export function CountyPicker({ className, label = 'Prices for', compact }: { className?: string; label?: string; compact?: boolean }) {
-  const { county, setCounty } = useCounty()
+/**
+ * Where the customer is buying from. Opens the "Where are you close to?"
+ * window, which lists the SeedPro branches first, then counties.
+ */
+export function CountyPicker({
+  className,
+  label = 'Prices for',
+  compact,
+  onOpen,
+}: {
+  className?: string
+  label?: string
+  compact?: boolean
+  /** Called as the location window opens, e.g. to close the mobile menu. */
+  onOpen?: () => void
+}) {
+  const { county, chooseLocation } = useCounty()
+  const { map } = useBranchMap(!!county)
+  const branch = branchFor(map, county)
   return (
-    <label className={cx('inline-flex items-center gap-2 text-[14px]', className)}>
+    <span className={cx('inline-flex min-w-0 items-center gap-2 text-[14px]', className)}>
       <MapPin className="size-4 shrink-0 text-accent" aria-hidden />
-      <span className={cx('whitespace-nowrap text-muted', compact && 'sr-only')}>{label}</span>
-      <select
-        value={county ?? ''}
-        onChange={(e) => setCounty(e.target.value)}
+      <span className={cx('whitespace-nowrap text-muted max-[420px]:sr-only', compact && 'sr-only')}>{label}</span>
+      <button
+        type="button"
+        onClick={() => {
+          onOpen?.()
+          chooseLocation()
+        }}
         className={cx(
-          'h-9 min-w-0 cursor-pointer rounded-[10px] border border-line-strong bg-surface pl-2.5 pr-7 text-[14px] font-medium text-fg transition-colors hover:border-fg focus:border-accent focus:outline-none',
+          'inline-flex h-9 min-w-0 items-center gap-1.5 rounded-[10px] border border-line-strong bg-surface pl-2.5 pr-2 font-medium text-fg transition-colors hover:border-fg focus:border-accent focus:outline-none',
           !county && 'text-accent',
         )}
-        aria-label="Your county"
+        aria-label={county ? `Your location: ${county}${branch ? `, ${branch} branch` : ''}. Change` : 'Choose your location'}
       >
-        <option value="" disabled>
-          Choose your county
-        </option>
-        {COUNTIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
-    </label>
+        <span className="max-w-[8.5rem] truncate max-[360px]:max-w-[6.5rem]">{county ?? 'Choose location'}</span>
+        {branch && <span className="hidden whitespace-nowrap text-[13px] font-normal text-muted lg:inline">· {branch}</span>}
+        <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+      </button>
+    </span>
   )
 }
