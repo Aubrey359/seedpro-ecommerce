@@ -293,3 +293,81 @@ test('branches come from website_branch_counties, and fail closed when the ERP i
   const down = await app.request('https://example.test/api/branches', {}, sbEnv)
   expect(down.status).toBe(503)
 })
+
+const payEnv = { ERP_URL: 'https://erp.example.test/functions/v1/storefront-api', ASSETS: { fetch: async () => new Response('') } }
+const sbPayEnv = { SUPABASE_URL: 'https://proj.supabase.test', SUPABASE_KEY: 'sb_publishable_x', ASSETS: { fetch: async () => new Response('') } }
+
+test('payment options come from the ERP, and anything unclear hides the buttons', async () => {
+  let url = ''
+  globalThis.fetch = (async (u: string) => {
+    url = u
+    return Response.json({ mpesa: true, bank: true, sandbox: true })
+  }) as unknown as typeof fetch
+  const ok = await app.request('https://example.test/api/payments', {}, sbPayEnv)
+  expect(await ok.json()).toEqual({ mpesa: true, bank: true, sandbox: true })
+  expect(url).toBe('https://proj.supabase.test/functions/v1/storefront-api/api/public/payments')
+
+  globalThis.fetch = (async () => new Response('down', { status: 500 })) as unknown as typeof fetch
+  expect(await (await app.request('https://example.test/api/payments', {}, payEnv)).json()).toEqual({ mpesa: false, bank: false, sandbox: false })
+  globalThis.fetch = (async () => {
+    throw new Error('offline')
+  }) as unknown as typeof fetch
+  expect(await (await app.request('https://example.test/api/payments', {}, payEnv)).json()).toEqual({ mpesa: false, bank: false, sandbox: false })
+  // No ERP configured at all.
+  expect(await (await app.request('https://example.test/api/payments')).json()).toEqual({ mpesa: false, bank: false, sandbox: false })
+})
+
+test('a payment prompt is forwarded with only the phone and till, never an amount', async () => {
+  let sent: { url: string; body: any } | null = null
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    sent = { url, body: JSON.parse(String(init.body)) }
+    return Response.json({ payment_id: 'p1', status: 'sent' }, { status: 202 })
+  }) as unknown as typeof fetch
+  const response = await app.request(
+    'https://example.test/api/orders/WEB-1001/pay',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '0712 345 678', target: 'bank', amount: 1 }) },
+    payEnv,
+  )
+  expect(response.status).toBe(202)
+  expect(sent!.url).toBe('https://erp.example.test/functions/v1/storefront-api/api/public/orders/WEB-1001/pay')
+  expect(sent!.body).toEqual({ phone: '0712 345 678', target: 'bank' })
+})
+
+test('bad payment requests are refused before reaching the ERP; ERP refusals reach the customer', async () => {
+  let called = 0
+  globalThis.fetch = (async () => {
+    called++
+    return Response.json({ error: 'Too many payment prompts for this order. Try again in an hour.' }, { status: 429 })
+  }) as unknown as typeof fetch
+  const post = (ref: string, body: unknown) =>
+    app.request(`https://example.test/api/orders/${ref}/pay`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, payEnv)
+  expect((await post('WEB-1001', { phone: '12' })).status).toBe(400)
+  expect((await post('WEB%2F1001', { phone: '0712345678' })).status).toBe(404)
+  expect(called).toBe(0)
+  const limited = await post('WEB-1001', { phone: '0712345678' })
+  expect(limited.status).toBe(429)
+  expect((await limited.json()).error).toContain('Too many')
+
+  globalThis.fetch = (async () => Response.json({ error: 'Safaricom: Invalid Access Token' }, { status: 400 })) as unknown as typeof fetch
+  const failed = await post('WEB-1001', { phone: '0712345678' })
+  expect(failed.status).toBe(400)
+  expect((await failed.json()).error).not.toContain('Access Token')
+})
+
+test('payment status is passed through and odd answers become errors', async () => {
+  let url = ''
+  globalThis.fetch = (async (u: string) => {
+    url = u
+    return Response.json({ status: 'paid', receipt: 'QWE123RTY' })
+  }) as unknown as typeof fetch
+  const paid = await app.request('https://example.test/api/orders/WEB-1001/payment?phone=0712%20345%20678', {}, payEnv)
+  expect(await paid.json()).toEqual({ status: 'paid', receipt: 'QWE123RTY' })
+  expect(paid.headers.get('cache-control')).toBe('no-store')
+  expect(url).toBe('https://erp.example.test/functions/v1/storefront-api/api/public/orders/WEB-1001/payment?phone=0712%20345%20678')
+
+  globalThis.fetch = (async () => Response.json({ status: 'weird' })) as unknown as typeof fetch
+  expect((await app.request('https://example.test/api/orders/WEB-1001/payment?phone=0712345678', {}, payEnv)).status).toBe(502)
+  globalThis.fetch = (async () => Response.json({ error: 'Order not found for that phone number' }, { status: 404 })) as unknown as typeof fetch
+  expect((await app.request('https://example.test/api/orders/WEB-1001/payment?phone=0712345678', {}, payEnv)).status).toBe(404)
+  expect((await app.request('https://example.test/api/orders/WEB-1001/payment', {}, payEnv)).status).toBe(404)
+})
