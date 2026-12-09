@@ -35,6 +35,15 @@ export interface Product {
   materials: string
   options?: { name: string; values: Variant[] }
   featured?: boolean
+  /** Real photos for the product page; one tagged with a pack is shown when that pack is chosen. */
+  gallery?: Photo[]
+}
+
+export interface Photo {
+  src: string
+  label: string
+  /** The pack this photo shows, e.g. "100 ml". */
+  option?: string
 }
 
 export const products: Product[] = [
@@ -632,6 +641,28 @@ export const featured = products.filter((p) => p.featured)
 
 const pick = (...slugs: string[]) => slugs.map((slug) => bySlug(slug)!).filter(Boolean)
 export const newArrivals = pick('dap-plus', 'suregrow-standard-20-20-20', 'calmagzinc', 'surelick-nyama')
+
+// Photos taken at SeedPro: 1 litre and 100 ml bottles, plus the earlier promo picture.
+const photos = (slug: string, extra: string[] = []): Photo[] => [
+  { src: `/images/products/${slug}.jpg`, label: '1 litre', option: '1 litre' },
+  { src: `/images/products/${slug}-100ml.jpg`, label: '100 ml', option: '100 ml' },
+  ...extra.map((src, i) => ({ src, label: `Photo ${i + 2}` })),
+  { src: `/images/products/${slug}-promo.jpg`, label: 'Promo' },
+]
+const GALLERIES: Record<string, Photo[]> = {
+  magbozinc: photos('magbozinc', ['/images/products/magbozinc-2.jpg', '/images/products/magbozinc-3.jpg']),
+  'vegetative-plus': photos('vegetative-plus'),
+  calmagzinc: photos('calmagzinc'),
+  'starter-plus': photos('starter-plus'),
+  'sure-k': photos('sure-k', ['/images/products/sure-k-2.jpg']),
+  maximizer: photos('maximizer', ['/images/products/maximizer-2.jpg']),
+  'tuber-master': photos('tuber-master'),
+  'macro-pro': photos('macro-pro'),
+}
+for (const product of products) product.gallery ??= GALLERIES[product.slug]
+
+/** The photo for a pack: its own photo when there is one, otherwise the product's. */
+export const imageFor = (product: Product, option?: string) => product.gallery?.find((p) => p.option && p.option === option)?.src ?? product.image
 
 /** The price of one pack, falling back to the starting price when no pack matches. */
 export const priceFor = (product: Product, label?: string) =>

@@ -3,7 +3,7 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 
-import { SHIPPING_FEE, categoryLabel, priceFor } from '../../data/products'
+import { SHIPPING_FEE, categoryLabel, priceFor, type Photo } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
 import { ProductCard } from '../components/ProductCard'
 import { BackLink, Button, Container, Stepper } from '../components/ui'
@@ -20,32 +20,49 @@ export function Product() {
   const money = useMoney()
   const [option, setOption] = useState<string | undefined>(product?.options?.values[0].label)
   const [quantity, setQuantity] = useState(1)
-  const [view, setView] = useState(0)
+  const [view, setView] = useState(() => Math.max(0, product?.gallery?.findIndex((p) => p.option === product.options?.values[0].label) ?? 0))
   const [added, setAdded] = useState(false)
   const [open, setOpen] = useState<number | null>(0)
 
   useEffect(() => {
-    setOption(product?.options?.values[0].label)
+    const first = product?.options?.values[0].label
+    setOption(first)
     setQuantity(1)
-    setView(0)
+    // Open on the photo of the pack that is selected, when there is one.
+    setView(Math.max(0, product?.gallery?.findIndex((p) => p.option === first) ?? 0))
     window.scrollTo({ top: 0 })
   }, [product])
 
   if (!product) return <Navigate to="/shop" replace />
 
-  // One photo, three framings: a full view and two closer crops read as a
-  // small gallery until you add real detail shots.
-  const views = [
-    { label: 'Front', style: {} },
-    { label: 'Detail', style: { transform: 'scale(1.8)', transformOrigin: '50% 35%' } },
-    { label: 'Texture', style: { transform: 'scale(2.4)', transformOrigin: '50% 70%' } },
-  ]
+  // Real photos where we have them; otherwise one photo in three framings (a
+  // full view and two closer crops) reads as a small gallery.
+  const views: (Photo & { style: React.CSSProperties })[] = product.gallery?.length
+    ? product.gallery.map((photo) => ({ ...photo, style: {} }))
+    : [
+        { src: product.image, label: 'Front', style: {} },
+        { src: product.image, label: 'Detail', style: { transform: 'scale(1.8)', transformOrigin: '50% 35%' } },
+        { src: product.image, label: 'Texture', style: { transform: 'scale(2.4)', transformOrigin: '50% 70%' } },
+      ]
+  const current = views[view] ?? views[0]
+  const choose = (label: string) => {
+    setOption(label)
+    // Show the bottle for the pack chosen, when we have its photo.
+    const i = views.findIndex((v) => v.option === label)
+    if (i >= 0) setView(i)
+  }
   const related = products.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 4)
   const unitPrice = priceFor(product, option)
   const sections = [
     { title: 'Details', body: product.details },
     { title: 'How to apply', body: [product.materials] },
-    { title: 'Shipping and returns', body: [`Ships in 2 to 4 working days from the blending plant. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`, 'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.'] },
+    {
+      title: 'Shipping and returns',
+      body: [
+        `Ships in 2 to 4 working days from the blending plant. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`,
+        'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.',
+      ],
+    },
   ]
 
   function add() {
@@ -60,31 +77,34 @@ export function Product() {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="grid grid-cols-[64px_1fr] gap-3 sm:gap-4">
-          <div className="flex flex-col gap-3">
-            {views.map((v, i) => (
-              <button
-                key={v.label}
-                type="button"
-                aria-label={v.label}
-                onClick={() => setView(i)}
-                className={cx('image-frame slant-tag aspect-[3/4] border-2 transition-colors', view === i ? 'border-accent' : 'border-transparent')}
-              >
-                <img src={product.image} alt="" className="size-full object-contain" style={v.style} />
-              </button>
-            ))}
+          {/* As tall as the main photo; scrolls when there are more photos. */}
+          <div className="relative">
+            <div className="absolute inset-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:none]">
+              {views.map((v, i) => (
+                <button
+                  key={v.label}
+                  type="button"
+                  aria-label={v.label}
+                  onClick={() => setView(i)}
+                  className={cx('image-frame slant-tag aspect-[3/4] shrink-0 border-2 transition-colors', view === i ? 'border-accent' : 'border-transparent')}
+                >
+                  <img src={v.src} alt="" className="size-full object-contain" style={v.style} loading="lazy" />
+                </button>
+              ))}
+            </div>
           </div>
           <div className="image-frame slant-cut relative aspect-[3/4]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.img
                 key={view}
-                src={product.image}
-                alt={product.name}
+                src={current.src}
+                alt={current.option ? `${product.name}, ${current.option}` : product.name}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
                 className="absolute inset-0 size-full object-contain"
-                style={views[view].style}
+                style={current.style}
               />
             </AnimatePresence>
             {product.badge && <span className="slant-tag absolute left-4 top-4 bg-accent/95 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur">{product.badge}</span>}
@@ -108,7 +128,7 @@ export function Product() {
                   <button
                     key={v.label}
                     type="button"
-                    onClick={() => setOption(v.label)}
+                    onClick={() => choose(v.label)}
                     aria-pressed={option === v.label}
                     className={cx(
                       'inline-flex h-11 items-center gap-2 rounded-[12px] border px-4 text-[14px] transition-colors',
@@ -143,13 +163,24 @@ export function Product() {
               const isOpen = open === i
               return (
                 <li key={s.title}>
-                  <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)} className="flex h-14 w-full items-center justify-between text-left text-[15px] font-medium">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex h-14 w-full items-center justify-between text-left text-[15px] font-medium"
+                  >
                     {s.title}
                     {isOpen ? <Minus className="size-4 text-muted" /> : <Plus className="size-4 text-muted" />}
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
                         <ul className="flex flex-col gap-1.5 pb-5 text-[14.5px] leading-relaxed text-muted">
                           {s.body.map((line) => (
                             <li key={line}>{line}</li>
