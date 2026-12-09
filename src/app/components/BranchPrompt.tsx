@@ -23,7 +23,7 @@ const HOME_COUNTY: Record<string, string> = {
 export function BranchPrompt() {
   const { county, setCounty, choosing, chooseLocation } = useCounty()
   const { pathname } = useLocation()
-  const hidden = pathname.startsWith('/staff') || pathname.startsWith('/order/')
+  const hidden = pathname.startsWith('/order/')
   const open = (!county || choosing) && !hidden
   // A first-time visitor must choose; someone changing location can close it.
   const closable = !!county

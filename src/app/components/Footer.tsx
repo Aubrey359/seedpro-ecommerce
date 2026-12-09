@@ -36,7 +36,6 @@ const columns = [
       ['Our products', '/shop'],
       ['Latest news', '/about'],
       ['Contact us', '/about'],
-      ['Staff: website prices', '/staff/prices'],
     ],
   },
 ]

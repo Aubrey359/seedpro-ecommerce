@@ -5,7 +5,8 @@
 //   place_online_order_for(county, customer, [{ sku, qty }]) -> { order_no, total, branch_name },
 //                                    priced by the ERP and sent to that branch
 //   get_catalog()                    the standard prices, used when no county is known
-// Branch prices are edited by the CEO and branch managers on /staff/prices.
+// Branch prices and county assignments are edited by the CEO and branch
+// managers on the ERP's Website prices screen.
 // Both are callable with the project's publishable key, which is public by
 // design (the ERP's own web app ships it). See deploy/railway.md.
 
