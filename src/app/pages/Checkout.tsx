@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
 import { SHIPPING_FEE, imageFor } from '../../data/products'
@@ -60,7 +60,7 @@ export function Checkout() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           name: name,
-          email: email,
+          email: email.trim() || undefined,
           phone: phone,
           delivery: { county, town, landmark },
           notes: notes || undefined,
@@ -92,8 +92,8 @@ export function Checkout() {
               <Field label="Name" className="block sm:col-span-2">
                 <input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </Field>
-              <Field label="Email" className="block">
-                <input type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              <Field label="Email (optional)" className="block">
+                <input type="email" maxLength={200} className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
               </Field>
               <Field label="Phone (for delivery)" className="block">
                 <input type="tel" required className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="07xx xxx xxx" />
@@ -226,7 +226,7 @@ export function OrderConfirmed() {
           Continue shopping
         </ButtonLink>
         <p className="mt-10 text-[13px] text-faint">
-          Questions? <Link to="/about" className="underline underline-offset-4">Write to us</Link>
+          Questions? Call <a href="tel:+254719332102" className="underline underline-offset-4">+254 719 332 102</a> or <a href="https://wa.me/254719332102" target="_blank" rel="noreferrer" className="underline underline-offset-4">WhatsApp us</a>
         </p>
       </div>
     </Container>

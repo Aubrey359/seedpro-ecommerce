@@ -119,7 +119,7 @@ export async function supabasePlaceOrder(
     county: string
     name: string
     phone: string
-    email: string
+    email?: string
     address: string
     notes: string
     items: { id: string; option?: string; quantity: number }[]

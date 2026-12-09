@@ -371,3 +371,40 @@ test('payment status is passed through and odd answers become errors', async () 
   expect((await app.request('https://example.test/api/orders/WEB-1001/payment?phone=0712345678', {}, payEnv)).status).toBe(404)
   expect((await app.request('https://example.test/api/orders/WEB-1001/payment', {}, payEnv)).status).toBe(404)
 })
+
+test('email is optional at checkout, but a malformed one is refused', async () => {
+  let sent: any = null
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent = JSON.parse(String(init.body))
+    return Response.json([{ order_no: 'ON-000124', total: 14400, branch_name: 'Kenol' }])
+  }) as unknown as typeof fetch
+  const { email: _email, ...noEmail } = validOrder
+  for (const body of [noEmail, { ...validOrder, email: '  ' }]) {
+    const response = await app.request('https://example.test/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, sbEnv)
+    expect(response.status).toBe(201)
+    expect(sent.p_customer.email).toBeUndefined()
+  }
+  const bad = await app.request('https://example.test/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...validOrder, email: 'not-an-email' }) }, sbEnv)
+  expect(bad.status).toBe(400)
+})
+
+test('one visitor cannot flood the order desk, and the limit is per visitor', async () => {
+  let calls = 0
+  globalThis.fetch = (async () => {
+    calls++
+    return Response.json([{ order_no: 'ON-000125', total: 14400, branch_name: 'Kenol' }])
+  }) as unknown as typeof fetch
+  const order = (ip: string) =>
+    app.request('https://example.test/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': `1.2.3.4, ${ip}` }, body: JSON.stringify(validOrder) }, sbEnv)
+  const statuses: number[] = []
+  for (let i = 0; i < 9; i++) statuses.push((await order('203.0.113.7')).status)
+  expect(statuses.slice(0, 8).every((s) => s === 201)).toBe(true)
+  const limited = await order('203.0.113.7')
+  expect(limited.status).toBe(429)
+  expect(limited.headers.get('retry-after')).toBeTruthy()
+  expect((await limited.json()).error).toMatch(/Too many/)
+  expect(statuses[8]).toBe(429)
+  expect(calls).toBe(8)
+  // A spoofed first X-Forwarded-For entry does not dodge the limit; another visitor is unaffected.
+  expect((await order('198.51.100.9')).status).toBe(201)
+})
