@@ -1,13 +1,15 @@
 import { Check } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
 import { SHIPPING_FEE } from '../../data/products'
+import { MpesaPay } from '../components/MpesaPay'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { useCounty } from '../../lib/county'
+import { useMpesaAvailable } from '../../lib/payments'
 
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -21,6 +23,7 @@ function Field({ label, children, className }: { label: string; children: React.
 export function Checkout() {
   const cart = useCart()
   const money = useMoney()
+  const mpesa = useMpesaAvailable().available
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -66,7 +69,7 @@ export function Checkout() {
       })
       const body = (await response.json().catch(() => null)) as { reference?: string; total?: number; error?: string } | null
       if (!response.ok || !body?.reference) throw new Error(body?.error ?? 'Something went wrong.')
-      const summary = { reference: body.reference, email: email, total: body.total ?? total }
+      const summary = { reference: body.reference, email: email, phone: phone.trim(), total: body.total ?? total }
       placed.current = true
       cart.clear()
       navigate(`/order/${body.reference}`, { state: summary })
@@ -123,7 +126,9 @@ export function Checkout() {
             </div>
           </section>
           <p className="rounded-card border border-line bg-surface p-5 text-[14px] text-muted">
-            We record this order straight away and call the number above to confirm delivery and payment. Payment is on delivery.
+            {mpesa
+              ? 'We record this order straight away. Next you can pay with M-Pesa, or pay on delivery. We call the number above to confirm delivery.'
+              : 'We record this order straight away and call the number above to confirm delivery and payment. Payment is on delivery.'}
           </p>
           {state === 'error' && <p className="text-[14px] text-accent">{error}</p>}
           <Button type="submit" size="lg" loading={state === 'sending'} className="w-full sm:w-auto">
@@ -171,7 +176,8 @@ export function Checkout() {
 }
 
 export function OrderConfirmed() {
-  const { state } = useLocation() as { state?: { reference: string; email: string; total: number } }
+  const { state } = useLocation() as { state?: { reference: string; email: string; phone?: string; total: number } }
+  const { reference = state?.reference ?? '' } = useParams()
   return (
     <Container className="pt-16 sm:pt-24">
       <BackLink to="/" label="Home" />
@@ -189,6 +195,7 @@ export function OrderConfirmed() {
             'Your order has been received. We will call you to confirm delivery and payment.'
           )}
         </p>
+        {reference && <MpesaPay reference={reference} phone={state?.reference === reference ? state.phone : undefined} total={state?.reference === reference ? state.total : undefined} />}
         <ButtonLink to="/shop" variant="secondary" className="mt-8">
           Continue shopping
         </ButtonLink>

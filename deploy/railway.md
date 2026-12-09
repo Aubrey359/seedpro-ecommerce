@@ -28,6 +28,14 @@ same Supabase database:
   branch managers set branch prices, and which branch serves each county, on the
   ERP's **Website prices** screen (tables `branch_prices` and `branch_counties`).
   Orders go through `place_online_order_for()`, priced and sent to that branch.
+- **Paying with M-Pesa.** After checkout the confirmation page offers "Pay now with
+  M-Pesa". The shop passes the order number and phone to the ERP's `storefront-api`
+  Edge Function (`/api/public/orders/:order_no/pay`), which sends the PIN prompt for
+  the order's own total to the phone on the order, and marks the order paid in the ERP
+  when Safaricom confirms. The option only shows once the ERP's M-Pesa secrets are set
+  (Supabase → Edge Functions → Secrets) with `MPESA_ENV=production`. While M-Pesa is in
+  sandbox mode, staff can try it by opening the site with `?test-payments=1`.
+  Pay on delivery stays available.
 - **Orders.** Checkout calls `place_online_order()`. The ERP prices the order
   itself from `products.sell_price` (it ignores any price the browser sends), adds
   shipping from its company settings, and returns the order number the customer

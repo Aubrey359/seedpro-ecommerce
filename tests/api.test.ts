@@ -293,3 +293,84 @@ test('branches come from website_branch_counties, and fail closed when the ERP i
   const down = await app.request('https://example.test/api/branches', {}, sbEnv)
   expect(down.status).toBe(503)
 })
+
+test('M-Pesa options come from the ERP, and anything unexpected means none', async () => {
+  let url = ''
+  globalThis.fetch = (async (u: string) => {
+    url = u
+    return Response.json({ mpesa: true, bank: false, sandbox: false })
+  }) as unknown as typeof fetch
+  const ok = await app.request('https://example.test/api/payments', {}, sbEnv)
+  expect(await ok.json()).toEqual({ mpesa: true, bank: false, sandbox: false })
+  expect(url).toBe('https://proj.supabase.test/functions/v1/storefront-api/api/public/payments')
+
+  globalThis.fetch = (async () => new Response('down', { status: 500 })) as unknown as typeof fetch
+  expect(await (await app.request('https://example.test/api/payments', {}, sbEnv)).json()).toEqual({ mpesa: false, bank: false, sandbox: true })
+})
+
+test('paying sends only the order number and phone to the ERP; the amount never comes from the browser', async () => {
+  const calls: { url: string; init?: RequestInit }[] = []
+  globalThis.fetch = (async (u: string, init?: RequestInit) => {
+    calls.push({ url: u, init })
+    return Response.json({ payment_id: 'p1', status: 'sent' }, { status: 202 })
+  }) as unknown as typeof fetch
+  const res = await app.request(
+    'https://example.test/api/orders/WEB-000007/pay',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '0712 345 678', amount: 1 }) },
+    sbEnv,
+  )
+  expect(res.status).toBe(202)
+  expect(calls).toHaveLength(1)
+  expect(calls[0].url).toBe('https://proj.supabase.test/functions/v1/storefront-api/api/public/orders/WEB-000007/pay')
+  expect(JSON.parse(String(calls[0].init?.body))).toEqual({ phone: '0712 345 678', target: 'mpesa' })
+
+  // Bad input never reaches the ERP.
+  for (const [ref, body] of [
+    ['WEB-000007', { phone: '12' }],
+    ['WEB-000007', {}],
+    ['WEB%20000007%3B', { phone: '0712345678' }],
+  ] as const) {
+    const bad = await app.request(`https://example.test/api/orders/${ref}/pay`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, sbEnv)
+    expect(bad.status).toBeGreaterThanOrEqual(400)
+  }
+  expect(calls).toHaveLength(1)
+})
+
+test("the ERP's M-Pesa set-up messages are never shown to customers", async () => {
+  globalThis.fetch = (async () => Response.json({ error: 'M-Pesa prompts are not set up yet. Add the MPESA_ secrets in Supabase.' }, { status: 400 })) as unknown as typeof fetch
+  const res = await app.request(
+    'https://example.test/api/orders/WEB-000007/pay',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '0712345678' }) },
+    sbEnv,
+  )
+  const body = await res.json()
+  expect(body.error).not.toContain('MPESA_')
+  expect(body.error).toContain('pay on delivery')
+
+  globalThis.fetch = (async () => Response.json({ error: 'Order not found for that phone number' }, { status: 404 })) as unknown as typeof fetch
+  const wrong = await app.request(
+    'https://example.test/api/orders/WEB-000007/pay',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '0799999999' }) },
+    sbEnv,
+  )
+  expect(wrong.status).toBe(404)
+  expect((await wrong.json()).error).toBe('Order not found for that phone number')
+})
+
+test('payment status is passed through and never cached', async () => {
+  let url = ''
+  globalThis.fetch = (async (u: string) => {
+    url = u
+    return Response.json({ status: 'paid', receipt: 'SGH7X2K9QA' })
+  }) as unknown as typeof fetch
+  const res = await app.request('https://example.test/api/orders/WEB-000007/payment?phone=0712345678', {}, sbEnv)
+  expect(await res.json()).toEqual({ status: 'paid', receipt: 'SGH7X2K9QA' })
+  expect(res.headers.get('cache-control')).toBe('no-store')
+  expect(url).toBe('https://proj.supabase.test/functions/v1/storefront-api/api/public/orders/WEB-000007/payment?phone=0712345678')
+})
+
+test('payment results are worded for the customer, not for staff', async () => {
+  globalThis.fetch = (async () => Response.json({ status: 'cancelled', message: 'The customer cancelled the prompt' })) as unknown as typeof fetch
+  const res = await app.request('https://example.test/api/orders/WEB-000007/payment?phone=0712345678', {}, sbEnv)
+  expect((await res.json()).message).toBe('You cancelled the M-Pesa prompt. You can send it again.')
+})

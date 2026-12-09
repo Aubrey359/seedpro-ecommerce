@@ -3,7 +3,15 @@ import { bodyLimit } from 'hono/body-limit'
 
 import { COUNTIES } from '../data/counties'
 import { products as builtInProducts } from '../data/products'
-import { supabaseBranches, supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
+import {
+  supabaseBranches,
+  supabaseCatalog,
+  supabasePaymentOptions,
+  supabasePaymentStatus,
+  supabasePlaceOrder,
+  supabaseRequestPayment,
+  type SupabaseConfig,
+} from './supabase'
 
 // The server in front of the storefront (Cloudflare Worker or Bun on Railway).
 // The catalogue ships with the app as a fallback; prices and orders come from
@@ -111,6 +119,39 @@ app.get('/api/branches', async (c) => {
   const map = sb ? await supabaseBranches(sb) : null
   if (!map) return c.json({ error: 'Branches are unavailable.' }, 503)
   return c.json(map, 200, { 'cache-control': 'public, max-age=300' })
+})
+
+// Paying for a website order with M-Pesa, after checkout. The ERP sends the
+// PIN prompt for the order's own total to the phone on the order; the browser
+// never chooses the amount. Sandbox (test) set-ups are only offered on request.
+app.get('/api/payments', async (c) => {
+  const sb = supabase(c.env)
+  const options = sb ? await supabasePaymentOptions(sb) : { mpesa: false, bank: false, sandbox: true }
+  return c.json(options, 200, { 'cache-control': 'public, max-age=60' })
+})
+
+const ORDER_NO = /^[A-Za-z0-9-]{1,30}$/
+const okPhone = (phone: unknown): phone is string => typeof phone === 'string' && phone.length <= 20 && phone.replace(/\D/g, '').length >= 9
+
+app.post('/api/orders/:ref/pay', async (c) => {
+  const ref = c.req.param('ref')
+  const body = await c.req.json<{ phone?: unknown }>().catch(() => null)
+  if (!ORDER_NO.test(ref)) return c.json({ error: 'Order not found.' }, 404)
+  if (!okPhone(body?.phone)) return c.json({ error: 'Enter your M-Pesa number, e.g. 0712 345 678.' }, 400)
+  const sb = supabase(c.env)
+  if (!sb) return c.json({ error: "Paying online isn't available right now. You can pay on delivery." }, 503)
+  const out = await supabaseRequestPayment(sb, ref, body.phone)
+  return c.json(out.body, out.status as 202)
+})
+
+app.get('/api/orders/:ref/payment', async (c) => {
+  const ref = c.req.param('ref')
+  const phone = c.req.query('phone')
+  if (!ORDER_NO.test(ref) || !okPhone(phone)) return c.json({ error: 'Order not found.' }, 404)
+  const sb = supabase(c.env)
+  if (!sb) return c.json({ error: "Paying online isn't available right now." }, 503)
+  const out = await supabasePaymentStatus(sb, ref, phone)
+  return c.json(out.body, out.status as 200, { 'cache-control': 'no-store' })
 })
 
 app.get('/api/products', async (c) => {
