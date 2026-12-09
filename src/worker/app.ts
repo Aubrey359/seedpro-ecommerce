@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit'
 
 import { COUNTIES } from '../data/counties'
 import { products as builtInProducts } from '../data/products'
-import { supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
+import { supabaseBranches, supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
 
 // The server in front of the storefront (Cloudflare Worker or Bun on Railway).
 // The catalogue ships with the app as a fallback; prices and orders come from
@@ -105,6 +105,14 @@ app.get('/api/health', (c) =>
 )
 
 // Prices can differ by branch; ?county= picks the branch that serves that county.
+// Which branch serves each county, for the first-visit "Where are you?" prompt.
+app.get('/api/branches', async (c) => {
+  const sb = supabase(c.env)
+  const map = sb ? await supabaseBranches(sb) : null
+  if (!map) return c.json({ error: 'Branches are unavailable.' }, 503)
+  return c.json(map, 200, { 'cache-control': 'public, max-age=300' })
+})
+
 // The staff price page signs in to the ERP's Supabase project from the browser.
 // Both values are public by design: the ERP's own pages ship the same key.
 app.get('/api/staff-config', (c) => {
