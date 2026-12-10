@@ -57,10 +57,10 @@ export function Product() {
     { title: 'Details', body: product.details },
     { title: 'How to apply', body: [product.materials] },
     {
-      title: 'Shipping and returns',
+      title: 'Delivery and support',
       body: [
-        `Ships in 2 to 4 working days from the blending plant. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`,
-        'Unopened sacks can be returned within 30 days. Our 60-day grow guarantee covers the rest.',
+        `Sent from the SeedPro branch that serves your county. We call to confirm the delivery day. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`,
+        'If something is wrong with your order, call us on +254 719 332 102 and we will sort it out.',
       ],
     },
   ]
@@ -156,7 +156,7 @@ export function Product() {
               )}
             </Button>
           </div>
-          <p className="mt-3 text-[13px] text-faint">Countrywide delivery, flat {money(SHIPPING_FEE)}. 60-day grow guarantee.</p>
+          <p className="mt-3 text-[13px] text-faint">Countrywide delivery, flat {money(SHIPPING_FEE)}. We call to confirm every order.</p>
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
             {sections.map((s, i) => {

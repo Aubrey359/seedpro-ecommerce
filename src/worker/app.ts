@@ -30,6 +30,35 @@ export const app = new Hono<{ Bindings: Env }>()
 
 app.use('/api/*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'Request is too large.' }, 413) }))
 
+// Per-visitor limits on the requests that create something in the ERP or send
+// an M-Pesa prompt, so a script cannot flood the order desk. Counted in memory
+// per server instance, which is enough for one Railway service. Requests with
+// no client address (local tests) are not limited.
+const hits = new Map<string, { count: number; resetAt: number }>()
+function clientIp(c: { req: { header: (name: string) => string | undefined } }): string | undefined {
+  const forwarded = c.req.header('x-forwarded-for')?.split(',').map((part) => part.trim()).filter(Boolean)
+  // The last X-Forwarded-For entry is the one our host's proxy added; earlier ones come from the client.
+  return c.req.header('cf-connecting-ip') ?? c.req.header('x-real-ip') ?? forwarded?.at(-1)
+}
+function rateLimit(name: string, limit: number, windowMs: number) {
+  return async (c: Parameters<Parameters<typeof app.use>[1]>[0], next: () => Promise<void>) => {
+    const ip = clientIp(c)
+    if (!ip) return next()
+    const now = Date.now()
+    if (hits.size > 10_000) for (const [key, entry] of hits) if (entry.resetAt <= now) hits.delete(key)
+    const key = `${name}:${ip}`
+    const entry = hits.get(key)
+    if (!entry || entry.resetAt <= now) hits.set(key, { count: 1, resetAt: now + windowMs })
+    else if (++entry.count > limit) {
+      c.header('retry-after', String(Math.ceil((entry.resetAt - now) / 1000)))
+      return c.json({ error: 'Too many attempts. Please wait a few minutes, or call us on +254 719 332 102.' }, 429)
+    }
+    return next()
+  }
+}
+app.post('/api/orders', rateLimit('order', 8, 10 * 60_000))
+app.post('/api/orders/:reference/pay', rateLimit('pay', 6, 10 * 60_000))
+
 // The ERP base URL: the Worker binding in production, process.env when the
 // API runs inside the Vite dev server (VITE_WORKER=off).
 function erpBase(env: Partial<Env> | undefined): string {
@@ -126,7 +155,13 @@ app.post('/api/orders', async (c) => {
   const order = await c.req
     .json<{ email?: unknown; name?: unknown; phone?: unknown; notes?: unknown; delivery?: unknown; items?: unknown }>()
     .catch(() => null)
-  if (typeof order?.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) return c.json({ error: 'Enter a valid email address.' }, 400)
+  if (!order || typeof order !== 'object') return c.json({ error: 'Send the order as JSON.' }, 400)
+  // Email is optional: many customers only have a phone. When given, it must look like one.
+  if (typeof order.email === 'string' && !order.email.trim()) order.email = undefined
+  if (order.email !== undefined && (typeof order.email !== 'string' || order.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email.trim()))) {
+    return c.json({ error: 'Enter a valid email address, or leave it empty.' }, 400)
+  }
+  const email = typeof order.email === 'string' ? order.email.trim() : undefined
   if (order.name !== undefined && (typeof order.name !== 'string' || order.name.length > 120)) return c.json({ error: 'Enter a name under 120 characters.' }, 400)
   if (order.phone !== undefined && (typeof order.phone !== 'string' || order.phone.length > 40)) return c.json({ error: 'Enter a phone number under 40 characters.' }, 400)
   if (!Array.isArray(order.items) || !order.items.length || order.items.length > 100) return c.json({ error: 'Add between 1 and 100 items to your bag.' }, 400)
@@ -148,7 +183,7 @@ app.post('/api/orders', async (c) => {
     const placed = await supabasePlaceOrder(sb, {
       name: order.name.trim(),
       phone: order.phone.trim(),
-      email: order.email.trim(),
+      email,
       county: delivery.county,
       address: `${delivery.landmark.trim()}, ${delivery.town.trim()}, ${delivery.county} County`,
       notes: [
@@ -173,7 +208,7 @@ app.post('/api/orders', async (c) => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        email: order.email,
+        email,
         customer: {
           name: typeof order.name === 'string' ? order.name : undefined,
           phone: typeof order.phone === 'string' ? order.phone : undefined,

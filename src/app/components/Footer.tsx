@@ -26,7 +26,7 @@ const columns = [
       ['+254 719 332 102', 'tel:+254719332102'],
       ['info@seedpro.co.ke', 'mailto:info@seedpro.co.ke'],
       ['WhatsApp chat', whatsappUrl],
-      ['Kabati, Muranga County', '/about'],
+      ['Kabati, Muranga County', 'https://www.google.com/maps/search/?api=1&query=Seed+Pro+Africa+Kabati+Muranga'],
     ],
   },
   {
@@ -34,8 +34,7 @@ const columns = [
     links: [
       ['About us', '/about'],
       ['Our products', '/shop'],
-      ['Latest news', '/about'],
-      ['Contact us', '/about'],
+      ['Contact us', '#contact'],
     ],
   },
 ]
@@ -44,7 +43,7 @@ const contactButton = 'inline-flex h-12 items-center gap-2 px-5 text-[15px] font
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-forest text-white">
+    <footer id="contact" className="mt-24 scroll-mt-24 bg-forest text-white">
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div className="max-w-md">
@@ -68,7 +67,7 @@ export function Footer() {
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(([label, to]) => (
                     <li key={label}>
-                      {/^https?:|^tel:|^mailto:/.test(to) ? (
+                      {/^https?:|^tel:|^mailto:|^#/.test(to) ? (
                         <a href={to} className="text-[14px] text-white/75 transition-colors hover:text-white" target={to.startsWith('http') ? '_blank' : undefined} rel={to.startsWith('http') ? 'noreferrer' : undefined}>
                           {label}
                         </a>
