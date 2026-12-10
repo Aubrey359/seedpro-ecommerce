@@ -39,7 +39,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
             <span
               className={cx(
                 'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11.5px] font-semibold backdrop-blur',
-                product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-accent/95 text-white',
+                product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-maroon text-white',
               )}
             >
               {product.badge}
