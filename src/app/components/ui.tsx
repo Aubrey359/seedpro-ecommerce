@@ -12,10 +12,10 @@ const base =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,border-color] duration-200 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
 const variants: Record<Variant, string> = {
   primary: 'slant-btn bg-accent text-white hover:bg-accent-strong',
-  secondary: 'border border-line-strong bg-transparent text-fg hover:border-fg',
+  secondary: 'border-2 border-accent bg-transparent text-accent hover:bg-accent hover:text-white',
   ghost: 'text-muted hover:text-fg',
   // For dark bands and photos.
-  light: 'slant-btn bg-white text-forest hover:bg-accent-soft',
+  light: 'slant-btn bg-leaf text-forest font-semibold hover:bg-white',
   'outline-light': 'border border-white/40 bg-white/5 text-white backdrop-blur hover:border-white hover:bg-white/10',
 }
 // Heights pair with inputs: sm 40, md 48, lg 56.
@@ -81,7 +81,7 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
       <div>
         {eyebrow && (
           <p className="eyebrow mb-3 flex items-center gap-2">
-            <span aria-hidden className="h-0.5 w-6 bg-accent" />
+            <span aria-hidden className="h-0.5 w-6 bg-maroon" />
             {eyebrow}
           </p>
         )}

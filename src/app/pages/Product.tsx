@@ -107,7 +107,7 @@ export function Product() {
                 style={current.style}
               />
             </AnimatePresence>
-            {product.badge && <span className="slant-tag absolute left-4 top-4 bg-accent/95 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur">{product.badge}</span>}
+            {product.badge && <span className="slant-tag absolute left-4 top-4 bg-maroon px-3.5 py-1 text-[12px] font-semibold text-white">{product.badge}</span>}
           </div>
         </div>
 

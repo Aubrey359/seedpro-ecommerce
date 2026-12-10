@@ -5,26 +5,30 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
 
-  --color-bg: #f6f8f4;
+  /* SeedPro brand colours, taken from the logo:
+     green #055d2b (the "Pro" and the dark leaf), leaf green #49b84f (the
+     light leaf) and coffee maroon #4e1319 (the "Seed" and the beans). */
+  --color-bg: #f7f6f2;
   --color-surface: #ffffff;
-  --color-surface-2: #e8efe3;
-  --color-line: #dfe7da;
-  --color-line-strong: #b9cbaf;
-  --color-fg: #14241a;
-  --color-muted: #4d5f52;
-  --color-faint: #87988c;
-  --color-accent: #2c7a4c;
-  --color-accent-strong: #215e3a;
-  --color-accent-soft: #dcefe1;
+  --color-surface-2: #eef0ea;
+  --color-line: #e2e2da;
+  --color-line-strong: #c4c7ba;
+  --color-fg: #17201a;
+  --color-muted: #4f5a52;
+  --color-faint: #858d86;
+  --color-accent: #055d2b;
+  --color-accent-strong: #03461f;
+  --color-accent-soft: #e2f0e4;
+  --color-leaf: #49b84f;
 
-  /* Deep forest green for the hero, bands and footer. */
-  --color-forest: #0f2e1c;
-  --color-forest-2: #17402a;
+  /* Deep brand green for the hero, bands and footer. */
+  --color-forest: #033219;
+  --color-forest-2: #055d2b;
 
-  /* Second brand colour — earth/soil brown, pairs with the green. */
-  --color-brown: #6b4f3a;
-  --color-brown-strong: #4e3929;
-  --color-brown-soft: #e8ddd0;
+  /* Second brand colour: the logo's coffee-bean maroon. */
+  --color-maroon: #4e1319;
+  --color-maroon-strong: #3a0d12;
+  --color-maroon-soft: #f4e8e8;
 
   --radius-control: 10px;
   --radius-card: 16px;
@@ -108,10 +112,15 @@
 
 @utility eyebrow {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-maroon);
+}
+
+/* The brand ribbon: maroon, green and leaf, in the logo's order. */
+@utility brand-ribbon {
+  background: linear-gradient(90deg, var(--color-maroon) 0 50%, var(--color-accent) 50% 82%, var(--color-leaf) 82% 100%);
 }
 
 @utility text-balance {
