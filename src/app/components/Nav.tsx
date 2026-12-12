@@ -53,7 +53,7 @@ export function Nav() {
 
   return (
     <>
-      <div className="flex h-9 items-center justify-center bg-forest px-4 text-center text-[12.5px] text-white/85">
+      <div className="flex h-9 items-center justify-center bg-maroon px-4 text-center text-[12.5px] text-white/85">
         <span>
           Call anytime <a href={phoneHref} className="font-medium text-white">+254 719 332 102</a>
           <span className="hidden sm:inline"> · info@seedpro.co.ke · Kabati, Muranga County, Kenya</span>
@@ -71,7 +71,7 @@ export function Nav() {
                 className={({ isActive }) =>
                   cx(
                     'inline-flex h-9 items-center rounded-[10px] px-3.5 text-[14px] font-medium transition-colors hover:bg-surface-2',
-                    isActive && l.to === location.pathname + location.search ? 'bg-accent-soft text-accent' : 'text-muted hover:text-fg',
+                    isActive && l.to === location.pathname + location.search ? 'bg-accent text-white hover:bg-accent-strong' : 'text-fg/80 hover:text-fg',
                   )
                 }
               >

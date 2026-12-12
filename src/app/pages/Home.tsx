@@ -70,11 +70,11 @@ export function Home() {
         <Container className="py-20 sm:py-28 lg:py-32">
           <div className="max-w-2xl">
             <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[13px] font-medium backdrop-blur">
-              <Leaf className="size-3.5 text-accent-soft" />
+              <Leaf className="size-3.5 text-leaf" />
               Seed Pro Africa Ltd · Kabati, Muranga County
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.1, ease }} className="font-display mt-6 text-balance text-[44px] sm:text-[60px] lg:text-[68px]">
-              Premium fertilizers for <span className="text-[#9fe0b4]">healthier, bigger harvests</span>
+              Premium fertilizers for <span className="text-leaf">healthier, bigger harvests</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.25, ease }} className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/80">
               Field-grade blends, water-soluble NPK, foliar feeds and animal supplements, made to enhance crop yields and nourish soil health. Ordered online, delivered countrywide, paid on delivery.
@@ -104,7 +104,7 @@ export function Home() {
               { icon: Headset, title: 'Agronomist support', body: 'Advice on +254 719 332 102' },
             ].map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-center gap-3.5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent">
+                <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-accent text-white">
                   <Icon className="size-5" />
                 </span>
                 <div className="min-w-0">
@@ -256,7 +256,7 @@ export function Home() {
             {orderSteps.map((step, i) => (
               <Reveal key={step.title} delay={i * 0.08}>
                 <div className="flex h-full flex-col rounded-card border border-line bg-surface p-7 shadow-soft">
-                  <span className="grid size-11 place-items-center rounded-full bg-accent text-[15px] font-semibold text-white">{i + 1}</span>
+                  <span className="grid size-11 place-items-center rounded-full bg-maroon text-[15px] font-semibold text-white">{i + 1}</span>
                   <h3 className="mt-5 text-[17px] font-semibold">{step.title}</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-muted">{step.body}</p>
                 </div>
@@ -272,7 +272,7 @@ export function Home() {
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
             <Reveal>
               <p className="eyebrow mb-3 flex items-center gap-2">
-                <span aria-hidden className="h-0.5 w-6 bg-accent" />
+                <span aria-hidden className="h-0.5 w-6 bg-maroon" />
                 Good to know
               </p>
               <h2 className="font-display text-balance text-[29px] sm:text-[35px]">Before you order</h2>

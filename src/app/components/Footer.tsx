@@ -44,13 +44,14 @@ const contactButton = 'inline-flex h-12 items-center gap-2 px-5 text-[15px] font
 export function Footer() {
   return (
     <footer id="contact" className="mt-24 scroll-mt-24 bg-forest text-white">
+      <div aria-hidden className="brand-ribbon h-1.5" />
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div className="max-w-md">
             <h2 className="font-display text-[29px] leading-[1.05]">Get in touch with Seed Pro Africa</h2>
             <p className="mt-3 text-[15px] text-white/70">Call +254 719 332 102, email info@seedpro.co.ke, or WhatsApp us. Mon – Fri, 8:00 am to 5:00 pm.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="tel:+254719332102" className={cx(contactButton, 'slant-btn bg-white text-forest hover:bg-accent-soft')}>
+              <a href="tel:+254719332102" className={cx(contactButton, 'slant-btn bg-leaf text-forest hover:bg-white')}>
                 <Phone />
                 Call the sales desk
               </a>

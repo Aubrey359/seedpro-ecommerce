@@ -84,7 +84,7 @@ export function ProductSlider() {
         <div className="flex items-end justify-between gap-6">
           <div>
             <p className="mb-2 flex items-center gap-2 text-[13px] text-muted">
-              <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-accent" />
+              <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-maroon" />
               The range
             </p>
             <h2 className="font-display text-balance text-[29px] sm:text-[35px]">See what goes in the bag</h2>
@@ -129,7 +129,7 @@ export function ProductSlider() {
                   className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                 />
                 {product.badge && (
-                  <span className="slant-tag absolute left-3 top-3 bg-accent/95 px-3 py-1 text-[12px] font-medium text-white backdrop-blur">
+                  <span className="slant-tag absolute left-3 top-3 bg-maroon px-3 py-1 text-[12px] font-semibold text-white">
                     {product.badge}
                   </span>
                 )}
