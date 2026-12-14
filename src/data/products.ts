@@ -251,10 +251,10 @@ export const products: Product[] = [
     badge: 'Bestseller',
     short: 'Calcium, magnesium and zinc',
     description:
-      'One liquid for the three deficiencies that look alike in the field: pale young leaves, yellowing between the veins, and fruit that rots at the tip. A litre covers a hectare of knapsack work.',
+      'One liquid for the three deficiencies that look alike in the field: pale young leaves, yellowing between the veins, and fruit that rots at the tip. One litre makes 25 knapsacks of spray.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Calcium, magnesium and chelated zinc', 'For vegetables, fruit and coffee'],
     materials:
-      'Dilute 3 ml per litre and spray the foliage every 14 days through active growth. Use a clean knapsack and do not tank-mix with alkaline products.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
     featured: true,
   },
@@ -269,7 +269,7 @@ export const products: Product[] = [
       'A balanced macro feed for a crop that needs a general lift rather than a specific correction. The everyday foliar for horticulture, applied between soil feeds.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Balanced nitrogen, phosphorus and potassium', 'Safe on young transplants'],
     materials:
-      'Mix 5 ml per litre of water and spray to run-off every two weeks. Apply in the evening so the leaves dry before dark, and water the soil first if it is dry.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
   },
   {
@@ -283,7 +283,7 @@ export const products: Product[] = [
       'Magnesium with boron and zinc, for the mid-season slump: leaves yellowing between the veins, flowers dropping, and fruit setting poorly. Common on sandy soils and after heavy leaching rain.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Corrects magnesium, boron and zinc shortage', 'For tomatoes, citrus and avocado'],
     materials:
-      'Dilute 4 ml per litre and spray every 14 days from flowering. Spray in the evening; boron is easy to overdo, so do not exceed the stated rate.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 175 }, { label: '250 ml', price: 350 }, { label: '500 ml', price: 570 }, { label: '1 litre', price: 1100 }] },
   },
   {
@@ -294,10 +294,10 @@ export const products: Product[] = [
     image: '/images/products/maximizer.jpg',
     short: 'Broad-spectrum foliar boost',
     description:
-      'The strongest foliar on the list: macro elements with a full trace package, for high-value crops under drip and heavy picking. Costs more per litre and is dosed lighter than the rest of the range.',
+      'The strongest foliar on the list: macro elements with a full trace package, for high-value crops under drip and heavy picking. Costs more per litre than the rest of the range.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Macro and trace elements together', 'For high-value horticultural crops'],
     materials:
-      'Dilute 2.5 ml per litre and spray every 10 to 14 days during flowering and fruit fill. Keep out of direct sun and do not apply within a week of harvest.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 240 }, { label: '250 ml', price: 450 }, { label: '500 ml', price: 850 }, { label: '1 litre', price: 1700 }] },
   },
   {
@@ -311,7 +311,7 @@ export const products: Product[] = [
       'A phosphorus-led starter feed for the week a seedling goes into the field. It shortens the stall after transplanting and gets new roots out into the bed.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'For transplanting and early rooting', 'Suits vegetables, tobacco and flowers'],
     materials:
-      'Dip bare roots before planting, or spray 4 ml per litre over the foliage within a day of transplanting. Repeat once a week later if the crop is still pale.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
   },
   {
@@ -325,7 +325,7 @@ export const products: Product[] = [
       'Liquid potassium for the weeks when fruit is sizing and grain is filling. It keeps the plant working when the soil cannot supply potassium fast enough, and improves how the crop stores.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'High-potassium foliar', 'Apply at fruit set and grain fill'],
     materials:
-      'Spray 4 ml per litre every 10 days from fruit set until two weeks before harvest. Do not mix with calcium sprays in the same tank.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
   },
   {
@@ -339,7 +339,7 @@ export const products: Product[] = [
       'A nitrogen foliar for the leaf-building weeks, when a crop is working through its vegetative stage and wants a quick top-up between soil feeds.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Nitrogen with supporting trace elements', 'For leafy crops and young plants'],
     materials:
-      'Dilute 5 ml per litre and spray every 10 to 14 days through vegetative growth. Stop once the crop starts flowering so the energy goes into fruit.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 130 }, { label: '250 ml', price: 225 }, { label: '500 ml', price: 430 }, { label: '1 litre', price: 830 }] },
   },
   {
@@ -350,10 +350,10 @@ export const products: Product[] = [
     image: '/images/products/tuber-master.jpg',
     short: 'Potato and root-crop foliar, 1 litre',
     description:
-      'A foliar built for potatoes and root crops, aimed at the bulking stage when the tuber is doing the work. One litre is enough for a hectare of spraying.',
+      'A foliar built for potatoes and root crops, aimed at the bulking stage when the tuber is doing the work. One litre makes 25 knapsacks of spray.',
     details: ['1 litre bottle', 'For potatoes, carrots and beetroot', 'Apply at tuber initiation and bulking'],
     materials:
-      'Spray 5 ml per litre at tuber initiation and again three weeks later, wetting the full canopy. Do not apply to water-stressed crops; irrigate first.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '1 litre', price: 1750 }] },
     featured: true,
   },
@@ -368,7 +368,7 @@ export const products: Product[] = [
       'Liquid calcium in a form the leaf can take up, for crops that keep losing fruit to calcium shortage despite lime in the soil. Sprayed on the fruit, not just the leaf.',
     details: ['100 ml, 250 ml, 500 ml and 1 litre', 'Liquid calcium for fruit quality', 'For tomatoes, capsicum and apples'],
     materials:
-      'Spray 3 ml per litre from the first flower, repeating every 10 days, and direct the spray at the fruit clusters. Do not tank-mix with phosphate or sulphate products.',
+      'Mix 40 ml in 20 litres of water (one knapsack) and spray the leaves. Call +254 719 332 102 for the best timing for your crop.',
     options: { name: 'Size', values: [{ label: '100 ml', price: 150 }, { label: '250 ml', price: 300 }, { label: '500 ml', price: 450 }, { label: '1 litre', price: 750 }] },
   },
 
