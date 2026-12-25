@@ -11,6 +11,7 @@ import { CurrencyProvider } from './lib/currency'
 import { CountyProvider } from '../lib/county'
 import { ProductsProvider } from '../lib/productsContext'
 import { About } from './pages/About'
+import { Blog, BlogPost } from './pages/Blog'
 import { Checkout, OrderConfirmed } from './pages/Checkout'
 import { Home } from './pages/Home'
 import { Product } from './pages/Product'
@@ -43,6 +44,8 @@ function Pages() {
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:reference" element={<OrderConfirmed />} />
           <Route path="about" element={<About />} />
+          <Route path="blog" element={<Blog />} />
+          <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </motion.main>
