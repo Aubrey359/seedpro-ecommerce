@@ -15,6 +15,7 @@ const links = [
   { to: '/shop?category=fertilizer', label: 'Field grade' },
   { to: '/shop?category=foliar', label: 'Foliar' },
   { to: '/shop?category=livestock', label: 'Animal' },
+  { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
 ]
 

@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 
 import { useProducts } from '../../lib/productsContext'
 import { categories as staticCategories, SHIPPING_FEE } from '../../data/products'
+import { posts } from '../../data/posts'
+import { PostCard } from '../components/PostCard'
 import { ProductCard } from '../components/ProductCard'
 import { ProductSlider } from '../components/ProductSlider'
 import { useMoney } from '../lib/currency'
@@ -300,6 +302,28 @@ export function Home() {
         </Container>
       </section>
 
+      {/* From the blog */}
+      <section className="pt-24 sm:pt-32">
+        <Container>
+          <SectionTitle
+            eyebrow="From the blog"
+            title="Farm tips and guides"
+            action={
+              <Link to="/blog" className="hidden items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg sm:inline-flex">
+                All articles
+                <ArrowRight className="size-4" />
+              </Link>
+            }
+          />
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.slice(0, 3).map((post, i) => (
+              <Reveal key={post.slug} delay={i * 0.05}>
+                <PostCard post={post} />
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
     </>
   )
 }

@@ -33,6 +33,7 @@ const columns = [
     title: 'Seed Pro Africa',
     links: [
       ['About us', '/about'],
+      ['Blog', '/blog'],
       ['Our products', '/shop'],
       ['Contact us', '#contact'],
     ],

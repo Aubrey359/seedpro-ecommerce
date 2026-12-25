@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 import { COUNTIES } from '../data/counties'
+import { posts } from '../data/posts'
 import { products as builtInProducts } from '../data/products'
 import { supabaseBranches, supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
 
@@ -389,7 +390,7 @@ app.get('/sitemap.xml', async (c) => {
     .map((p) => (p && typeof (p as { slug?: unknown }).slug === 'string' ? (p as { slug: string }).slug : null))
     .filter((slug): slug is string => Boolean(slug))
   const slugs = fromErp.length ? fromErp : builtInProducts.map((p) => p.slug)
-  const paths = ['/', '/shop', '/about', ...slugs.map((slug) => `/product/${encodeURIComponent(slug)}`)]
+  const paths = ['/', '/shop', '/about', '/blog', ...posts.map((post) => `/blog/${post.slug}`), ...slugs.map((slug) => `/product/${encodeURIComponent(slug)}`)]
   const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const body =
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
