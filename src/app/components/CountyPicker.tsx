@@ -2,7 +2,9 @@ import { ChevronDown, MapPin } from 'lucide-react'
 
 import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
+import { useProducts } from '../../lib/productsContext'
 import { cx } from '../lib/cx'
+import { LeafLoader } from './loading'
 
 /**
  * Where the customer is buying from. Opens the "Where are you close to?"
@@ -21,11 +23,12 @@ export function CountyPicker({
   onOpen?: () => void
 }) {
   const { county, chooseLocation } = useCounty()
+  const { refreshing } = useProducts()
   const { map } = useBranchMap(!!county)
   const branch = branchFor(map, county)
   return (
     <span className={cx('inline-flex min-w-0 items-center gap-2 text-[14px]', className)}>
-      <MapPin className="size-4 shrink-0 text-accent" aria-hidden />
+      {refreshing ? <LeafLoader className="size-4 text-accent" label="Updating prices" /> : <MapPin className="size-4 shrink-0 text-accent" aria-hidden />}
       <span className={cx('whitespace-nowrap text-muted max-[420px]:sr-only', compact && 'sr-only')}>{label}</span>
       <button
         type="button"

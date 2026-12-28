@@ -6,7 +6,9 @@ import { useLocation } from 'react-router'
 import { COUNTIES } from '../../data/counties'
 import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
+import { useBooted } from '../lib/boot'
 import { cx } from '../lib/cx'
+import { LeafLoader, Skeleton } from './loading'
 import { inputClass } from './ui'
 
 // The county each branch is in, listed first under that branch.
@@ -24,7 +26,8 @@ export function BranchPrompt() {
   const { county, setCounty, choosing, chooseLocation } = useCounty()
   const { pathname } = useLocation()
   const hidden = pathname.startsWith('/order/')
-  const open = (!county || choosing) && !hidden
+  const booted = useBooted() // wait for the opening screen to lift
+  const open = (!county || choosing) && !hidden && booted
   // A first-time visitor must choose; someone changing location can close it.
   const closable = !!county
 
@@ -133,8 +136,12 @@ export function BranchPrompt() {
                 </label>
               ) : !map ? (
                 <div className="grid gap-3">
+                  <p className="flex items-center gap-2 text-[14px] text-muted" role="status">
+                    <LeafLoader className="size-5 text-accent" />
+                    Finding our branches…
+                  </p>
                   {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-[72px] animate-pulse rounded-card bg-surface-2" />
+                    <Skeleton key={i} className="h-[78px] rounded-card" />
                   ))}
                 </div>
               ) : chosen ? (

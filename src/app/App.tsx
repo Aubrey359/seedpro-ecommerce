@@ -6,6 +6,7 @@ import { BranchPrompt } from './components/BranchPrompt'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
+import { finishBoot } from './lib/boot'
 import { CartProvider } from './lib/cart'
 import { CurrencyProvider } from './lib/currency'
 import { CountyProvider } from '../lib/county'
@@ -53,6 +54,7 @@ function Pages() {
 }
 
 export function App() {
+  useEffect(() => void finishBoot(), [])
   return (
     <BrowserRouter>
       <CurrencyProvider>

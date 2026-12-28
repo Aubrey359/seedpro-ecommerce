@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router'
 import { SHIPPING_FEE, imageFor } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
+import { Photo, Skeleton } from './loading'
 import { Button } from './ui'
 
 export function CartDrawer() {
@@ -53,9 +54,27 @@ export function CartDrawer() {
               </button>
             </header>
 
-            {cart.items.length === 0 ? (
+            {cart.loading && cart.lines.length > 0 ? (
+              <div className="flex-1 px-6 py-5">
+                <span className="sr-only" role="status">
+                  Loading your bag
+                </span>
+                {cart.lines.map((line) => (
+                  <div key={`${line.slug}-${line.option ?? ''}`} className="flex gap-4 py-4">
+                    <Skeleton className="size-[88px] shrink-0 rounded-[16px]" />
+                    <div className="flex flex-1 flex-col">
+                      <Skeleton className="h-4 w-2/3" />
+                      <Skeleton className="mt-2 h-3 w-1/3" />
+                      <Skeleton className="mt-auto h-9 w-[104px] rounded-[11px]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : cart.items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-                <ShoppingBag className="size-6 text-faint" />
+                <span className="round grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
+                  <ShoppingBag className="size-7" />
+                </span>
                 <p className="mt-4 font-display text-[22px]">Nothing here yet</p>
                 <p className="mt-1 text-[14px] text-muted">Pick a feed and get growing.</p>
                 <Button
@@ -87,8 +106,8 @@ export function CartDrawer() {
                         className="overflow-hidden"
                       >
                         <div className="flex gap-4 py-4">
-                          <Link to={`/product/${item.slug}`} onClick={() => cart.setOpen(false)} className="image-frame size-[88px] shrink-0 rounded-[16px]">
-                            <img src={imageFor(item.product, item.option)} alt="" className="size-full object-contain" />
+                          <Link to={`/product/${item.slug}`} onClick={() => cart.setOpen(false)} className="image-frame relative size-[88px] shrink-0 rounded-[16px]">
+                            <Photo src={imageFor(item.product, item.option)} alt="" />
                           </Link>
                           <div className="flex min-w-0 flex-1 flex-col">
                             <div className="flex items-start justify-between gap-3">
@@ -103,7 +122,9 @@ export function CartDrawer() {
                                 <button type="button" aria-label="Decrease" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity - 1)} className="h-full text-muted hover:text-fg">
                                   −
                                 </button>
-                                <span className="text-center tabular-nums">{item.quantity}</span>
+                                <motion.span key={item.quantity} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.18 }} className="text-center tabular-nums">
+                                  {item.quantity}
+                                </motion.span>
                                 <button type="button" aria-label="Increase" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity + 1)} className="h-full text-muted hover:text-fg">
                                   +
                                 </button>

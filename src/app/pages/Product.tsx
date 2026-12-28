@@ -1,43 +1,81 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Minus, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 
-import { SHIPPING_FEE, categoryLabel, priceFor, type Photo } from '../../data/products'
+import { SHIPPING_FEE, categoryLabel, priceFor, type Photo as PhotoData, type Product as ProductData } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
+import { LeafLoader, Photo, Skeleton } from '../components/loading'
 import { ProductCard } from '../components/ProductCard'
 import { BackLink, Button, Container, Stepper } from '../components/ui'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
+import { useQuickAction } from '../lib/quickAction'
 import { CountyPicker } from '../components/CountyPicker'
 
 export function Product() {
   const { slug } = useParams()
-  const { bySlug, products } = useProducts()
+  const { bySlug, loading } = useProducts()
+  // Only the ERP knows some products, so wait for its list before giving up on one.
+  if (loading) return <ProductSkeleton />
   const product = slug ? bySlug(slug) : undefined
+  if (!product) return <Navigate to="/shop" replace />
+  return <ProductView key={product.slug} product={product} />
+}
+
+function ProductSkeleton() {
+  return (
+    <Container className="pt-6 sm:pt-10">
+      <BackLink to="/shop" label="Shop" />
+      <span className="sr-only" role="status">
+        Loading product
+      </span>
+      <div aria-hidden className="mt-4 grid gap-8 sm:mt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="grid gap-3 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-4">
+          <div className="hidden flex-col gap-3 sm:flex">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="aspect-[3/4] rounded-[10px]" />
+            ))}
+          </div>
+          <Skeleton className="slant-cut aspect-[4/5] rounded-none sm:aspect-[3/4]" />
+        </div>
+        <div className="lg:pt-4">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="mt-4 h-10 w-3/4" />
+          <Skeleton className="mt-5 h-7 w-28" />
+          <Skeleton className="mt-8 h-3.5 w-full" />
+          <Skeleton className="mt-3 h-3.5 w-11/12" />
+          <Skeleton className="mt-3 h-3.5 w-2/3" />
+          <div className="mt-9 flex gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-11 w-28 rounded-control" />
+            ))}
+          </div>
+          <Skeleton className="mt-8 h-12 w-full rounded-control" />
+        </div>
+      </div>
+    </Container>
+  )
+}
+
+function ProductView({ product }: { product: ProductData }) {
+  const { products, refreshing } = useProducts()
   const cart = useCart()
   const money = useMoney()
-  const [option, setOption] = useState<string | undefined>(product?.options?.values[0].label)
+  const packs = product.options?.values
+  const [picked, setPicked] = useState(packs?.[0].label)
+  // New prices can bring a different set of packs; never keep one that is gone.
+  const option = packs?.some((v) => v.label === picked) ? picked : packs?.[0].label
   const [quantity, setQuantity] = useState(1)
-  const [view, setView] = useState(() => Math.max(0, product?.gallery?.findIndex((p) => p.option === product.options?.values[0].label) ?? 0))
-  const [added, setAdded] = useState(false)
+  // Open on the photo of the pack that is selected, when there is one.
+  const [view, setView] = useState(() => Math.max(0, product.gallery?.findIndex((p) => p.option === option) ?? 0))
   const [open, setOpen] = useState<number | null>(0)
-
-  useEffect(() => {
-    const first = product?.options?.values[0].label
-    setOption(first)
-    setQuantity(1)
-    // Open on the photo of the pack that is selected, when there is one.
-    setView(Math.max(0, product?.gallery?.findIndex((p) => p.option === first) ?? 0))
-    window.scrollTo({ top: 0 })
-  }, [product])
-
-  if (!product) return <Navigate to="/shop" replace />
+  const { phase, run: add } = useQuickAction(() => cart.add(product, option, quantity))
 
   // Real photos where we have them; otherwise one photo in three framings (a
   // full view and two closer crops) reads as a small gallery.
-  const views: (Photo & { style: React.CSSProperties })[] = product.gallery?.length
+  const views: (PhotoData & { style: React.CSSProperties })[] = product.gallery?.length
     ? product.gallery.map((photo) => ({ ...photo, style: {} }))
     : [
         { src: product.image, label: 'Front', style: {} },
@@ -46,7 +84,7 @@ export function Product() {
       ]
   const current = views[view] ?? views[0]
   const choose = (label: string) => {
-    setOption(label)
+    setPicked(label)
     // Show the bottle for the pack chosen, when we have its photo.
     const i = views.findIndex((v) => v.option === label)
     if (i >= 0) setView(i)
@@ -65,56 +103,42 @@ export function Product() {
     },
   ]
 
-  function add() {
-    cart.add(product!, option, quantity)
-    setAdded(true)
-    window.setTimeout(() => setAdded(false), 1600)
-  }
-
   return (
     <Container className="pt-6 sm:pt-10">
       <BackLink to="/shop" label="Shop" />
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="grid grid-cols-[64px_1fr] gap-3 sm:gap-4">
-          {/* As tall as the main photo; scrolls when there are more photos. */}
-          <div className="relative">
-            <div className="absolute inset-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:none]">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-4">
+          {/* A row under the photo on phones; beside it, and as tall as it, from there up. */}
+          <div className="relative order-2 sm:order-none">
+            <div className="scrollbar-none flex gap-2.5 overflow-auto sm:absolute sm:inset-0 sm:flex-col sm:gap-3">
               {views.map((v, i) => (
                 <button
                   key={v.label}
                   type="button"
                   aria-label={v.label}
                   onClick={() => setView(i)}
-                  className={cx('image-frame slant-tag aspect-[3/4] shrink-0 border-2 transition-colors', view === i ? 'border-accent' : 'border-transparent')}
+                  className={cx('image-frame aspect-[3/4] w-14 shrink-0 rounded-[10px] border-2 transition-colors sm:w-full', view === i ? 'border-accent' : 'border-line hover:border-line-strong')}
                 >
-                  <img src={v.src} alt="" className="size-full object-contain" style={v.style} loading="lazy" />
+                  <img src={v.src} alt="" className="size-full object-cover" style={v.style} loading="lazy" />
                 </button>
               ))}
             </div>
           </div>
-          <div className="image-frame slant-cut relative aspect-[3/4]">
+          <div className="image-frame slant-cut relative aspect-[4/5] sm:aspect-[3/4]">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.img
-                key={view}
-                src={current.src}
-                alt={current.option ? `${product.name}, ${current.option}` : product.name}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="absolute inset-0 size-full object-contain"
-                style={current.style}
-              />
+              <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0" style={current.style}>
+                <Photo src={current.src} alt={current.option ? `${product.name}, ${current.option}` : product.name} />
+              </motion.div>
             </AnimatePresence>
             {product.badge && <span className="slant-tag absolute left-4 top-4 bg-maroon px-3.5 py-1 text-[12px] font-semibold text-white">{product.badge}</span>}
           </div>
         </div>
 
-        <div className="lg:pt-4">
+        <div className="min-w-0 lg:pt-4">
           <p className="text-[14px] text-muted">{categoryLabel(product.category)}</p>
           <h1 className="font-display mt-2 text-[35px] leading-[1] sm:text-[45px]">{product.name}</h1>
-          <p className="mt-4 text-[22px] tabular-nums">{money(unitPrice)}</p>
+          <p className={cx('mt-4 text-[26px] font-semibold tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>{money(unitPrice)}</p>
           <CountyPicker className="mt-3" label="Price for" />
           <p className="mt-6 text-pretty text-[16px] leading-relaxed text-muted">{product.description}</p>
 
@@ -132,7 +156,7 @@ export function Product() {
                     aria-pressed={option === v.label}
                     className={cx(
                       'inline-flex h-11 items-center gap-2 rounded-[12px] border px-4 text-[14px] transition-colors',
-                      option === v.label ? 'slant-tag border-accent bg-accent text-white' : 'slant-tag border-line-strong text-fg hover:border-accent',
+                      option === v.label ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface text-fg hover:border-accent',
                     )}
                   >
                     {v.label}
@@ -143,16 +167,21 @@ export function Product() {
             </div>
           )}
 
-          <div className="mt-8 grid grid-cols-[144px_1fr] gap-3">
+          <div className="mt-8 grid grid-cols-[120px_minmax(0,1fr)] gap-3 sm:grid-cols-[144px_minmax(0,1fr)]">
             <Stepper value={quantity} onChange={setQuantity} />
-            <Button size="md" onClick={add} className={cx('h-12 w-full', added && 'bg-fg hover:bg-fg')}>
-              {added ? (
+            <Button size="md" onClick={add} aria-busy={phase === 'busy' || undefined} className="h-12 w-full shrink! px-3! sm:px-6!">
+              {phase === 'done' ? (
                 <>
                   <Check />
                   Added to bag
                 </>
               ) : (
-                `Add to bag for ${money(unitPrice * quantity)}`
+                <>
+                  {phase === 'busy' && <LeafLoader className="size-5!" />}
+                  <span className="truncate">
+                    Add<span className="max-[349px]:hidden"> to bag</span> · {money(unitPrice * quantity)}
+                  </span>
+                </>
               )}
             </Button>
           </div>
@@ -196,9 +225,9 @@ export function Product() {
         </div>
       </div>
 
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <h2 className="font-display text-[29px] sm:text-[35px]">You may also like</h2>
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {related.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}

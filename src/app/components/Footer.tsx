@@ -44,7 +44,7 @@ const contactButton = 'inline-flex h-12 items-center gap-2 px-5 text-[15px] font
 
 export function Footer() {
   return (
-    <footer id="contact" className="mt-24 scroll-mt-24 bg-forest text-white">
+    <footer id="contact" className="mt-16 scroll-mt-24 sm:mt-24 bg-forest text-white">
       <div aria-hidden className="brand-ribbon h-1.5" />
       <Container className="py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
@@ -62,9 +62,9 @@ export function Footer() {
               </a>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {columns.map((col) => (
-              <div key={col.title}>
+              <div key={col.title} className="min-w-0">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/50">{col.title}</p>
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(([label, to]) => (

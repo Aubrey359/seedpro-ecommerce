@@ -1,73 +1,64 @@
 import { motion } from 'motion/react'
-import { useState } from 'react'
+import { Check, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { hasPriceRange, type Product } from '../../data/products'
+import { useProducts } from '../../lib/productsContext'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
+import { useQuickAction } from '../lib/quickAction'
+import { LeafLoader, Photo } from './loading'
 
 export function ProductCard({ product, index = 0, priority }: { product: Product; index?: number; priority?: boolean }) {
   const cart = useCart()
   const money = useMoney()
-  const [added, setAdded] = useState(false)
-
-  function quickAdd(e: React.MouseEvent) {
-    e.preventDefault()
-    cart.add(product, product.options?.values[0].label)
-    setAdded(true)
-    window.setTimeout(() => setAdded(false), 1400)
-  }
+  const { refreshing } = useProducts()
+  const pack = product.options?.values[0].label
+  const { phase, run } = useQuickAction(() => cart.add(product, pack))
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.9, delay: (index % 4) * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      className="group h-full"
+      viewport={{ once: true, margin: '0px 0px -4% 0px' }}
+      transition={{ duration: 0.6, delay: (index % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,border-color] duration-300 hover:border-line-strong hover:shadow-soft"
     >
-      <Link to={`/product/${product.slug}`} className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-soft">
-        <div className="image-frame relative aspect-[4/5]">
-          <img
-            src={product.image}
-            alt={product.name}
-            loading={priority ? 'eager' : 'lazy'}
-            className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-          />
-          {product.badge && (
-            <span
-              className={cx(
-                'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11.5px] font-semibold backdrop-blur',
-                product.badge === 'Low stock' ? 'bg-accent-soft/90 text-accent' : 'bg-maroon text-white',
-              )}
-            >
-              {product.badge}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={quickAdd}
-            className={cx(
-              'absolute inset-x-3 bottom-3 h-11 rounded-control translate-y-2 bg-accent text-[14px] font-medium text-white opacity-0 transition-[opacity,transform,background-color] duration-300 hover:bg-accent-strong group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100',
-              added && 'bg-fg hover:bg-fg',
-            )}
-          >
-            {added ? 'Added to bag' : 'Add to bag'}
-          </button>
-        </div>
-        <div className="flex flex-1 flex-col gap-3 p-4">
-          <div className="min-w-0">
-            <h3 className="truncate text-[15px] font-semibold">{product.name}</h3>
-            <p className="mt-0.5 truncate text-[13px] text-muted">{product.short}</p>
-          </div>
-          <p className="mt-auto text-[16px] font-semibold tabular-nums text-accent-strong">
+      <div className="image-frame relative aspect-[4/5]">
+        <Photo src={product.image} alt="" loading={priority ? 'eager' : 'lazy'} className="group-hover:scale-[1.04]" />
+        {product.badge && (
+          <span className={cx('slant-tag absolute left-3 top-3 px-3 py-1 text-[11.5px] font-semibold', product.badge === 'Low stock' ? 'bg-accent-soft text-accent' : 'bg-maroon text-white')}>{product.badge}</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <h3 className="line-clamp-3 text-[15px] font-semibold leading-snug">
+          {/* The link covers the whole card; the bag button sits above it. */}
+          <Link to={`/product/${product.slug}`} className="after:absolute after:inset-0">
+            {product.name}
+          </Link>
+        </h3>
+        <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted">{product.short}</p>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <p className={cx('min-w-0 text-[16px] font-semibold leading-tight tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>
             {product.compareAt && <span className="mr-2 text-faint line-through">{money(product.compareAt)}</span>}
-            {hasPriceRange(product) && <span className="mr-1 text-[12.5px] font-normal text-muted">from</span>}
+            {hasPriceRange(product) && <span className="block text-[12px] font-normal text-muted">from</span>}
             {money(product.price)}
           </p>
+          <button
+            type="button"
+            onClick={run}
+            aria-busy={phase === 'busy' || undefined}
+            aria-label={phase === 'done' ? `${product.name} added to bag` : `Add ${product.name}${pack ? `, ${pack},` : ''} to bag`}
+            className={cx(
+              'round relative z-10 grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,color,scale] duration-200 active:scale-90',
+              phase === 'idle' ? 'bg-accent-soft text-accent hover:bg-accent hover:text-white' : 'bg-accent text-white',
+            )}
+          >
+            {phase === 'busy' ? <LeafLoader className="size-5" /> : phase === 'done' ? <Check className="size-5" /> : <Plus className="size-5" />}
+          </button>
         </div>
-      </Link>
+      </div>
     </motion.article>
   )
 }
