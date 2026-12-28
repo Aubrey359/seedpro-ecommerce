@@ -119,5 +119,5 @@ export const posts: Post[] = [
 
 export const postBySlug = (slug: string | undefined) => posts.find((p) => p.slug === slug)
 
-export const formatPostDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' })
+export const formatPostDate = (iso: string, lang: 'en' | 'sw' = 'en') =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'sw' ? 'sw-KE' : 'en-KE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' })

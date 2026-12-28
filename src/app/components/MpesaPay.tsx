@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { useT } from '../../i18n'
 import { useMoney } from '../lib/currency'
 import { LeafLoader } from './loading'
 import { Button, inputClass } from './ui'
@@ -54,6 +55,7 @@ async function checkPayment(reference: string, phone: string): Promise<PaymentSt
 /** "Pay with M-Pesa" for an order that is already placed. Hidden unless the
  * ERP says prompts are set up; paying on delivery stays open either way. */
 export function MpesaPay({ reference, total, phone: orderPhone }: { reference: string; total: number; phone: string }) {
+  const t = useT()
   const money = useMoney()
   const options = usePaymentOptions()
   const [phone, setPhone] = useState(orderPhone)
@@ -119,13 +121,13 @@ export function MpesaPay({ reference, total, phone: orderPhone }: { reference: s
     <section className="mt-10 rounded-card border border-line bg-surface p-6 text-left">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-[16px] font-medium">Pay with M-Pesa</h2>
-          <p className="mt-1 text-[14px] text-muted">Optional: you can also pay on delivery.</p>
+          <h2 className="text-[16px] font-medium">{t('Pay with M-Pesa')}</h2>
+          <p className="mt-1 text-[14px] text-muted">{t('Optional: you can also pay on delivery.')}</p>
         </div>
-        {options.sandbox && <span className="shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-[12px] font-medium text-muted">Test mode</span>}
+        {options.sandbox && <span className="shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-[12px] font-medium text-muted">{t('Test mode')}</span>}
       </div>
       <div className="mt-4 flex justify-between border-t border-line pt-4 text-[16px] font-medium">
-        <span>Order total</span>
+        <span>{t('Order total')}</span>
         <span className="tabular-nums">{money(total)}</span>
       </div>
 
@@ -133,11 +135,11 @@ export function MpesaPay({ reference, total, phone: orderPhone }: { reference: s
         <div className="mt-5 flex items-start gap-3 rounded-[14px] bg-accent-soft p-4 text-[14.5px]">
           <Check className="mt-0.5 size-5 shrink-0 text-accent" />
           <p>
-            Paid. Thank you!
+            {t('Paid. Thank you!')}
             {state.receipt && (
               <>
                 {' '}
-                M-Pesa code <span className="font-medium tabular-nums">{state.receipt}</span>.
+                {t('M-Pesa code')} <span className="font-medium tabular-nums">{state.receipt}</span>.
               </>
             )}
           </p>
@@ -145,24 +147,24 @@ export function MpesaPay({ reference, total, phone: orderPhone }: { reference: s
       ) : (
         <>
           <label className="mt-5 block">
-            <span className="mb-1.5 block text-[13px] font-medium">M-Pesa phone number (the one on the order)</span>
+            <span className="mb-1.5 block text-[13px] font-medium">{t('M-Pesa phone number (the one on the order)')}</span>
             <input type="tel" required className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} disabled={busy} autoComplete="tel" placeholder="07xx xxx xxx" />
           </label>
 
           {state.kind === 'waiting' && (
             <p className="mt-4 flex items-center gap-2 text-[14.5px]" role="status">
               <LeafLoader className="size-5 text-accent" />
-              Check your phone and enter your M-Pesa PIN…
+              {t('Check your phone and enter your M-Pesa PIN…')}
             </p>
           )}
           {state.kind === 'failed' && (
             <p className="mt-4 text-[14px] text-maroon" role="alert">
-              {state.message}
+              {t(state.message)}
             </p>
           )}
           {state.kind === 'timeout' && (
             <p className="mt-4 text-[14px] text-muted" role="status">
-              {state.note ?? 'We have not heard back from M-Pesa yet. If you entered your PIN, check again in a moment.'}
+              {t(state.note ?? 'We have not heard back from M-Pesa yet. If you entered your PIN, check again in a moment.')}
             </p>
           )}
 
@@ -170,24 +172,24 @@ export function MpesaPay({ reference, total, phone: orderPhone }: { reference: s
             {state.kind === 'timeout' ? (
               <>
                 <Button onClick={checkAgain} loading={state.checking}>
-                  Check again
+                  {t('Check again')}
                 </Button>
                 <Button variant="secondary" onClick={() => setState({ kind: 'idle' })}>
-                  Send a new prompt
+                  {t('Send a new prompt')}
                 </Button>
               </>
             ) : state.kind === 'failed' ? (
-              <Button onClick={() => setState({ kind: 'idle' })}>Try again</Button>
+              <Button onClick={() => setState({ kind: 'idle' })}>{t('Try again')}</Button>
             ) : (
               <>
                 {options.mpesa && (
                   <Button onClick={() => pay('mpesa')} loading={state.kind === 'sending' && state.target === 'mpesa'} disabled={busy}>
-                    Pay with M-Pesa
+                    {t('Pay with M-Pesa')}
                   </Button>
                 )}
                 {options.bank && (
                   <Button variant={options.mpesa ? 'secondary' : 'primary'} onClick={() => pay('bank')} loading={state.kind === 'sending' && state.target === 'bank'} disabled={busy}>
-                    Pay into bank (via M-Pesa)
+                    {t('Pay into bank (via M-Pesa)')}
                   </Button>
                 )}
               </>

@@ -6,7 +6,7 @@ app.all('*', async (c) => {
   if (!response.headers.get('content-type')?.includes('text/html')) return response
   const headers = new Headers(response.headers)
   headers.delete('content-length')
-  return new Response(absolutizeHtml(await response.text(), c.req.raw), { status: response.status, headers })
+  return new Response(absolutizeHtml(await response.text(), c.req.raw, c.env), { status: response.status, headers })
 })
 
 export default app

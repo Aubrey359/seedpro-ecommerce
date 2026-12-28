@@ -3,6 +3,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { useT } from '../../i18n'
 import { searchProducts } from '../../lib/search'
 import { useProducts } from '../../lib/productsContext'
 import { categories as staticCategories, type Category } from '../../data/products'
@@ -22,15 +23,16 @@ const sortOptions = [
 ]
 
 export function Shop() {
+  const t = useT()
   const [params, setParams] = useSearchParams()
   const money = useMoney()
   const { products, loading } = useProducts()
   const priceOptions = [
-    { key: '', label: 'Any price' },
-    { key: '0-250', label: `Under ${money(250)}` },
-    { key: '250-1000', label: `${money(250)} to ${money(1000)}` },
-    { key: '1000-3000', label: `${money(1000)} to ${money(3000)}` },
-    { key: '3000-', label: `Over ${money(3000)}` },
+    { key: '', label: t('Any price') },
+    { key: '0-250', label: t('Under {price}', { price: money(250) }) },
+    { key: '250-1000', label: t('{from} to {to}', { from: money(250), to: money(1000) }) },
+    { key: '1000-3000', label: t('{from} to {to}', { from: money(1000), to: money(3000) }) },
+    { key: '3000-', label: t('Over {price}', { price: money(3000) }) },
   ]
   const [mobileOpen, setMobileOpen] = useState(false)
   const category = params.get('category') ?? ''
@@ -81,20 +83,20 @@ export function Shop() {
     return items
   }, [products, query, category, price, sort])
 
-  const title = query ? `Results for “${query}”` : categoryOptions.find((c) => c.key === category)?.label ?? 'All fertilizers'
+  const title = query ? t('Results for “{query}”', { query }) : t(categoryOptions.find((c) => c.key === category)?.label ?? 'All products')
   const activeCount = (category ? 1 : 0) + (price ? 1 : 0)
 
   const filters = (
     <div className="flex flex-col gap-8">
-      <FilterGroup label="Category">
+      <FilterGroup label={t('Category')}>
         {[{ key: '', label: 'Everything' }, ...categoryOptions].map((c) => (
           <FilterOption key={c.key} active={category === c.key} onClick={() => update({ category: c.key })}>
-            {c.label}
+            {t(c.label)}
             <span className="ml-auto text-[12.5px] tabular-nums text-faint">{!loading && (c.key ? products.filter((p) => p.category === c.key).length : products.length)}</span>
           </FilterOption>
         ))}
       </FilterGroup>
-      <FilterGroup label="Price">
+      <FilterGroup label={t('Price')}>
         {priceOptions.map((p) => (
           <FilterOption key={p.key} active={price === p.key} onClick={() => update({ price: p.key })}>
             {p.label}
@@ -106,20 +108,20 @@ export function Shop() {
 
   return (
     <Container className="pt-10 sm:pt-14">
-      <BackLink to="/" label="Home" />
+      <BackLink to="/" label={t('Home')} />
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[14px] text-muted">Shop</p>
+          <p className="text-[14px] text-muted">{t('Shop')}</p>
           <h1 className="font-display mt-2 break-words text-[32px] sm:text-[45px]">
             {title} {loading ? <Skeleton className="inline-block! h-6 w-9" /> : <span className="text-[24px] text-faint">{list.length}</span>}
           </h1>
           <div className="mt-3 md:hidden">
-            <CountyPicker label="Prices for" />
+            <CountyPicker label={t('Prices for')} />
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
           <label className="relative min-w-0 flex-1 basis-full sm:basis-auto md:w-72 md:flex-none">
-            <span className="sr-only">Search products</span>
+            <span className="sr-only">{t('Search products')}</span>
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-accent">
               {searching ? <LeafLoader className="size-[18px]" /> : <Search className="size-4 text-muted" />}
             </span>
@@ -129,28 +131,28 @@ export function Shop() {
               maxLength={80}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Search products"
+              placeholder={t('Search products')}
               className={cx(inputClass, 'h-10! pl-10! pr-10! text-[16px]! md:text-[14px]! [&::-webkit-search-cancel-button]:hidden')}
             />
             {text && (
-              <button type="button" aria-label="Clear search" onClick={() => setText('')} className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-control text-muted hover:text-fg">
+              <button type="button" aria-label={t('Clear search')} onClick={() => setText('')} className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-control text-muted hover:text-fg">
                 <X className="size-4" />
               </button>
             )}
           </label>
           <span className="sr-only" role="status">
-            {searching ? 'Searching' : query && !loading ? `${list.length} found` : ''}
+            {searching ? t('Searching') : query && !loading ? t('{count} products found', { count: list.length }) : ''}
           </span>
           <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
             <SlidersHorizontal />
-            Filters{activeCount > 0 && ` (${activeCount})`}
+            {t('Filters')}{activeCount > 0 && ` (${activeCount})`}
           </Button>
           <label className="relative">
-            <span className="sr-only">Sort</span>
+            <span className="sr-only">{t('Sort')}</span>
             <select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-10 appearance-none rounded-[12px] border border-line-strong bg-transparent pl-4 pr-9 text-[14px] focus:border-fg focus:outline-none">
               {sortOptions.map((s) => (
                 <option key={s.key} value={s.key}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -178,10 +180,10 @@ export function Shop() {
           </motion.div>
           {!loading && list.length === 0 && (
             <div className="py-24 text-center">
-              <p className="font-display text-[26px]">{query ? `No products match “${query}”` : 'Nothing in this range yet'}</p>
-              {query && <p className="mt-2 text-[14.5px] text-muted">Try a shorter word, or call +254 719 332 102 and we will help you find it.</p>}
+              <p className="font-display text-[26px]">{query ? t('No products match “{query}”', { query }) : t('Nothing in this range yet')}</p>
+              {query && <p className="mt-2 text-[14.5px] text-muted">{t('Try a shorter word, or call +254 719 332 102 and we will help you find it.')}</p>}
               <Button variant="secondary" className="mt-6" onClick={() => update({ category: '', price: '', q: '' })}>
-                {query ? 'Show all products' : 'Clear filters'}
+                {query ? t('Show all products') : t('Clear filters')}
               </Button>
             </div>
           )}
@@ -200,14 +202,14 @@ export function Shop() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <p className="font-display text-[22px]">Filters</p>
-                <button type="button" aria-label="Close" onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
+                <p className="font-display text-[22px]">{t('Filters')}</p>
+                <button type="button" aria-label={t('Close')} onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
                   <X className="size-5" />
                 </button>
               </div>
               <div className="mt-6">{filters}</div>
               <Button className="mt-8 w-full" onClick={() => setMobileOpen(false)}>
-                Show {list.length} {list.length === 1 ? 'product' : 'products'}
+                {t(list.length === 1 ? 'Show {count} product' : 'Show {count} products', { count: list.length })}
               </Button>
             </motion.div>
           </motion.div>

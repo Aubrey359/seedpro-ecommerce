@@ -4,13 +4,16 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { SHIPPING_FEE, imageFor } from '../../data/products'
+import { useT } from '../../i18n'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { useScrollLock } from '../lib/scrollLock'
 import { Photo, Skeleton } from './loading'
 import { Button } from './ui'
+import { WhatsappOrder } from './WhatsappOrder'
 
 export function CartDrawer() {
+  const t = useT()
   const cart = useCart()
   const money = useMoney()
   const navigate = useNavigate()
@@ -36,7 +39,7 @@ export function CartDrawer() {
         >
           <motion.aside
             role="dialog"
-            aria-label="Your bag"
+            aria-label={t('Your bag')}
             initial={{ x: 40, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 40, opacity: 0 }}
@@ -45,9 +48,9 @@ export function CartDrawer() {
           >
             <header className="flex h-16 items-center justify-between border-b border-line px-6">
               <h2 className="font-display text-[21px]">
-                Your bag {cart.count > 0 && <span className="ml-1.5 font-sans text-[14px] text-muted">{cart.count}</span>}
+                {t('Your bag')} {cart.count > 0 && <span className="ml-1.5 font-sans text-[14px] text-muted">{cart.count}</span>}
               </h2>
-              <button type="button" aria-label="Close" onClick={() => cart.setOpen(false)} className="grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2">
+              <button type="button" aria-label={t('Close')} onClick={() => cart.setOpen(false)} className="grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2">
                 <X className="size-5" />
               </button>
             </header>
@@ -55,7 +58,7 @@ export function CartDrawer() {
             {cart.loading && cart.lines.length > 0 ? (
               <div className="flex-1 px-6 py-5">
                 <span className="sr-only" role="status">
-                  Loading your bag
+                  {t('Loading your bag')}
                 </span>
                 {cart.lines.map((line) => (
                   <div key={`${line.slug}-${line.option ?? ''}`} className="flex gap-4 py-4">
@@ -73,8 +76,8 @@ export function CartDrawer() {
                 <span className="round grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
                   <ShoppingBag className="size-7" />
                 </span>
-                <p className="mt-4 font-display text-[22px]">Nothing here yet</p>
-                <p className="mt-1 text-[14px] text-muted">Pick a feed and get growing.</p>
+                <p className="mt-4 font-display text-[22px]">{t('Nothing here yet')}</p>
+                <p className="mt-1 text-[14px] text-muted">{t('Pick a feed and get growing.')}</p>
                 <Button
                   variant="secondary"
                   className="mt-6"
@@ -83,13 +86,13 @@ export function CartDrawer() {
                     navigate('/shop')
                   }}
                 >
-                  Browse the shop
+                  {t('Browse the shop')}
                 </Button>
               </div>
             ) : (
               <>
                 <div className="px-6 pt-5">
-                  <p className="text-[13px] text-muted">Countrywide delivery, a flat {money(SHIPPING_FEE)} per order.</p>
+                  <p className="text-[13px] text-muted">{t('Countrywide delivery, a flat {fee} per order.', { fee: money(SHIPPING_FEE) })}</p>
                 </div>
 
                 <ul className="flex-1 divide-y divide-line overflow-y-auto px-6 py-2">
@@ -105,7 +108,7 @@ export function CartDrawer() {
                       >
                         <div className="flex gap-4 py-4">
                           <Link to={`/product/${item.slug}`} onClick={() => cart.setOpen(false)} className="image-frame relative size-[88px] shrink-0 rounded-[16px]">
-                            <Photo src={imageFor(item.product, item.option)} alt="" />
+                            <Photo src={imageFor(item.product, item.option)} alt="" sizes="88px" />
                           </Link>
                           <div className="flex min-w-0 flex-1 flex-col">
                             <div className="flex items-start justify-between gap-3">
@@ -117,18 +120,18 @@ export function CartDrawer() {
                             </div>
                             <div className="mt-auto flex items-center justify-between">
                               <div className="grid h-9 grid-cols-[36px_32px_36px] items-center rounded-[11px] border border-line-strong text-[14px]">
-                                <button type="button" aria-label="Decrease" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity - 1)} className="h-full text-muted hover:text-fg">
+                                <button type="button" aria-label={t('Decrease')} onClick={() => cart.setQuantity(item.slug, item.option, item.quantity - 1)} className="h-full text-muted hover:text-fg">
                                   −
                                 </button>
                                 <motion.span key={item.quantity} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.18 }} className="text-center tabular-nums">
                                   {item.quantity}
                                 </motion.span>
-                                <button type="button" aria-label="Increase" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity + 1)} className="h-full text-muted hover:text-fg">
+                                <button type="button" aria-label={t('Increase')} onClick={() => cart.setQuantity(item.slug, item.option, item.quantity + 1)} className="h-full text-muted hover:text-fg">
                                   +
                                 </button>
                               </div>
                               <button type="button" onClick={() => cart.remove(item.slug, item.option)} className="text-[13px] text-muted underline-offset-4 hover:text-fg hover:underline">
-                                Remove
+                                {t('Remove')}
                               </button>
                             </div>
                           </div>
@@ -140,10 +143,10 @@ export function CartDrawer() {
 
                 <footer className="border-t border-line px-6 py-5">
                   <div className="flex items-center justify-between text-[15px]">
-                    <span className="text-muted">Subtotal</span>
+                    <span className="text-muted">{t('Subtotal')}</span>
                     <span className="tabular-nums">{money(cart.subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-[12.5px] text-faint">Delivery is added at checkout.</p>
+                  <p className="mt-1 text-[12.5px] text-faint">{t('Delivery is added at checkout.')}</p>
                   <Button
                     size="lg"
                     className="mt-4 w-full"
@@ -152,8 +155,9 @@ export function CartDrawer() {
                       navigate('/checkout')
                     }}
                   >
-                    Checkout
+                    {t('Checkout')}
                   </Button>
+                  <WhatsappOrder className="mt-2.5 w-full" lines={cart.items.map((i) => ({ name: i.product.name, option: i.option, quantity: i.quantity, price: i.price }))} />
                 </footer>
               </>
             )}

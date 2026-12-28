@@ -3,8 +3,8 @@ import { ArrowRight, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-import { posts } from '../../data/posts'
 import { hasPriceRange } from '../../data/products'
+import { usePosts, useT } from '../../i18n'
 import { useProducts } from '../../lib/productsContext'
 import { searchPosts, searchProducts } from '../../lib/search'
 import { useMoney } from '../lib/currency'
@@ -19,6 +19,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 function Panel({ onClose }: { onClose: () => void }) {
+  const t = useT()
+  const posts = usePosts()
   const { products, loading } = useProducts()
   const money = useMoney()
   const navigate = useNavigate()
@@ -33,7 +35,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   const searching = text.trim() !== '' && (loading || text.trim() !== query)
 
   const found = useMemo(() => (query ? searchProducts(products, query) : []), [products, query])
-  const articles = useMemo(() => searchPosts(posts, query).slice(0, 2), [query])
+  const articles = useMemo(() => searchPosts(posts, query).slice(0, 2), [posts, query])
 
   useScrollLock()
   const close = useRef(onClose)
@@ -71,7 +73,7 @@ function Panel({ onClose }: { onClose: () => void }) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label={t('Search')}
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -16, opacity: 0 }}
@@ -85,36 +87,36 @@ function Panel({ onClose }: { onClose: () => void }) {
             type="search"
             enterKeyHint="search"
             maxLength={80}
-            aria-label="Search products and guides"
-            placeholder="Search products and guides"
+            aria-label={t('Search products and guides')}
+            placeholder={t('Search products and guides')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="h-full min-w-0 flex-1 bg-transparent text-[17px] placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
-          <button type="button" aria-label="Close search" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-control hover:bg-surface-2">
+          <button type="button" aria-label={t('Close search')} onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-control hover:bg-surface-2">
             <X className="size-5" />
           </button>
         </form>
         <span className="sr-only" role="status">
-          {searching ? 'Searching' : query ? `${found.length} products found` : ''}
+          {searching ? t('Searching') : query ? t('{count} products found', { count: found.length }) : ''}
         </span>
 
         <div className="overflow-y-auto overscroll-contain p-3">
           {!text.trim() ? (
             <div className="p-2">
-              <p className="text-[13px] font-medium text-muted">Try searching for</p>
+              <p className="text-[13px] font-medium text-muted">{t('Try searching for')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {suggestions.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => {
-                      setText(s)
+                      setText(t(s))
                       input.current?.focus()
                     }}
                     className="h-10 rounded-control border border-line-strong px-4 text-[14px] transition-colors hover:border-accent hover:bg-accent-soft"
                   >
-                    {s}
+                    {t(s)}
                   </button>
                 ))}
               </div>
@@ -136,13 +138,11 @@ function Panel({ onClose }: { onClose: () => void }) {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
               {found.length === 0 && (
                 <div className="px-2 py-8 text-center">
-                  <p className="font-display break-words text-[20px]">No products match “{query}”</p>
+                  <p className="font-display break-words text-[20px]">{t('No products match “{query}”', { query })}</p>
                   <p className="mt-2 text-[14px] text-muted">
-                    Try a shorter word, or call{' '}
-                    <a href="tel:+254719332102" className="font-medium text-accent underline underline-offset-2">
-                      +254 719 332 102
-                    </a>{' '}
-                    and we will help you find it.
+                    <a href="tel:+254719332102" className="hover:text-accent">
+                      {t('Try a shorter word, or call +254 719 332 102 and we will help you find it.')}
+                    </a>
                   </p>
                 </div>
               )}
@@ -151,14 +151,14 @@ function Panel({ onClose }: { onClose: () => void }) {
                   <li key={p.slug}>
                     <Link to={`/product/${p.slug}`} onClick={onClose} className="flex items-center gap-4 rounded-[12px] p-2 transition-colors hover:bg-surface-2">
                       <span className="image-frame relative size-14 shrink-0 rounded-[10px]">
-                        <Photo src={p.image} alt="" />
+                        <Photo src={p.image} alt="" sizes="56px" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] font-medium leading-snug">{p.name}</span>
                         <span className="block truncate text-[13px] text-muted">{p.short}</span>
                       </span>
                       <span className="shrink-0 text-right text-[14px] font-semibold tabular-nums text-accent-strong">
-                        {hasPriceRange(p) && <span className="block text-[12px] font-normal text-muted">from</span>}
+                        {hasPriceRange(p) && <span className="block text-[12px] font-normal text-muted">{t('from')}</span>}
                         {money(p.price)}
                       </span>
                     </Link>
@@ -167,13 +167,13 @@ function Panel({ onClose }: { onClose: () => void }) {
               </ul>
               {found.length > SHOWN && (
                 <Link to={shopUrl} onClick={onClose} className="mt-1 flex h-11 items-center gap-2 rounded-[12px] px-2 text-[14px] font-medium text-accent hover:bg-surface-2">
-                  See all {found.length} products
+                  {t('See all {count} products', { count: found.length })}
                   <ArrowRight className="size-4" />
                 </Link>
               )}
               {articles.length > 0 && (
                 <div className="mt-2 border-t border-line pt-3">
-                  <p className="px-2 text-[13px] font-medium text-muted">From the blog</p>
+                  <p className="px-2 text-[13px] font-medium text-muted">{t('From the blog')}</p>
                   {articles.map((post) => (
                     <Link key={post.slug} to={`/blog/${post.slug}`} onClick={onClose} className="block rounded-[12px] p-2 text-[15px] font-medium hover:bg-surface-2">
                       {post.title}

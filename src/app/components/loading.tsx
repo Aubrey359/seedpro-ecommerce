@@ -1,5 +1,7 @@
 import { useState, type CSSProperties, type ImgHTMLAttributes } from 'react'
 
+import { useT } from '../../i18n'
+import { isWide, photoSet, tiny } from '../../lib/photos'
 import { cx } from '../lib/cx'
 
 /** The two leaves from the SeedPro logo, unfolding in turn. Takes the text colour. */
@@ -34,10 +36,11 @@ export function ProductCardSkeleton({ className }: { className?: string }) {
 }
 
 export function ProductCardSkeletons({ count, className }: { count: number; className?: string }) {
+  const t = useT()
   return (
     <>
       <span className="sr-only" role="status">
-        Loading products
+        {t('Loading products')}
       </span>
       {Array.from({ length: count }, (_, i) => (
         <ProductCardSkeleton key={i} className={className} />
@@ -52,22 +55,28 @@ export function ProductCardSkeletons({ count, className }: { count: number; clas
  * be positioned. Upright photos fill the frame; square and wide ones (posters,
  * bags lying flat) stay whole, on a blurred copy of themselves.
  */
-export function Photo({ className, ...rest }: Omit<ImgHTMLAttributes<HTMLImageElement>, 'style'>) {
-  const [shape, setShape] = useState<'upright' | 'wide' | null>(null)
-  const measure = (img: HTMLImageElement) => setShape(img.naturalWidth > img.naturalHeight * 0.82 ? 'wide' : 'upright')
+export function Photo({ className, src = '', sizes = '(min-width: 1024px) 310px, 50vw', ...rest }: Omit<ImgHTMLAttributes<HTMLImageElement>, 'style' | 'srcSet'>) {
+  const [loaded, setLoaded] = useState(false)
+  const [measured, setMeasured] = useState<boolean | null>(null)
+  const wide = isWide(src) ?? measured
+  const finish = (img: HTMLImageElement) => {
+    setMeasured(img.naturalWidth > img.naturalHeight * 0.82)
+    setLoaded(true)
+  }
   return (
     <>
-      {!shape && <Skeleton className="absolute inset-0 rounded-none" />}
-      {shape === 'wide' && <img src={rest.src} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-xl" />}
+      {!loaded && <Skeleton className="absolute inset-0 rounded-none" />}
+      {loaded && wide && <img src={tiny(src)} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-xl" />}
       <img
         {...rest}
+        {...photoSet(src, sizes)}
         // A cached photo can finish before React attaches onLoad.
         ref={(img) => {
-          if (img?.complete && img.naturalWidth > 0 && !shape) measure(img)
+          if (img?.complete && img.naturalWidth > 0 && !loaded) finish(img)
         }}
-        onLoad={(e) => measure(e.currentTarget)}
-        onError={() => setShape('upright')}
-        className={cx('relative size-full transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]', shape === 'wide' ? 'object-contain' : 'object-cover', className)}
+        onLoad={(e) => finish(e.currentTarget)}
+        onError={() => setLoaded(true)}
+        className={cx('relative size-full transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]', wide ? 'object-contain' : 'object-cover', className)}
       />
     </>
   )
