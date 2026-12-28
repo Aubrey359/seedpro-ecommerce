@@ -8,6 +8,7 @@ import { hasPriceRange } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
 import { searchPosts, searchProducts } from '../../lib/search'
 import { useMoney } from '../lib/currency'
+import { useScrollLock } from '../lib/scrollLock'
 import { LeafLoader, Photo, Skeleton } from './loading'
 
 const suggestions = ['NPK', 'Foliar', 'Calcium', 'Milk replacer', 'Lime', 'Goat']
@@ -34,6 +35,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   const found = useMemo(() => (query ? searchProducts(products, query) : []), [products, query])
   const articles = useMemo(() => searchPosts(posts, query).slice(0, 2), [query])
 
+  useScrollLock()
   const close = useRef(onClose)
   useEffect(() => {
     close.current = onClose
@@ -43,10 +45,8 @@ function Panel({ onClose }: { onClose: () => void }) {
     input.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current()
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
     }
   }, [])

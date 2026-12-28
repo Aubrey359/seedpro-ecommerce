@@ -37,6 +37,13 @@ server.use('/assets/*', async (c, next) => {
   await next()
   if (c.res.ok) c.header('Cache-Control', 'public, max-age=31536000, immutable')
 })
+// Photos keep their names when replaced, so phones may reuse them for a day and
+// then refresh them in the background.
+server.use('/images/*', async (c, next) => {
+  await next()
+  // A missing photo is answered with the app's own page; never keep that.
+  if (c.res.ok && c.res.headers.get('content-type')?.startsWith('image/')) c.header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+})
 server.use('/*', serveStatic({ root }))
 
 // Every other path is a page of the single-page app.

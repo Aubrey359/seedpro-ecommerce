@@ -8,6 +8,7 @@ import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
 import { useBooted } from '../lib/boot'
 import { cx } from '../lib/cx'
+import { useScrollLock } from '../lib/scrollLock'
 import { LeafLoader, Skeleton } from './loading'
 import { inputClass } from './ui'
 
@@ -46,13 +47,7 @@ export function BranchPrompt() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, closable, chooseLocation])
 
-  useEffect(() => {
-    if (!open) return
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [open])
+  useScrollLock(open)
 
   useEffect(() => {
     if (open) dialog.current?.querySelector<HTMLElement>('button, select')?.focus()
