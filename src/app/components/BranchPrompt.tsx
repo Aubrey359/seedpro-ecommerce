@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
+import { useT } from '../../i18n'
 import { branchFor, useBranchMap } from '../../lib/branches'
 import { useCounty } from '../../lib/county'
 import { useBooted } from '../lib/boot'
 import { cx } from '../lib/cx'
 import { useScrollLock } from '../lib/scrollLock'
+import { LanguageSwitch } from './LanguageSwitch'
 import { LeafLoader, Skeleton } from './loading'
 import { inputClass } from './ui'
 
@@ -24,6 +26,7 @@ const HOME_COUNTY: Record<string, string> = {
 // county. Prices, and the branch an order goes to, follow that choice. It is
 // remembered on the device; the location picker opens this again to change it.
 export function BranchPrompt() {
+  const t = useT()
   const { county, setCounty, choosing, chooseLocation } = useCounty()
   const { pathname } = useLocation()
   const hidden = pathname.startsWith('/order/')
@@ -93,23 +96,24 @@ export function BranchPrompt() {
                 <button
                   type="button"
                   onClick={() => chooseLocation(false)}
-                  aria-label="Close"
+                  aria-label={t('Close')}
                   className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
                 >
                   <X className="size-5" />
                 </button>
               )}
-              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">
+              {!closable && <LanguageSwitch className="absolute right-4 top-3 rounded-control border border-white/35 px-3 text-[13px] hover:border-white" />}
+              <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60 max-[380px]:tracking-normal">
                 <MapPin className="size-4" />
-                {closable ? 'Change your location' : 'Welcome to SeedPro'}
+                {closable ? t('Change your location') : t('Welcome to SeedPro')}
               </p>
               <h2 id="branch-prompt-title" className="font-display mt-2 pr-8 text-[26px] sm:text-[30px]">
-                {chosen ? `Which county near ${chosen.name}?` : 'Where are you close to?'}
+                {chosen ? t('Which county near {branch}?', { branch: chosen.name }) : t('Where are you close to?')}
               </h2>
               <p className="mt-1.5 text-[14px] text-white/75">
                 {chosen
-                  ? 'Pick your county so we show the right prices and send your order to the right branch.'
-                  : `Choose the SeedPro branch closest to you${map ? ` (we have ${map.branches.length})` : ''}. Prices and delivery follow your nearest branch.`}
+                  ? t('Pick your county so we show the right prices and send your order to the right branch.')
+                  : t('Choose the SeedPro branch closest to you. Prices and delivery follow your nearest branch.')}
               </p>
             </div>
 
@@ -117,10 +121,10 @@ export function BranchPrompt() {
               {failed && !map ? (
                 // Branches unavailable: ask for the county directly.
                 <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-medium">Your county</span>
+                  <span className="mb-1.5 block text-[13px] font-medium">{t('Your county')}</span>
                   <select className={inputClass} defaultValue="" onChange={(e) => setCounty(e.target.value)}>
                     <option value="" disabled>
-                      Choose your county
+                      {t('Choose your county')}
                     </option>
                     {COUNTIES.map((c) => (
                       <option key={c} value={c}>
@@ -133,7 +137,7 @@ export function BranchPrompt() {
                 <div className="grid gap-3">
                   <p className="flex items-center gap-2 text-[14px] text-muted" role="status">
                     <LeafLoader className="size-5 text-accent" />
-                    Finding our branches…
+                    {t('Finding our branches…')}
                   </p>
                   {[0, 1, 2, 3].map((i) => (
                     <Skeleton key={i} className="h-[78px] rounded-card" />
@@ -143,7 +147,7 @@ export function BranchPrompt() {
                 <>
                   <button type="button" onClick={() => setBranch(null)} className="mb-4 inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg">
                     <ArrowLeft className="size-4" />
-                    All branches
+                    {t('All branches')}
                   </button>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {chosen.counties.map((c) => (
@@ -163,7 +167,7 @@ export function BranchPrompt() {
                 </>
               ) : (
                 <>
-                  <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">SeedPro branches</p>
+                  <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">{t('SeedPro branches')}</p>
                   <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
                     {groups.map((g) => (
                       <li key={g.name}>
@@ -180,13 +184,12 @@ export function BranchPrompt() {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[16px] font-semibold">
-                              Close to {g.name}
-                              {g.name === map?.default && <span className="ml-2 text-[12px] font-medium text-muted">Main branch</span>}
-                              {g.name === current && <span className="ml-2 text-[12px] font-medium text-accent">· Your branch</span>}
+                              {t('Close to {branch}', { branch: g.name })}
+                              {g.name === map?.default && <span className="ml-2 text-[12px] font-medium text-muted">{t('Main branch')}</span>}
+                              {g.name === current && <span className="ml-2 text-[12px] font-medium text-accent">· {t('Your branch')}</span>}
                             </span>
                             <span className="mt-0.5 block truncate text-[13px] text-muted">
-                              Serves {g.counties.slice(0, 4).join(', ')}
-                              {g.counties.length > 4 ? ` and ${g.counties.length - 4} more` : ''}
+                              {t(g.counties.length > 4 ? 'Serves {counties} and {count} more' : 'Serves {counties}', { counties: g.counties.slice(0, 4).join(', '), count: g.counties.length - 4 })}
                             </span>
                           </span>
                           <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />

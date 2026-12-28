@@ -4,6 +4,7 @@ import { useReducedMotion } from 'motion/react'
 import { Link } from 'react-router'
 
 import { hasPriceRange, type Product } from '../../data/products'
+import { useT } from '../../i18n'
 import { useProducts } from '../../lib/productsContext'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
@@ -21,6 +22,7 @@ const featuredSlugs = [
 ]
 
 export function ProductSlider() {
+  const t = useT()
   const { bySlug, loading, refreshing } = useProducts()
   const money = useMoney()
   const reduce = useReducedMotion()
@@ -84,12 +86,12 @@ export function ProductSlider() {
       <Container>
         <div className="flex items-end justify-between gap-6">
           <div>
-            <SectionTitle eyebrow="The range" title="See what goes in the bag" />
+            <SectionTitle eyebrow={t('The range')} title={t('See what goes in the bag')} />
           </div>
           <div className="hidden shrink-0 gap-2 sm:flex">
             <button
               type="button"
-              aria-label="Previous products"
+              aria-label={t('Previous products')}
               onClick={() => step(-1)}
               className="grid size-11 place-items-center rounded-control border border-line-strong text-muted transition-colors hover:border-fg hover:text-fg"
             >
@@ -97,7 +99,7 @@ export function ProductSlider() {
             </button>
             <button
               type="button"
-              aria-label="Next products"
+              aria-label={t('Next products')}
               onClick={() => step(1)}
               className="grid size-11 place-items-center rounded-control border border-line-strong text-muted transition-colors hover:border-fg hover:text-fg"
             >
@@ -121,10 +123,10 @@ export function ProductSlider() {
           ) : products.map((product) => (
             <Link key={product.slug} to={`/product/${product.slug}`} className="group w-[78vw] shrink-0 snap-start sm:w-[300px] lg:w-[310px]">
               <div className="image-frame slant-cut relative aspect-[4/5]">
-                <Photo src={product.image} alt={product.name} className="group-hover:scale-[1.04]" />
+                <Photo src={product.image} alt={product.name} sizes="(min-width: 640px) 310px, 78vw" className="group-hover:scale-[1.04]" />
                 {product.badge && (
                   <span className="slant-tag absolute left-3 top-3 bg-maroon px-3 py-1 text-[12px] font-semibold text-white">
-                    {product.badge}
+                    {t(product.badge)}
                   </span>
                 )}
               </div>
@@ -134,7 +136,7 @@ export function ProductSlider() {
                   <p className="mt-0.5 truncate text-[13px] text-muted">{product.short}</p>
                 </div>
                 <p className={cx('shrink-0 text-[15px] font-semibold tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>
-                  {hasPriceRange(product) && <span className="mr-1 text-[13px] font-normal text-muted">from</span>}
+                  {hasPriceRange(product) && <span className="mr-1 text-[13px] font-normal text-muted">{t('from')}</span>}
                   {money(product.price)}
                 </p>
               </div>
@@ -148,7 +150,7 @@ export function ProductSlider() {
               <button
                 key={product.slug}
                 type="button"
-                aria-label={`Go to ${product.name}`}
+                aria-label={t('Go to {name}', { name: product.name })}
                 aria-current={i === index}
                 onClick={() => {
                   setIndex(i)

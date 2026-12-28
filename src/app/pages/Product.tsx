@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 
 import { SHIPPING_FEE, categoryLabel, priceFor, type Photo as PhotoData, type Product as ProductData } from '../../data/products'
+import { useLang, useT } from '../../i18n'
+import { photoSet } from '../../lib/photos'
 import { useProducts } from '../../lib/productsContext'
 import { LeafLoader, Photo, Skeleton } from '../components/loading'
 import { ProductCard } from '../components/ProductCard'
@@ -12,7 +14,9 @@ import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 import { useQuickAction } from '../lib/quickAction'
+import { countBag } from '../lib/visits'
 import { CountyPicker } from '../components/CountyPicker'
+import { WhatsappOrder } from '../components/WhatsappOrder'
 
 export function Product() {
   const { slug } = useParams()
@@ -25,11 +29,12 @@ export function Product() {
 }
 
 function ProductSkeleton() {
+  const t = useT()
   return (
     <Container className="pt-6 sm:pt-10">
-      <BackLink to="/shop" label="Shop" />
+      <BackLink to="/shop" label={t('Shop')} />
       <span className="sr-only" role="status">
-        Loading product
+        {t('Loading product')}
       </span>
       <div aria-hidden className="mt-4 grid gap-8 sm:mt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="grid gap-3 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-4">
@@ -60,6 +65,7 @@ function ProductSkeleton() {
 }
 
 function ProductView({ product }: { product: ProductData }) {
+  const { lang, t } = useLang()
   const { products, refreshing } = useProducts()
   const cart = useCart()
   const money = useMoney()
@@ -71,7 +77,10 @@ function ProductView({ product }: { product: ProductData }) {
   // Open on the photo of the pack that is selected, when there is one.
   const [view, setView] = useState(() => Math.max(0, product.gallery?.findIndex((p) => p.option === option) ?? 0))
   const [open, setOpen] = useState<number | null>(0)
-  const { phase, run: add } = useQuickAction(() => cart.add(product, option, quantity))
+  const { phase, run: add } = useQuickAction(() => {
+    cart.add(product, option, quantity)
+    countBag(product.slug)
+  })
 
   // Real photos where we have them; otherwise one photo in three framings (a
   // full view and two closer crops) reads as a small gallery.
@@ -92,20 +101,20 @@ function ProductView({ product }: { product: ProductData }) {
   const related = products.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 4)
   const unitPrice = priceFor(product, option)
   const sections = [
-    { title: 'Details', body: product.details },
-    { title: 'How to apply', body: [product.materials] },
+    { title: t('Details'), body: product.details },
+    { title: product.category === 'livestock' || product.category === 'salt' ? t('How to use') : t('How to apply'), body: [product.materials] },
     {
-      title: 'Delivery and support',
+      title: t('Delivery and support'),
       body: [
-        `Sent from the SeedPro branch that serves your county. We call to confirm the delivery day. Delivery is a flat ${money(SHIPPING_FEE)} per order, countrywide.`,
-        'If something is wrong with your order, call us on +254 719 332 102 and we will sort it out.',
+        t('Sent from the SeedPro branch that serves your county. We call to confirm the delivery day. Delivery is a flat {fee} per order, countrywide.', { fee: money(SHIPPING_FEE) }),
+        t('If something is wrong with your order, call us on +254 719 332 102 and we will sort it out.'),
       ],
     },
   ]
 
   return (
     <Container className="pt-6 sm:pt-10">
-      <BackLink to="/shop" label="Shop" />
+      <BackLink to="/shop" label={t('Shop')} />
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-4">
@@ -116,11 +125,11 @@ function ProductView({ product }: { product: ProductData }) {
                 <button
                   key={v.label}
                   type="button"
-                  aria-label={v.label}
+                  aria-label={t(v.label)}
                   onClick={() => setView(i)}
                   className={cx('image-frame aspect-[3/4] w-14 shrink-0 rounded-[10px] border-2 transition-colors sm:w-full', view === i ? 'border-accent' : 'border-line hover:border-line-strong')}
                 >
-                  <img src={v.src} alt="" className="size-full object-cover" style={v.style} loading="lazy" />
+                  <img {...photoSet(v.src, 'transform' in v.style ? '130px' : '64px')} alt="" className="size-full object-cover" style={v.style} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -128,24 +137,24 @@ function ProductView({ product }: { product: ProductData }) {
           <div className="image-frame slant-cut relative aspect-[4/5] sm:aspect-[3/4]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0" style={current.style}>
-                <Photo src={current.src} alt={current.option ? `${product.name}, ${current.option}` : product.name} />
+                <Photo src={current.src} sizes={'transform' in current.style ? '(min-width: 1024px) 900px, 200vw' : '(min-width: 1024px) 560px, calc(100vw - 40px)'} alt={current.option ? `${product.name}, ${current.option}` : product.name} />
               </motion.div>
             </AnimatePresence>
-            {product.badge && <span className="slant-tag absolute left-4 top-4 bg-maroon px-3.5 py-1 text-[12px] font-semibold text-white">{product.badge}</span>}
+            {product.badge && <span className="slant-tag absolute left-4 top-4 bg-maroon px-3.5 py-1 text-[12px] font-semibold text-white">{t(product.badge)}</span>}
           </div>
         </div>
 
         <div className="min-w-0 lg:pt-4">
-          <p className="text-[14px] text-muted">{categoryLabel(product.category)}</p>
+          <p className="text-[14px] text-muted">{t(categoryLabel(product.category))}</p>
           <h1 className="font-display mt-2 text-[35px] leading-[1] sm:text-[45px]">{product.name}</h1>
           <p className={cx('mt-4 text-[26px] font-semibold tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>{money(unitPrice)}</p>
-          <CountyPicker className="mt-3" label="Price for" />
+          <CountyPicker className="mt-3" label={t('Price for')} />
           <p className="mt-6 text-pretty text-[16px] leading-relaxed text-muted">{product.description}</p>
 
           {product.options && (
             <div className="mt-8">
               <p className="text-[14px] font-medium">
-                {product.options.name} <span className="ml-1 font-normal text-muted">{option}</span>
+                {t(product.options.name)} <span className="ml-1 font-normal text-muted">{option}</span>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {product.options.values.map((v) => (
@@ -173,19 +182,22 @@ function ProductView({ product }: { product: ProductData }) {
               {phase === 'done' ? (
                 <>
                   <Check />
-                  Added to bag
+                  {t('Added to bag')}
                 </>
               ) : (
                 <>
                   {phase === 'busy' && <LeafLoader className="size-5!" />}
                   <span className="truncate">
-                    Add<span className="max-[349px]:hidden"> to bag</span> · {money(unitPrice * quantity)}
+                    {/* Kiswahili is longer, so it needs more room before the full words fit. */}
+                    <span className={lang === 'sw' ? 'max-[439px]:hidden' : 'max-[349px]:hidden'}>{t('Add to bag')}</span>
+                    <span className={lang === 'sw' ? 'min-[440px]:hidden' : 'min-[350px]:hidden'}>{t('Add')}</span> · {money(unitPrice * quantity)}
                   </span>
                 </>
               )}
             </Button>
           </div>
-          <p className="mt-3 text-[13px] text-faint">Countrywide delivery, flat {money(SHIPPING_FEE)}. We call to confirm every order.</p>
+          <WhatsappOrder className="mt-3 w-full" slug={product.slug} lines={[{ name: product.name, option, quantity, price: unitPrice }]} />
+          <p className="mt-3 text-[13px] text-faint">{t('Countrywide delivery, flat {fee}. We call to confirm every order.', { fee: money(SHIPPING_FEE) })}</p>
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
             {sections.map((s, i) => {
@@ -226,7 +238,7 @@ function ProductView({ product }: { product: ProductData }) {
       </div>
 
       <section className="pt-16 sm:pt-24">
-        <h2 className="font-display text-[29px] sm:text-[35px]">You may also like</h2>
+        <h2 className="font-display text-[29px] sm:text-[35px]">{t('You may also like')}</h2>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {related.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />

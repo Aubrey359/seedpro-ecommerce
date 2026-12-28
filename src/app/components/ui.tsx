@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { useT } from '../../i18n'
 import { cx } from '../lib/cx'
 import { LeafLoader } from './loading'
 
@@ -29,9 +30,10 @@ const sizes: Record<Size, string> = {
 type Props = { variant?: Variant; size?: Size; className?: string; children: ReactNode; loading?: boolean }
 
 export function Button({ variant = 'primary', size = 'md', className, children, loading, ...rest }: Props & ComponentPropsWithoutRef<'button'>) {
+  const t = useT()
   return (
     <button type="button" className={cx(base, variants[variant], sizes[size], className)} {...rest} disabled={loading || rest.disabled} aria-busy={loading || undefined}>
-      {loading && <LeafLoader className="size-5!" label="Working" />}
+      {loading && <LeafLoader className="size-5!" label={t('Working')} />}
       {children}
     </button>
   )
@@ -54,11 +56,12 @@ export function Container({ className, children }: { className?: string; childre
 
 // A plain link rather than history.back(): arriving on a shared link should
 // still lead somewhere sensible, never off the site.
-export function BackLink({ to = '/', label = 'Home', className }: { to?: string; label?: string; className?: string }) {
+export function BackLink({ to = '/', label, className }: { to?: string; label?: string; className?: string }) {
+  const t = useT()
   return (
     <Link to={to} className={cx('inline-flex h-9 items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg', className)}>
       <ArrowLeft className="size-4" />
-      {label}
+      {label ?? t('Home')}
     </Link>
   )
 }
@@ -95,13 +98,14 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
 }
 
 export function Stepper({ value, onChange, min = 1, className }: { value: number; onChange: (v: number) => void; min?: number; className?: string }) {
+  const t = useT()
   return (
     <div className={cx('grid h-12 grid-cols-[48px_1fr_48px] items-center rounded-control border border-line-strong text-[15px]', className)}>
-      <button type="button" aria-label="Decrease" onClick={() => onChange(Math.max(min, value - 1))} className="h-full rounded-l-control text-muted transition-colors hover:text-fg">
+      <button type="button" aria-label={t('Decrease')} onClick={() => onChange(Math.max(min, value - 1))} className="h-full rounded-l-control text-muted transition-colors hover:text-fg">
         −
       </button>
       <span className="text-center tabular-nums">{value}</span>
-      <button type="button" aria-label="Increase" onClick={() => onChange(value + 1)} className="h-full rounded-r-control text-muted transition-colors hover:text-fg">
+      <button type="button" aria-label={t('Increase')} onClick={() => onChange(value + 1)} className="h-full rounded-r-control text-muted transition-colors hover:text-fg">
         +
       </button>
     </div>

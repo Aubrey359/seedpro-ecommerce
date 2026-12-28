@@ -24,7 +24,7 @@ export function searchProducts(products: Product[], query: string): Product[] {
     .map((product, order) => {
       const name = normalise(product.name)
       const summary = normalise(`${product.short} ${categoryLabel(product.category)}`)
-      const rest = normalise([product.description, ...product.details, ...(product.options?.values.map((v) => v.label) ?? [])].join(' '))
+      const rest = normalise([product.description, ...product.details, ...(product.options?.values.map((v) => v.label) ?? []), product.searchText ?? ''].join(' '))
       let score = name === wanted.join(' ') ? 100 : name.startsWith(wanted.join(' ')) ? 20 : 0
       for (const word of wanted) {
         if (has(name, word)) score += 10

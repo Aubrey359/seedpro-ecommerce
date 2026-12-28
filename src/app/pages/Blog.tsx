@@ -1,38 +1,24 @@
-import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router'
 
-import { formatPostDate, postBySlug, posts, type Block } from '../../data/posts'
+import { formatPostDate, type Block } from '../../data/posts'
+import { useLang, usePosts, useT } from '../../i18n'
+import { photoSet } from '../../lib/photos'
 import { useProducts } from '../../lib/productsContext'
 import { PostCard } from '../components/PostCard'
 import { ProductCard } from '../components/ProductCard'
 import { BackLink, ButtonLink, Container, Reveal } from '../components/ui'
 
-const SITE = 'Seed Pro Africa'
-
-function usePageTitle(title: string, description?: string) {
-  useEffect(() => {
-    const previousTitle = document.title
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    const previousDescription = meta?.content
-    document.title = `${title} | ${SITE}`
-    if (meta && description) meta.content = description
-    return () => {
-      document.title = previousTitle
-      if (meta && previousDescription !== undefined) meta.content = previousDescription
-    }
-  }, [title, description])
-}
-
 export function Blog() {
-  usePageTitle('Blog', 'Farm tips, product guides and news from Seed Pro Africa.')
+  const t = useT()
+  const posts = usePosts()
   const [first, ...rest] = posts
   return (
     <Container className="pt-10 sm:pt-16">
-      <BackLink to="/" label="Home" />
+      <BackLink to="/" label={t('Home')} />
       <div className="mt-6 max-w-3xl">
-        <p className="eyebrow">The SeedPro blog</p>
-        <h1 className="font-display mt-3 text-balance text-[38px] leading-[1] sm:text-[58px]">Farm tips and news</h1>
-        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">How to get the most from SeedPro fertilizers, which product suits which job, and what is new at our branches.</p>
+        <p className="eyebrow">{t('The SeedPro blog')}</p>
+        <h1 className="font-display mt-3 text-balance text-[38px] leading-[1] sm:text-[58px]">{t('Farm tips and news')}</h1>
+        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">{t('How to get the most from SeedPro fertilizers, which product suits which job, and what is new at our branches.')}</p>
       </div>
       {first && (
         <Reveal className="mt-12">
@@ -102,24 +88,25 @@ function BlockView({ block }: { block: Block }) {
 
 export function BlogPost() {
   const { slug } = useParams()
-  const post = postBySlug(slug)
-  usePageTitle(post?.title ?? 'Blog', post?.excerpt)
+  const { lang, t } = useLang()
+  const posts = usePosts()
+  const post = posts.find((p) => p.slug === slug)
   if (!post) return <Navigate to="/blog" replace />
   const more = posts.filter((p) => p.slug !== post.slug).slice(0, 2)
   return (
     <Container className="pt-10 sm:pt-16">
-      <BackLink to="/blog" label="All articles" />
+      <BackLink to="/blog" label={t('All articles')} />
       <article className="mx-auto mt-6 max-w-3xl">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
-          <span className="slant-tag bg-maroon px-2.5 py-0.5 font-semibold text-white">{post.topic}</span>
+          <span className="slant-tag bg-maroon px-2.5 py-0.5 font-semibold text-white">{t(post.topic)}</span>
           <time dateTime={post.date} className="text-muted">
-            {formatPostDate(post.date)}
+            {formatPostDate(post.date, lang)}
           </time>
         </p>
         <h1 className="font-display mt-4 text-balance text-[34px] leading-[1.04] sm:text-[48px]">{post.title}</h1>
         <p className="mt-5 text-[19px] leading-relaxed text-muted">{post.excerpt}</p>
         <div className="image-frame slant-cut mt-10 aspect-[16/9]">
-          <img src={post.image} alt={post.imageAlt} className="size-full object-cover object-[50%_35%]" />
+          <img {...photoSet(post.image, '(min-width: 768px) 768px, calc(100vw - 40px)')} alt={post.imageAlt} className="size-full object-cover object-[50%_35%]" />
         </div>
         <div className="mt-4">
           {post.body.map((block, i) => (
@@ -128,17 +115,17 @@ export function BlogPost() {
         </div>
         <div className="mt-14 flex flex-col gap-4 rounded-card bg-forest p-7 text-white sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-display text-[22px]">Questions about your crop?</p>
-            <p className="mt-1 text-[15px] text-white/75">Call or WhatsApp the sales desk on +254 719 332 102.</p>
+            <p className="font-display text-[22px]">{t('Questions about your crop?')}</p>
+            <p className="mt-1 text-[15px] text-white/75">{t('Call or WhatsApp the sales desk on +254 719 332 102.')}</p>
           </div>
           <ButtonLink to="/shop" variant="light">
-            Shop products
+            {t('Shop products')}
           </ButtonLink>
         </div>
       </article>
       {more.length > 0 && (
         <section className="mx-auto mt-20 max-w-5xl">
-          <h2 className="font-display text-[26px]">More from the blog</h2>
+          <h2 className="font-display text-[26px]">{t('More from the blog')}</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {more.map((p) => (
               <PostCard key={p.slug} post={p} />

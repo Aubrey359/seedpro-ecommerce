@@ -1,25 +1,34 @@
 import { motion } from 'motion/react'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { BranchPrompt } from './components/BranchPrompt'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
+import { PageTitle } from './components/PageTitle'
 import { finishBoot } from './lib/boot'
+import { useCountViews } from './lib/visits'
 import { CartProvider } from './lib/cart'
 import { CurrencyProvider } from './lib/currency'
+import { LanguageProvider } from '../i18n'
 import { CountyProvider } from '../lib/county'
 import { ProductsProvider } from '../lib/productsContext'
 import { About } from './pages/About'
 import { Blog, BlogPost } from './pages/Blog'
 import { Checkout, OrderConfirmed } from './pages/Checkout'
+import { Guide } from './pages/Guide'
 import { Home } from './pages/Home'
 import { Product } from './pages/Product'
 import { Shop } from './pages/Shop'
+import { Track } from './pages/Track'
+
+// Only the owner opens this one.
+const Stats = lazy(() => import('./pages/Stats').then((m) => ({ default: m.Stats })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
+  useCountViews()
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
@@ -44,6 +53,9 @@ function Pages() {
           <Route path="product/:slug" element={<Product />} />
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:reference" element={<OrderConfirmed />} />
+          <Route path="guide" element={<Guide />} />
+          <Route path="track" element={<Track />} />
+          <Route path="stats" element={<Suspense><Stats /></Suspense>} />
           <Route path="about" element={<About />} />
           <Route path="blog" element={<Blog />} />
           <Route path="blog/:slug" element={<BlogPost />} />
@@ -58,10 +70,12 @@ export function App() {
   return (
     <BrowserRouter>
       <CurrencyProvider>
+        <LanguageProvider>
         <CountyProvider>
         <ProductsProvider>
           <CartProvider>
           <ScrollToTop />
+          <PageTitle />
           <Nav />
           <Pages />
           <Footer />
@@ -70,6 +84,7 @@ export function App() {
         </CartProvider>
         </ProductsProvider>
         </CountyProvider>
+        </LanguageProvider>
       </CurrencyProvider>
     </BrowserRouter>
   )

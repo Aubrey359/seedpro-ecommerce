@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { categories as staticCategories, categoryLabel, priceFor, hasPriceRange, SHIPPING_FEE, type Product, type Category } from '../data/products'
+import { localProduct, useLang } from '../i18n'
 import { useCounty } from './county'
 import { fetchProducts, fallbackProducts } from './productCatalog'
 
@@ -18,7 +19,7 @@ interface ProductsState {
 const ProductsContext = createContext<ProductsState | null>(null)
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts)
+  const [catalog, setCatalog] = useState<Product[]>(fallbackProducts)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [source, setSource] = useState<'erp' | 'built-in'>('built-in')
@@ -29,10 +30,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     // `loading` stays false on a reload, so pages keep their content while the new prices arrive.
     let cancelled = false
     setRefreshing(true)
-    fetchProducts(county).then((catalog) => {
+    fetchProducts(county).then((list) => {
       if (!cancelled) {
-        setProducts(catalog.products)
-        setSource(catalog.source)
+        setCatalog(list.products)
+        setSource(list.source)
         setLoading(false)
         setRefreshing(false)
       }
@@ -40,6 +41,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true }
   }, [county])
 
+  const { dictionary } = useLang()
+  const products = useMemo(() => (dictionary ? catalog.map((p) => localProduct(p, dictionary)) : catalog), [catalog, dictionary])
   const bySlug = useCallback((slug: string) => products.find((p) => p.slug === slug), [products])
 
   const value = useMemo<ProductsState>(() => ({ products, loading, refreshing: refreshing && !loading, source, bySlug }), [products, loading, refreshing, source, bySlug])

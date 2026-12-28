@@ -4,7 +4,18 @@ import { bodyLimit } from 'hono/body-limit'
 import { COUNTIES } from '../data/counties'
 import { posts } from '../data/posts'
 import { products as builtInProducts } from '../data/products'
-import { supabaseBranches, supabaseCatalog, supabasePlaceOrder, type SupabaseConfig } from './supabase'
+import { pageMeta, SITE, type PageMeta } from '../lib/pageMeta'
+import {
+  supabaseBranches,
+  supabaseCatalog,
+  supabaseOrderStatus,
+  supabasePlaceOrder,
+  supabaseRecordVisit,
+  supabaseSignIn,
+  supabaseVisitReport,
+  type CatalogProduct,
+  type SupabaseConfig,
+} from './supabase'
 
 // The server in front of the storefront (Cloudflare Worker or Bun on Railway).
 // The catalogue ships with the app as a fallback; prices and orders come from
@@ -59,6 +70,10 @@ function rateLimit(name: string, limit: number, windowMs: number) {
 }
 app.post('/api/orders', rateLimit('order', 8, 10 * 60_000))
 app.post('/api/orders/:reference/pay', rateLimit('pay', 6, 10 * 60_000))
+app.post('/api/track', rateLimit('track', 20, 10 * 60_000))
+app.post('/api/stats/login', rateLimit('login', 8, 10 * 60_000))
+// High, because one mobile network address can stand for many customers.
+app.post('/api/visit', rateLimit('visit', 900, 10 * 60_000))
 
 // The ERP base URL: the Worker binding in production, process.env when the
 // API runs inside the Vite dev server (VITE_WORKER=off).
@@ -280,6 +295,22 @@ const NOT_SET_UP = { mpesa: false, bank: false, sandbox: false }
 const ORDER_REF = /^[A-Za-z0-9-]{1,30}$/
 const NO_STORE = { 'cache-control': 'no-store' }
 
+/** "web 12", "12" and "WEB-000012" are all WEB-000012, the way the ERP writes it. */
+export function orderReference(input: unknown): string | null {
+  const text = typeof input === 'string' ? input.trim().toUpperCase().slice(0, 40) : ''
+  const web = text.match(/^(?:WEB)?[\s#-]*(\d{1,9})$/)
+  if (web) return `WEB-${web[1].padStart(6, '0')}`
+  return ORDER_REF.test(text) ? text : null
+}
+
+/** The ERP keeps a phone number the way it was typed at checkout, so look for each way of writing it. */
+export function phoneForms(phone: string): string[] {
+  const digits = phone.replace(/[^0-9]/g, '')
+  const typed = phone.replace(/[^0-9+]/g, '').slice(0, 20)
+  const kenyan = digits.match(/^(?:254|0)?([17]\d{8})$/)?.[1] ?? digits.match(/^2540([17]\d{8})$/)?.[1]
+  return [...new Set([typed, ...(kenyan ? [`0${kenyan}`, `+254${kenyan}`, `254${kenyan}`, kenyan] : [])])]
+}
+
 function validPhone(phone: unknown): phone is string {
   return typeof phone === 'string' && phone.length <= 40 && phone.replace(/[^0-9]/g, '').length >= 9
 }
@@ -354,6 +385,56 @@ app.get('/api/orders/:reference/payment', async (c) => {
   }
 })
 
+// Where an order has got to. The order number and the phone number on the order
+// must both match, and nothing about the customer is sent back.
+app.post('/api/track', async (c) => {
+  const body = await c.req.json<{ reference?: unknown; phone?: unknown }>().catch(() => null)
+  const reference = orderReference(body?.reference)
+  if (!reference) return c.json({ error: 'Enter your order number, e.g. WEB-000012.' }, 400, NO_STORE)
+  if (!validPhone(body?.phone)) return c.json({ error: 'Enter the phone number you ordered with, e.g. 0712 345 678.' }, 400, NO_STORE)
+  const sb = supabase(c.env)
+  if (!sb) return c.json({ error: 'Order tracking is unavailable right now. Please call us on +254 719 332 102.' }, 503, NO_STORE)
+  const found = await supabaseOrderStatus(sb, reference, phoneForms(body!.phone as string))
+  if (found === 'unavailable') return c.json({ error: 'Order tracking is unavailable right now. Please call us on +254 719 332 102.' }, 502, NO_STORE)
+  if (!found) return c.json({ error: 'We could not find that order. Check the order number, and use the phone number you ordered with.' }, 404, NO_STORE)
+  return c.json(found, 200, NO_STORE)
+})
+
+// Counts visits without cookies or anything that identifies a person: only how
+// many times each page was opened and each button used, per day.
+const PAGE = /^\/(?:$|(?:shop|guide|track|about|blog|checkout|order)$|(?:product|blog)\/[a-z0-9-]{1,60}$)/
+const ROBOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|headless|lighthouse/i
+app.post('/api/visit', async (c) => {
+  const body = await c.req.json<{ kind?: unknown; key?: unknown; first?: unknown }>().catch(() => null)
+  const { kind, key } = body ?? {}
+  const ok = typeof key === 'string' && (kind === 'view' ? PAGE.test(key) : (kind === 'bag' || kind === 'whatsapp') && /^[a-z0-9-]{1,60}$/.test(key))
+  const sb = supabase(c.env)
+  if (ok && sb && !ROBOT.test(c.req.header('user-agent') ?? '')) await supabaseRecordVisit(sb, kind as string, key as string, body?.first === true)
+  return c.body(null, 204)
+})
+
+// The visitor numbers page (/stats): staff sign in with their ERP account, and
+// the ERP itself decides who may read the report.
+app.post('/api/stats/login', async (c) => {
+  const body = await c.req.json<{ email?: unknown; password?: unknown }>().catch(() => null)
+  if (typeof body?.email !== 'string' || typeof body.password !== 'string' || !body.email || !body.password || body.password.length > 200) {
+    return c.json({ error: 'Enter your ERP email and password.' }, 400, NO_STORE)
+  }
+  const sb = supabase(c.env)
+  if (!sb) return c.json({ error: 'The ERP is not connected.' }, 503, NO_STORE)
+  const signedIn = await supabaseSignIn(sb, body.email.trim(), body.password)
+  return signedIn.ok ? c.json({ token: signedIn.token }, 200, NO_STORE) : c.json({ error: signedIn.error }, signedIn.status, NO_STORE)
+})
+
+app.get('/api/stats', async (c) => {
+  const token = c.req.header('authorization')?.replace(/^Bearer /, '')
+  const days = Number(c.req.query('days'))
+  const sb = supabase(c.env)
+  if (!token || !sb) return c.json({ error: 'Please sign in.' }, 401, NO_STORE)
+  const report = await supabaseVisitReport(sb, token, [7, 30, 90].includes(days) ? days : 7)
+  return report.ok ? c.json(report.data as Record<string, unknown>, 200, NO_STORE) : c.json({ error: report.error }, report.status, NO_STORE)
+})
+
 app.all('/api/*', (c) => c.json({ error: 'Not found.' }, 404))
 
 /** The origin visitors use. Behind a proxy that ends TLS (Render), the request
@@ -365,23 +446,84 @@ export function publicOrigin(req: Request): string {
   return url.origin
 }
 
-/** Social previews and the canonical link need absolute URLs, which
- * index.html cannot know ahead of time: fill them in for the page served. */
-export function absolutizeHtml(html: string, req: Request): string {
+// The standard prices, kept in memory for the page data search engines read. A
+// page never waits for the ERP: the first visitor after a restart gets the page
+// without prices in that data.
+let offers: { bySlug: Map<string, CatalogProduct>; at: number } | null = null
+let loadingOffers = false
+function knownOffers(env: Partial<Env> | undefined): Map<string, CatalogProduct> | undefined {
+  if (!loadingOffers && (!offers || Date.now() - offers.at > 10 * 60_000)) {
+    loadingOffers = true
+    void erpProducts(env)
+      .then((list) => {
+        if (list.length) offers = { bySlug: new Map((list as CatalogProduct[]).map((p) => [p.slug, p])), at: Date.now() }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        loadingOffers = false
+      })
+  }
+  return offers?.bySlug
+}
+
+/** The HTML for the page asked for: its own title, description and picture for
+ * link previews and search engines, with the absolute URLs they need, which
+ * index.html cannot know ahead of time. */
+export function absolutizeHtml(html: string, req: Request, env?: Partial<Env>): string {
   const origin = publicOrigin(req)
-  const page = origin + new URL(req.url).pathname
-  const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-  return html
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${attr(page)}$2`)
-    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")(\/[^"]*)(")/g, (_m, a, path, b) => `${a}${attr(origin + path)}${b}`)
-    .replace('</head>', `  <link rel="canonical" href="${attr(page)}" />\n  </head>`)
+  const path = new URL(req.url).pathname
+  const page = origin + path
+  const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+  const sold = path.startsWith('/product/') ? knownOffers(env)?.get(path.split('/')[2]) : undefined
+  // A product only the ERP knows has a name but no description or picture yet.
+  const meta: PageMeta | null = pageMeta(path) ?? (sold ? { title: `${sold.name} | ${SITE}`, kind: 'product' } : null)
+  const image = meta?.image
+  const head = [`<link rel="canonical" href="${attr(page)}" />`]
+  const set = (name: string, value: string) => {
+    html = html.replace(new RegExp(`(<meta (?:property|name)="${name}" content=")[^"]*(")`), (_m, a: string, b: string) => a + attr(value) + b)
+  }
+
+  set('og:url', page)
+  if (meta) {
+    html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${attr(meta.title)}</title>`)
+    set('og:title', meta.title.replace(` | ${SITE}`, ''))
+    if (meta.kind !== 'website') set('og:type', meta.kind)
+    if (meta.description) {
+      set('description', meta.description)
+      set('og:description', meta.description)
+    }
+    if (image) {
+      set('og:image', image.src)
+      set('twitter:image', image.src)
+      if (image.width && image.height) head.push(`<meta property="og:image:width" content="${image.width}" />`, `<meta property="og:image:height" content="${image.height}" />`)
+    }
+    if (meta.noindex) head.push('<meta name="robots" content="noindex" />')
+  }
+  html = html.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")(\/[^"]*)(")/g, (_m, a: string, src: string, b: string) => a + attr(origin + src) + b)
+
+  let data: Record<string, unknown> | null = null
+  if (path === '/') {
+    data = { '@type': 'Organization', name: 'Seed Pro Africa Ltd', url: origin, logo: `${origin}/images/seedpro-banner.jpg`, telephone: '+254719332102', email: 'info@seedpro.co.ke' }
+  } else if (meta?.kind === 'product') {
+    const prices = sold?.variants.map((v) => v.price).filter((price) => price > 0)
+    data = {
+      '@type': 'Product',
+      name: meta.title.replace(` | ${SITE}`, ''),
+      description: meta.description,
+      image: image && origin + image.src,
+      brand: { '@type': 'Brand', name: 'SeedPro' },
+      offers: prices?.length ? { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, url: page } : undefined,
+    }
+  }
+  if (data) head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`)
+  return html.replace('</head>', () => `  ${head.join('\n    ')}\n  </head>`)
 }
 
 // robots.txt and sitemap.xml are built per request so they carry whatever
 // domain the site is served from, without hard-coding it.
 app.get('/robots.txt', (c) => {
   const origin = publicOrigin(c.req.raw)
-  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`)
+  return c.text(`User-agent: *\nDisallow: /checkout\nDisallow: /order/\nDisallow: /stats\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`)
 })
 
 app.get('/sitemap.xml', async (c) => {
@@ -390,7 +532,7 @@ app.get('/sitemap.xml', async (c) => {
     .map((p) => (p && typeof (p as { slug?: unknown }).slug === 'string' ? (p as { slug: string }).slug : null))
     .filter((slug): slug is string => Boolean(slug))
   const slugs = fromErp.length ? fromErp : builtInProducts.map((p) => p.slug)
-  const paths = ['/', '/shop', '/about', '/blog', ...posts.map((post) => `/blog/${post.slug}`), ...slugs.map((slug) => `/product/${encodeURIComponent(slug)}`)]
+  const paths = ['/', '/shop', '/guide', '/track', '/about', '/blog', ...posts.map((post) => `/blog/${post.slug}`), ...slugs.map((slug) => `/product/${encodeURIComponent(slug)}`)]
   const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const body =
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

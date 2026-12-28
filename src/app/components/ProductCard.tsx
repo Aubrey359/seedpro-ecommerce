@@ -3,19 +3,25 @@ import { Check, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { hasPriceRange, type Product } from '../../data/products'
+import { useT } from '../../i18n'
 import { useProducts } from '../../lib/productsContext'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 import { useQuickAction } from '../lib/quickAction'
+import { countBag } from '../lib/visits'
 import { LeafLoader, Photo } from './loading'
 
 export function ProductCard({ product, index = 0, priority }: { product: Product; index?: number; priority?: boolean }) {
+  const t = useT()
   const cart = useCart()
   const money = useMoney()
   const { refreshing } = useProducts()
   const pack = product.options?.values[0].label
-  const { phase, run } = useQuickAction(() => cart.add(product, pack))
+  const { phase, run } = useQuickAction(() => {
+    cart.add(product, pack)
+    countBag(product.slug)
+  })
 
   return (
     <motion.article
@@ -28,7 +34,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
       <div className="image-frame relative aspect-[4/5]">
         <Photo src={product.image} alt="" loading={priority ? 'eager' : 'lazy'} className="group-hover:scale-[1.04]" />
         {product.badge && (
-          <span className={cx('slant-tag absolute left-3 top-3 px-3 py-1 text-[11.5px] font-semibold', product.badge === 'Low stock' ? 'bg-accent-soft text-accent' : 'bg-maroon text-white')}>{product.badge}</span>
+          <span className={cx('slant-tag absolute left-3 top-3 px-3 py-1 text-[11.5px] font-semibold', product.badge === 'Low stock' ? 'bg-accent-soft text-accent' : 'bg-maroon text-white')}>{t(product.badge)}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
@@ -42,14 +48,14 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <p className={cx('min-w-0 text-[16px] font-semibold leading-tight tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>
             {product.compareAt && <span className="mr-2 text-faint line-through">{money(product.compareAt)}</span>}
-            {hasPriceRange(product) && <span className="block text-[12px] font-normal text-muted">from</span>}
+            {hasPriceRange(product) && <span className="block text-[12px] font-normal text-muted">{t('from')}</span>}
             {money(product.price)}
           </p>
           <button
             type="button"
             onClick={run}
             aria-busy={phase === 'busy' || undefined}
-            aria-label={phase === 'done' ? `${product.name} added to bag` : `Add ${product.name}${pack ? `, ${pack},` : ''} to bag`}
+            aria-label={phase === 'done' ? t('{name} added to bag', { name: product.name }) : t('Add {name} to bag', { name: product.name + (pack ? `, ${pack},` : '') })}
             className={cx(
               'round relative z-10 grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,color,scale] duration-200 active:scale-90',
               phase === 'idle' ? 'bg-accent-soft text-accent hover:bg-accent hover:text-white' : 'bg-accent text-white',

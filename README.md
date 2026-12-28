@@ -30,6 +30,14 @@ through Vite middleware, so checkout can be tested. Production builds always use
 - `src/data/products.ts` is the catalogue: the eleven fertilizers, the five
   categories, prices, pack sizes and application copy. Images live in
   `public/images`.
+  After adding or changing a photo run `python3 scripts/photos.py` (small copies
+  for phones); after adding or renaming a product run
+  `bun scripts/share-images.mjs <slug>` (the picture shown when its link is shared).
+- `src/i18n/` — the Kiswahili text: `sw.ts` (pages), `swProducts.ts`, `swPosts.ts`.
+  `tests/i18n.test.ts` fails when something is missing or a rate differs from the English.
+- `src/data/guide.ts` — which products the crop and livestock guide shows.
+- `/stats` — visitor numbers, for ERP admins and managers. Needs the migration in
+  `deploy/supabase/2026-12-28-website-visits.sql`.
 - Each pack size carries its own price: `options.values` is a list of
   `{ label, price }`. The product's `price` is the cheapest pack, which is
   what cards show (prefixed with "from" when the packs differ); the price

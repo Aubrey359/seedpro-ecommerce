@@ -37,6 +37,8 @@ export interface Product {
   featured?: boolean
   /** Real photos for the product page; one tagged with a pack is shown when that pack is chosen. */
   gallery?: Photo[]
+  /** Extra words the search looks through, not shown. */
+  searchText?: string
 }
 
 export interface Photo {

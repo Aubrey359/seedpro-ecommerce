@@ -50,10 +50,10 @@ function headers(cfg: SupabaseConfig): Record<string, string> {
   return h
 }
 
-function rpc(cfg: SupabaseConfig, fn: string, body: unknown, timeout: number): Promise<Response> {
+function rpc(cfg: SupabaseConfig, fn: string, body: unknown, timeout: number, token?: string): Promise<Response> {
   return fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
     method: 'POST',
-    headers: headers(cfg),
+    headers: token ? { ...headers(cfg), authorization: `Bearer ${token}` } : headers(cfg),
     body: JSON.stringify(body ?? {}),
     redirect: 'manual',
     signal: AbortSignal.timeout(timeout),
@@ -160,4 +160,69 @@ export async function supabasePlaceOrder(
     return { ok: false, status: 502, error: 'The order desk is unavailable right now. Please try again shortly, or call us on +254 719 332 102.' }
   }
   return { ok: false, status: 400, error: 'The order desk could not take that order. Please call us on +254 719 332 102 and we will place it for you.' }
+}
+
+/** The ERP's steps, in order; an order can also be cancelled at any point. */
+const STATUSES = ['new', 'confirmed', 'fulfilled', 'dispatched', 'delivered', 'cancelled'] as const
+export type OrderStatus = { reference: string; status: (typeof STATUSES)[number]; paid: boolean; total: number; placedAt: string }
+
+export async function supabaseOrderStatus(cfg: SupabaseConfig, reference: string, phones: string[]): Promise<OrderStatus | null | 'unavailable'> {
+  const answers = await Promise.all(
+    phones.map(async (phone) => {
+      try {
+        const response = await rpc(cfg, 'get_online_order_status', { p_order_no: reference, p_phone: phone }, 10_000)
+        const rows = (await response.json().catch(() => null)) as unknown
+        return response.ok && Array.isArray(rows) ? rows : null
+      } catch {
+        return null
+      }
+    }),
+  )
+  const row = answers.flatMap((rows) => rows ?? [])[0] as { order_no: string; status: OrderStatus['status']; payment_status: string; total: number | string; created_at: string } | undefined
+  if (row && STATUSES.includes(row.status)) return { reference: row.order_no, status: row.status, paid: row.payment_status === 'paid', total: Number(row.total), placedAt: row.created_at }
+  // "Not found" only when every way of writing the number was really checked.
+  return answers.some((rows) => rows === null) ? 'unavailable' : null
+}
+
+/** Adds one to today's count. Never fails the visit it counts. */
+export async function supabaseRecordVisit(cfg: SupabaseConfig, kind: string, key: string, first: boolean): Promise<void> {
+  try {
+    const response = await rpc(cfg, 'record_website_visit', { p_kind: kind, p_key: key, p_first: first }, 5000)
+    if (!response.ok) console.error('Visit not counted', response.status)
+  } catch {
+    console.error('Visit not counted: ERP unreachable')
+  }
+}
+
+type Refused = { ok: false; status: 401 | 403 | 502; error: string }
+const NO_ERP: Refused = { ok: false, status: 502, error: 'The ERP is not answering right now. Please try again shortly.' }
+
+export async function supabaseSignIn(cfg: SupabaseConfig, email: string, password: string): Promise<{ ok: true; token: string } | Refused> {
+  try {
+    const response = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: headers(cfg),
+      body: JSON.stringify({ email, password }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
+    })
+    const body = (await response.json().catch(() => null)) as { access_token?: unknown } | null
+    if (response.ok && typeof body?.access_token === 'string') return { ok: true, token: body.access_token }
+    return response.status >= 500 ? NO_ERP : { ok: false, status: 401, error: 'That email and password do not match an ERP account.' }
+  } catch {
+    return NO_ERP
+  }
+}
+
+export async function supabaseVisitReport(cfg: SupabaseConfig, token: string, days: number): Promise<{ ok: true; data: unknown } | Refused> {
+  try {
+    const response = await rpc(cfg, 'website_visit_report', { p_days: days }, 10_000, token)
+    if (response.ok) return { ok: true, data: await response.json() }
+    if (response.status === 401) return { ok: false, status: 401, error: 'Please sign in again.' }
+    if (response.status === 403) return { ok: false, status: 403, error: 'Only an ERP admin or manager can see visitor numbers.' }
+    console.error('Visitor report failed', response.status)
+    return NO_ERP
+  } catch {
+    return NO_ERP
+  }
 }
