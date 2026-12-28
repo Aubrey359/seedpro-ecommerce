@@ -47,8 +47,9 @@ export function ProductCardSkeletons({ count, className }: { count: number; clas
 }
 
 /**
- * A photo that shimmers until it has loaded, then fades in. The parent must be
- * positioned. Upright photos fill the frame; square and wide ones (posters,
+ * A photo over a shimmer that shows until it has loaded. The photo is never
+ * hidden, so on a slow connection it appears as it downloads. The parent must
+ * be positioned. Upright photos fill the frame; square and wide ones (posters,
  * bags lying flat) stay whole, on a blurred copy of themselves.
  */
 export function Photo({ className, ...rest }: Omit<ImgHTMLAttributes<HTMLImageElement>, 'style'>) {
@@ -66,8 +67,7 @@ export function Photo({ className, ...rest }: Omit<ImgHTMLAttributes<HTMLImageEl
         }}
         onLoad={(e) => measure(e.currentTarget)}
         onError={() => setShape('upright')}
-        className={cx('relative size-full', shape === 'wide' ? 'object-contain' : 'object-cover', className)}
-        style={{ opacity: shape ? 1 : 0, transition: 'opacity .45s ease, scale .7s cubic-bezier(.22,1,.36,1)' }}
+        className={cx('relative size-full transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]', shape === 'wide' ? 'object-contain' : 'object-cover', className)}
       />
     </>
   )

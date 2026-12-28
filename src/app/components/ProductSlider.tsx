@@ -121,7 +121,7 @@ export function ProductSlider() {
           ) : products.map((product) => (
             <Link key={product.slug} to={`/product/${product.slug}`} className="group w-[78vw] shrink-0 snap-start sm:w-[300px] lg:w-[310px]">
               <div className="image-frame slant-cut relative aspect-[4/5]">
-                <Photo src={product.image} alt={product.name} loading="lazy" className="group-hover:scale-[1.04]" />
+                <Photo src={product.image} alt={product.name} className="group-hover:scale-[1.04]" />
                 {product.badge && (
                   <span className="slant-tag absolute left-3 top-3 bg-maroon px-3 py-1 text-[12px] font-semibold text-white">
                     {product.badge}

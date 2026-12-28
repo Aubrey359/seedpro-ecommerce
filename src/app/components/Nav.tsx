@@ -1,13 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react'
+import { Menu, Search, ShoppingBag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 
-import { SHIPPING_FEE } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
-import { useMoney } from '../lib/currency'
 import { CountyPicker } from './CountyPicker'
+import { MobileMenu } from './MobileMenu'
 import { SearchDialog } from './SearchDialog'
 
 const links = [
@@ -20,8 +19,8 @@ const links = [
   { to: '/about', label: 'About' },
 ]
 
-const phoneHref = 'tel:+254719332102'
-const whatsappUrl =
+export const phoneHref = 'tel:+254719332102'
+export const whatsappUrl =
   'https://wa.me/254719332102?text=Hello%2C%20I%20need%20advice%20on%20the%20right%20fertilizer%20for%20my%20crop%3A'
 
 export function Logo({ className, imgClassName }: { className?: string; imgClassName?: string }) {
@@ -40,7 +39,6 @@ export function Logo({ className, imgClassName }: { className?: string; imgClass
 
 export function Nav() {
   const cart = useCart()
-  const money = useMoney()
   const [open, setOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -141,49 +139,14 @@ export function Nav() {
 
       <SearchDialog open={searching} onClose={() => setSearching(false)} />
 
-      <AnimatePresence>
-        {open && (
-          <motion.div className="fixed inset-0 z-50 bg-fg/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
-            <motion.nav
-              initial={{ x: -24, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -24, opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-y-2 left-2 flex w-[300px] flex-col rounded-dialog bg-bg p-5 shadow-drawer"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between">
-                <Logo imgClassName="h-10" />
-                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
-                  <X className="size-5" />
-                </button>
-              </div>
-              <CountyPicker className="mt-5" onOpen={() => setOpen(false)} />
-              <ul className="mt-4 flex flex-col gap-0.5">
-                {links.map((l) => (
-                  <li key={l.to}>
-                    <Link to={l.to} className="flex h-11 items-center rounded-control px-3 font-display text-[20px] hover:bg-surface-2">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-auto flex flex-col gap-3 border-t border-line pt-5">
-                <a href={phoneHref} className="flex items-center gap-3 text-[14px] text-muted transition-colors hover:text-fg">
-                  <Phone className="size-4 shrink-0" />
-                  +254 719 332 102
-                </a>
-                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-[14px] text-muted transition-colors hover:text-fg">
-                  <MessageCircle className="size-4 shrink-0" />
-                  WhatsApp the sales desk
-                </a>
-                <p className="text-[13px] leading-relaxed text-faint">Countrywide delivery, a flat {money(SHIPPING_FEE)} per order.</p>
-              </div>
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <MobileMenu
+        open={open}
+        onClose={() => setOpen(false)}
+        onSearch={() => {
+          setOpen(false)
+          setSearching(true)
+        }}
+      />
     </>
   )
 }

@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router'
 import { SHIPPING_FEE, imageFor } from '../../data/products'
 import { useCart } from '../lib/cart'
 import { useMoney } from '../lib/currency'
+import { useScrollLock } from '../lib/scrollLock'
 import { Photo, Skeleton } from './loading'
 import { Button } from './ui'
 
@@ -14,15 +15,12 @@ export function CartDrawer() {
   const money = useMoney()
   const navigate = useNavigate()
 
+  useScrollLock(cart.open)
   useEffect(() => {
     if (!cart.open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && cart.setOpen(false)
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
+    return () => document.removeEventListener('keydown', onKey)
   }, [cart])
 
   return (
