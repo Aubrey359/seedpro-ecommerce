@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, MessageCircle, Phone, ShoppingBag, X } from 'lucide-react'
+import { Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 
@@ -8,6 +8,7 @@ import { useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
 import { useMoney } from '../lib/currency'
 import { CountyPicker } from './CountyPicker'
+import { SearchDialog } from './SearchDialog'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -15,6 +16,7 @@ const links = [
   { to: '/shop?category=fertilizer', label: 'Field grade' },
   { to: '/shop?category=foliar', label: 'Foliar' },
   { to: '/shop?category=livestock', label: 'Animal' },
+  { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
 ]
 
@@ -26,11 +28,11 @@ export function Logo({ className, imgClassName }: { className?: string; imgClass
   return (
     <Link to="/" aria-label="SeedPro Africa Ltd — home" className={cx('inline-flex items-center', className)}>
       <img
-        src="/images/seedpro-logo.jpg"
+        src="/images/seedpro-logo.svg"
         alt="SeedPro Africa Ltd"
-        className={cx('h-12 w-auto shrink-0 object-contain mix-blend-multiply', imgClassName)}
-        width={191}
-        height={148}
+        className={cx('h-12 w-auto shrink-0 object-contain', imgClassName)}
+        width={1154}
+        height={732}
       />
     </Link>
   )
@@ -40,10 +42,25 @@ export function Nav() {
   const cart = useCart()
   const money = useMoney()
   const [open, setOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
 
-  useEffect(() => setOpen(false), [location])
+  useEffect(() => {
+    setOpen(false)
+    setSearching(false)
+  }, [location])
+  // "/" opens the search, unless the customer is typing or another window is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
+      e.preventDefault()
+      setSearching(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -61,7 +78,7 @@ export function Nav() {
       </div>
       <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-surface/90 shadow-[0_1px_12px_rgb(20_36_26/0.06)] backdrop-blur-xl' : 'border-b border-line bg-surface')}>
         <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
-          <Logo imgClassName="h-10 sm:h-11" />
+          <Logo imgClassName="h-11 sm:h-12" />
 
           <nav className="hidden items-center gap-0.5 lg:flex">
             {links.map((l) => (
@@ -81,19 +98,17 @@ export function Nav() {
           </nav>
 
           <div className="flex min-w-0 items-center gap-1">
-            <Link to="/about" className="hidden h-9 items-center rounded-[11px] px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex lg:hidden">
-              About
-            </Link>
-            <CountyPicker className="mr-1 hidden md:inline-flex" label="Prices for" />
-            <a
-              href={phoneHref}
-              className="hidden h-10 items-center gap-2 rounded-control px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg xl:inline-flex"
+            <div className="mr-1 hidden md:block">
+              <CountyPicker label="Prices for" />
+            </div>
+            <button
+              type="button"
+              aria-label="Search products"
+              onClick={() => setSearching(true)}
+              className="inline-flex size-10 items-center justify-center gap-2.5 rounded-control text-[14px] text-fg transition-colors hover:bg-surface-2 xl:mr-1 xl:w-44 xl:justify-start xl:border xl:border-line-strong xl:px-3 xl:text-muted xl:hover:border-fg"
             >
-              <Phone className="size-4" />
-              +254 719 332 102
-            </a>
-            <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2 lg:hidden">
-              <Menu className="size-5" />
+              <Search className="size-5 xl:size-4" />
+              <span className="hidden xl:inline">Search products</span>
             </button>
             <button
               type="button"
@@ -117,9 +132,14 @@ export function Nav() {
                 )}
               </AnimatePresence>
             </button>
+            <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2 lg:hidden">
+              <Menu className="size-5" />
+            </button>
           </div>
         </div>
       </header>
+
+      <SearchDialog open={searching} onClose={() => setSearching(false)} />
 
       <AnimatePresence>
         {open && (

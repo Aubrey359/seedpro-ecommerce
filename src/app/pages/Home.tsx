@@ -2,8 +2,12 @@ import { motion } from 'motion/react'
 import { ArrowRight, Headset, Leaf, MessageCircle, Plus, Sprout, Truck, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { useBooted } from '../lib/boot'
 import { useProducts } from '../../lib/productsContext'
 import { categories as staticCategories, SHIPPING_FEE } from '../../data/products'
+import { posts } from '../../data/posts'
+import { Photo, ProductCardSkeletons } from '../components/loading'
+import { PostCard } from '../components/PostCard'
 import { ProductCard } from '../components/ProductCard'
 import { ProductSlider } from '../components/ProductSlider'
 import { useMoney } from '../lib/currency'
@@ -54,13 +58,15 @@ const faqs = [
 
 export function Home() {
   const money = useMoney()
-  const { products, bySlug } = useProducts()
+  const { products, loading } = useProducts()
+  const booted = useBooted()
+  // The hero comes in as the opening screen lifts, not behind it.
+  const shown = booted ? { opacity: 1, y: 0 } : undefined
   const categories = staticCategories
   // Several products share a photo; show each photo once so the grid doesn't repeat itself.
   const featured = [...products.filter((p) => p.featured), ...products.filter((p) => !p.featured)].filter(
     (p, i, all) => all.findIndex((q) => q.image === p.image) === i,
   )
-  const newArrivals = ['dap-plus', 'suregrow-standard-20-20-20', 'calmagzinc', 'surelick-nyama'].map((s) => bySlug(s)).filter(Boolean) as typeof products
   return (
     <>
       {/* Hero */}
@@ -69,17 +75,17 @@ export function Home() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-forest via-forest/85 to-forest/20" />
         <Container className="py-20 sm:py-28 lg:py-32">
           <div className="max-w-2xl">
-            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[13px] font-medium backdrop-blur">
+            <motion.p initial={{ opacity: 0, y: 10 }} animate={shown} transition={{ duration: 0.8, ease }} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[13px] font-medium backdrop-blur">
               <Leaf className="size-3.5 text-leaf" />
               Seed Pro Africa Ltd · Kabati, Muranga County
             </motion.p>
-            <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.1, ease }} className="font-display mt-6 text-balance text-[44px] sm:text-[60px] lg:text-[68px]">
+            <motion.h1 initial={{ opacity: 0, y: 16 }} animate={shown} transition={{ duration: 1, delay: 0.1, ease }} className="font-display mt-6 text-balance text-[44px] sm:text-[60px] lg:text-[68px]">
               Premium fertilizers for <span className="text-leaf">healthier, bigger harvests</span>
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.25, ease }} className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/80">
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={shown} transition={{ duration: 1, delay: 0.25, ease }} className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/80">
               Field-grade blends, water-soluble NPK, foliar feeds and animal supplements, made to enhance crop yields and nourish soil health. Ordered online, delivered countrywide, paid on delivery.
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.4, ease }} className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={shown} transition={{ duration: 1, delay: 0.4, ease }} className="mt-9 flex flex-col gap-3 sm:flex-row">
               <ButtonLink to="/shop" size="lg" variant="light" className="w-full sm:w-auto">
                 Shop products
                 <ArrowRight />
@@ -98,7 +104,7 @@ export function Home() {
         <Container>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-6 py-8 lg:grid-cols-4">
             {[
-              { icon: Sprout, title: `${products.length}+ products`, body: 'Fertilizers, feeds and supplements' },
+              { icon: Sprout, title: `${products.length} products`, body: 'Fertilizers, feeds and supplements' },
               { icon: Truck, title: 'Countrywide delivery', body: `A flat ${money(SHIPPING_FEE)} per order` },
               { icon: Wallet, title: 'Pay on delivery', body: 'We call to confirm every order' },
               { icon: Headset, title: 'Agronomist support', body: 'Advice on +254 719 332 102' },
@@ -117,11 +123,35 @@ export function Home() {
         </Container>
       </section>
 
+      {/* Categories */}
+      <section className="pt-16 sm:pt-24">
+        <Container>
+          <Reveal>
+            <SectionTitle eyebrow="Shop by need" title="What are you feeding?" />
+          </Reveal>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+            {categories.map((c, i) => (
+              <Reveal key={c.key} delay={i * 0.05} className="min-w-0">
+                <Link to={`/shop?category=${c.key}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,border-color] duration-300 hover:border-accent hover:shadow-soft">
+                  <div className="image-frame relative aspect-[5/4] lg:aspect-square">
+                    <Photo src={c.image} alt="" className="group-hover:scale-[1.05]" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <p className="text-[15px] font-semibold leading-snug">{c.label}</p>
+                    <p className="mt-1 text-[13px] leading-snug text-muted">{c.blurb}</p>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
+
       {/* Sliding product range */}
       <ProductSlider />
 
       {/* Delivery promise */}
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <Container>
           <Reveal>
             <div className="slant-cut relative overflow-hidden bg-forest px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
@@ -159,55 +189,8 @@ export function Home() {
         </Container>
       </section>
 
-      {/* New arrivals */}
-      <section className="pt-24 sm:pt-32">
-        <Container>
-          <Reveal>
-            <SectionTitle
-              eyebrow="Just landed"
-              title="New arrivals"
-              action={
-                <Link to="/shop" className="hidden items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg sm:inline-flex">
-                  View all
-                  <ArrowRight className="size-4" />
-                </Link>
-              }
-            />
-          </Reveal>
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-            {newArrivals.map((p, i) => (
-              <ProductCard key={p.slug} product={p} index={i} priority={i < 2} />
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Categories */}
-      <section className="pt-24 sm:pt-32">
-        <Container>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6">
-            {categories.map((c, i) => (
-              <Reveal key={c.key} delay={i * 0.08}>
-                <Link to={`/shop?category=${c.key}`} className="group image-frame slant-cut relative block aspect-[4/5]">
-                  <img src={c.image} alt={c.label} className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
-                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2 rounded-[18px] bg-surface/90 p-4 backdrop-blur">
-                    <div>
-                      <p className="font-display text-[21px] leading-none">{c.label}</p>
-                      <p className="mt-1.5 text-[13px] text-muted">{c.blurb}</p>
-                    </div>
-                    <span className="slant-tag grid size-9 shrink-0 place-items-center bg-accent text-white transition-transform group-hover:translate-x-0.5">
-                      <ArrowRight className="size-4" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {/* Editorial */}
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <Container>
           <div className="slant-cut grid items-center gap-10 border border-line bg-surface p-5 shadow-soft sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
             <Reveal className="image-frame slant-cut aspect-[4/3]">
@@ -228,15 +211,13 @@ export function Home() {
       </section>
 
       {/* Bestsellers */}
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <Container>
           <Reveal>
             <SectionTitle eyebrow="Loved for a reason" title="What farmers reorder" />
           </Reveal>
           <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-5">
-            {featured.slice(0, 6).map((p, i) => (
-              <ProductCard key={p.slug} product={p} index={i} />
-            ))}
+            {loading ? <ProductCardSkeletons count={6} /> : featured.slice(0, 6).map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
           </div>
           <div className="mt-12 flex justify-center">
             <ButtonLink to="/shop" variant="secondary" size="lg">
@@ -247,7 +228,7 @@ export function Home() {
       </section>
 
       {/* How ordering works */}
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <Container>
           <Reveal>
             <SectionTitle eyebrow="From bag to farm" title="How ordering works" />
@@ -267,7 +248,7 @@ export function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="pt-24 sm:pt-32">
+      <section className="pt-16 sm:pt-24">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
             <Reveal>
@@ -300,6 +281,28 @@ export function Home() {
         </Container>
       </section>
 
+      {/* From the blog */}
+      <section className="pt-16 sm:pt-24">
+        <Container>
+          <SectionTitle
+            eyebrow="From the blog"
+            title="Farm tips and guides"
+            action={
+              <Link to="/blog" className="hidden items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg sm:inline-flex">
+                All articles
+                <ArrowRight className="size-4" />
+              </Link>
+            }
+          />
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.slice(0, 3).map((post, i) => (
+              <Reveal key={post.slug} delay={i * 0.05}>
+                <PostCard post={post} />
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
     </>
   )
 }

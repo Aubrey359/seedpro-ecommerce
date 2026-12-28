@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { COUNTIES } from '../../data/counties'
 import { SHIPPING_FEE, imageFor } from '../../data/products'
+import { LeafLoader, Photo } from '../components/loading'
 import { MpesaPay, usePaymentOptions } from '../components/MpesaPay'
 import { BackLink, Button, ButtonLink, Container, inputClass } from '../components/ui'
 import { useCart } from '../lib/cart'
@@ -43,7 +44,12 @@ export function Checkout() {
   // A saved bag can hold products that only the ERP catalogue knows, so wait
   // for it to load before deciding the bag is empty.
   if (!placed.current && cart.loading && cart.lines.length > 0) {
-    return <Container className="min-h-[50vh] pt-16 text-[15px] text-muted">Loading your bag…</Container>
+    return <Container className="flex min-h-[50vh] items-center justify-center">
+        <p className="flex flex-col items-center gap-4 text-[15px] text-muted" role="status">
+          <LeafLoader className="size-10 text-accent" />
+          Loading your bag…
+        </p>
+      </Container>
   }
   if (!placed.current && cart.items.length === 0) return <Navigate to="/shop" replace />
 
@@ -130,9 +136,9 @@ export function Checkout() {
             We record this order straight away and call the number above to confirm delivery.{' '}
             {canPayNow ? 'Once it is placed you can pay with M-Pesa straight away, or pay on delivery.' : 'Payment is on delivery.'}
           </p>
-          {state === 'error' && <p className="text-[14px] text-accent">{error}</p>}
+          {state === 'error' && <p role="alert" className="text-[14px] text-maroon">{error}</p>}
           <Button type="submit" size="lg" loading={state === 'sending'} className="w-full sm:w-auto">
-            Place order
+            {state === 'sending' ? 'Placing your order…' : 'Place order'}
           </Button>
         </form>
 
@@ -142,8 +148,10 @@ export function Checkout() {
             <ul className="mt-4 divide-y divide-line">
               {cart.items.map((item) => (
                 <li key={`${item.slug}-${item.option ?? ''}`} className="flex items-center gap-4 py-3">
-                  <span className="image-frame relative size-16 shrink-0 rounded-[14px]">
-                    <img src={imageFor(item.product, item.option)} alt="" className="size-full object-contain" />
+                  <span className="relative size-16 shrink-0">
+                    <span className="image-frame relative block size-full rounded-[14px]">
+                      <Photo src={imageFor(item.product, item.option)} alt="" />
+                    </span>
                     <span className="round absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-fg px-1.5 text-[11px] font-semibold tabular-nums text-bg">{item.quantity}</span>
                   </span>
                   <span className="min-w-0 flex-1">

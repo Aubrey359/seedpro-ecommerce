@@ -1,15 +1,16 @@
 import { motion } from 'motion/react'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { cx } from '../lib/cx'
+import { LeafLoader } from './loading'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'outline-light'
 type Size = 'md' | 'lg' | 'sm'
 
 const base =
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,border-color] duration-200 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,transform,border-color] duration-200 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0'
 const variants: Record<Variant, string> = {
   primary: 'slant-btn bg-accent text-white hover:bg-accent-strong',
   secondary: 'border-2 border-accent bg-transparent text-accent hover:bg-accent hover:text-white',
@@ -29,8 +30,9 @@ type Props = { variant?: Variant; size?: Size; className?: string; children: Rea
 
 export function Button({ variant = 'primary', size = 'md', className, children, loading, ...rest }: Props & ComponentPropsWithoutRef<'button'>) {
   return (
-    <button type="button" className={cx(base, variants[variant], sizes[size], className)} disabled={loading || rest.disabled} {...rest}>
-      {loading ? <Loader2 className="animate-spin" /> : children}
+    <button type="button" className={cx(base, variants[variant], sizes[size], className)} {...rest} disabled={loading || rest.disabled} aria-busy={loading || undefined}>
+      {loading && <LeafLoader className="size-5!" label="Working" />}
+      {children}
     </button>
   )
 }
@@ -68,7 +70,7 @@ export function Reveal({ children, delay = 0, className, y = 20 }: { children: R
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

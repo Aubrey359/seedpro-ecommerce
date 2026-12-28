@@ -408,3 +408,10 @@ test('one visitor cannot flood the order desk, and the limit is per visitor', as
   // A spoofed first X-Forwarded-For entry does not dodge the limit; another visitor is unaffected.
   expect((await order('198.51.100.9')).status).toBe(201)
 })
+
+test('the sitemap lists the blog and every post', async () => {
+  const { posts } = await import('../src/data/posts')
+  const xml = await (await app.request('https://seedpro.example/sitemap.xml', {}, env)).text()
+  expect(xml).toContain('<loc>https://seedpro.example/blog</loc>')
+  for (const post of posts) expect(xml).toContain(`<loc>https://seedpro.example/blog/${post.slug}</loc>`)
+})

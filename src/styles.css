@@ -97,6 +97,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
@@ -157,6 +158,44 @@
 
 @utility slant-btn {
   clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+}
+
+/* Loading placeholder: a soft light sweeping across the shape. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e9e9e2;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
+    animation: skeleton-sweep 1.5s ease-in-out infinite;
+  }
+}
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* The logo's two leaves unfolding in turn (LeafLoader). */
+@utility leaf-loader {
+  flex-shrink: 0;
+  overflow: visible;
+  & path {
+    animation: leaf-unfold 0.9s cubic-bezier(0.45, 0, 0.3, 1) infinite alternate;
+  }
+  & path:first-child {
+    transform-origin: 720px 192px;
+  }
+  & path:last-child {
+    transform-origin: 750px 215px;
+    animation-delay: -0.45s;
+  }
+}
+@keyframes leaf-unfold {
+  from { transform: scale(0.35) rotate(-18deg); opacity: 0.45; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
 }
 
 /* Hairline diagonal hatch for green accent fields. */

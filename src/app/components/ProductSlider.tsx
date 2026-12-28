@@ -7,7 +7,8 @@ import { hasPriceRange, type Product } from '../../data/products'
 import { useProducts } from '../../lib/productsContext'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
-import { Container } from './ui'
+import { Photo, ProductCardSkeletons } from './loading'
+import { Container, SectionTitle } from './ui'
 
 // Products shown in the sliding range strip, in display order.
 const featuredSlugs = [
@@ -20,7 +21,7 @@ const featuredSlugs = [
 ]
 
 export function ProductSlider() {
-  const { bySlug } = useProducts()
+  const { bySlug, loading, refreshing } = useProducts()
   const money = useMoney()
   const reduce = useReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
@@ -47,14 +48,14 @@ export function ProductSlider() {
 
   // Slide one card along every few seconds, looping at the end.
   useEffect(() => {
-    if (reduce || paused) return
+    if (reduce || paused || loading) return
     const id = window.setInterval(() => {
       const next = indexRef.current >= products.length - 1 ? 0 : indexRef.current + 1
       setIndex(next)
       scrollToIndex(next)
     }, 4200)
     return () => window.clearInterval(id)
-  }, [reduce, paused, products.length, scrollToIndex])
+  }, [reduce, paused, loading, products.length, scrollToIndex])
 
   function step(direction: -1 | 1) {
     const next = Math.max(0, Math.min(indexRef.current + direction, products.length - 1))
@@ -79,15 +80,11 @@ export function ProductSlider() {
   }
 
   return (
-    <section className="pt-24 sm:pt-32">
+    <section className="pt-16 sm:pt-24">
       <Container>
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[13px] text-muted">
-              <span aria-hidden className="h-2.5 w-2.5 -skew-x-12 bg-maroon" />
-              The range
-            </p>
-            <h2 className="font-display text-balance text-[29px] sm:text-[35px]">See what goes in the bag</h2>
+            <SectionTitle eyebrow="The range" title="See what goes in the bag" />
           </div>
           <div className="hidden shrink-0 gap-2 sm:flex">
             <button
@@ -119,15 +116,12 @@ export function ProductSlider() {
           onTouchStart={() => setPaused(true)}
           className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {products.map((product) => (
+          {loading ? (
+            <ProductCardSkeletons count={5} className="w-[78vw] shrink-0 sm:w-[300px] lg:w-[310px]" />
+          ) : products.map((product) => (
             <Link key={product.slug} to={`/product/${product.slug}`} className="group w-[78vw] shrink-0 snap-start sm:w-[300px] lg:w-[310px]">
               <div className="image-frame slant-cut relative aspect-[4/5]">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                  className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                />
+                <Photo src={product.image} alt={product.name} loading="lazy" className="group-hover:scale-[1.04]" />
                 {product.badge && (
                   <span className="slant-tag absolute left-3 top-3 bg-maroon px-3 py-1 text-[12px] font-semibold text-white">
                     {product.badge}
@@ -139,8 +133,8 @@ export function ProductSlider() {
                   <h3 className="truncate text-[15px] font-medium">{product.name}</h3>
                   <p className="mt-0.5 truncate text-[13px] text-muted">{product.short}</p>
                 </div>
-                <p className="shrink-0 text-[15px] tabular-nums">
-                  {hasPriceRange(product) && <span className="mr-1 text-[13px] text-muted">from</span>}
+                <p className={cx('shrink-0 text-[15px] font-semibold tabular-nums text-accent-strong', refreshing && 'animate-pulse')}>
+                  {hasPriceRange(product) && <span className="mr-1 text-[13px] font-normal text-muted">from</span>}
                   {money(product.price)}
                 </p>
               </div>

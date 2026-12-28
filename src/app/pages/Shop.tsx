@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { SlidersHorizontal, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { searchProducts } from '../../lib/search'
 import { useProducts } from '../../lib/productsContext'
 import { categories as staticCategories, type Category } from '../../data/products'
+import { LeafLoader, ProductCardSkeletons, Skeleton } from '../components/loading'
 import { ProductCard } from '../components/ProductCard'
-import { BackLink, Button, Container } from '../components/ui'
+import { BackLink, Button, Container, inputClass } from '../components/ui'
 import { useMoney } from '../lib/currency'
 import { cx } from '../lib/cx'
 import { CountyPicker } from '../components/CountyPicker'
@@ -22,7 +24,7 @@ const sortOptions = [
 export function Shop() {
   const [params, setParams] = useSearchParams()
   const money = useMoney()
-  const { products } = useProducts()
+  const { products, loading } = useProducts()
   const priceOptions = [
     { key: '', label: 'Any price' },
     { key: '0-250', label: `Under ${money(250)}` },
@@ -34,6 +36,7 @@ export function Shop() {
   const category = params.get('category') ?? ''
   const price = params.get('price') ?? ''
   const sort = params.get('sort') ?? 'featured'
+  const query = params.get('q') ?? ''
 
   function update(next: Record<string, string>) {
     const merged = new URLSearchParams(params)
@@ -41,8 +44,31 @@ export function Shop() {
     setParams(merged, { replace: true })
   }
 
+  // What is typed goes into the address a moment after typing stops, so a
+  // search can be shared or bookmarked. The leaf loader runs in between.
+  const [text, setText] = useState(query)
+  const committed = useRef(query)
+  useEffect(() => {
+    if (query === committed.current) return
+    committed.current = query // searched from the header, or a menu link cleared it
+    setText(query)
+  }, [query])
+  const searching = text.trim() !== query
+  useEffect(() => {
+    const next = text.trim()
+    if (next === query) return
+    const id = window.setTimeout(() => {
+      committed.current = next
+      const merged = new URLSearchParams(params)
+      if (next) merged.set('q', next)
+      else merged.delete('q')
+      setParams(merged, { replace: true })
+    }, 350)
+    return () => window.clearTimeout(id)
+  }, [text, query, params, setParams])
+
   const list = useMemo(() => {
-    let items = products.filter((p) => !category || p.category === category)
+    let items = searchProducts(products, query).filter((p) => !category || p.category === category)
     if (price) {
       const [min, max] = price.split('-').map((v) => (v === '' ? undefined : Number(v)))
       items = items.filter((p) => (min === undefined || p.price >= min) && (max === undefined || p.price < max))
@@ -50,11 +76,12 @@ export function Shop() {
     if (sort === 'price-asc') items = [...items].sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') items = [...items].sort((a, b) => b.price - a.price)
     if (sort === 'new') items = [...items].sort((a, b) => (b.badge === 'New' ? 1 : 0) - (a.badge === 'New' ? 1 : 0))
-    if (sort === 'featured') items = [...items].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0))
+    // A search keeps its best matches first.
+    if (sort === 'featured' && !query) items = [...items].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0))
     return items
-  }, [category, price, sort])
+  }, [products, query, category, price, sort])
 
-  const title = categoryOptions.find((c) => c.key === category)?.label ?? 'All fertilizers'
+  const title = query ? `Results for “${query}”` : categoryOptions.find((c) => c.key === category)?.label ?? 'All fertilizers'
   const activeCount = (category ? 1 : 0) + (price ? 1 : 0)
 
   const filters = (
@@ -63,7 +90,7 @@ export function Shop() {
         {[{ key: '', label: 'Everything' }, ...categoryOptions].map((c) => (
           <FilterOption key={c.key} active={category === c.key} onClick={() => update({ category: c.key })}>
             {c.label}
-            <span className="ml-auto text-[12.5px] tabular-nums text-faint">{c.key ? products.filter((p) => p.category === c.key).length : products.length}</span>
+            <span className="ml-auto text-[12.5px] tabular-nums text-faint">{!loading && (c.key ? products.filter((p) => p.category === c.key).length : products.length)}</span>
           </FilterOption>
         ))}
       </FilterGroup>
@@ -81,14 +108,39 @@ export function Shop() {
     <Container className="pt-10 sm:pt-14">
       <BackLink to="/" label="Home" />
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="text-[14px] text-muted">Shop</p>
-          <h1 className="font-display mt-2 text-[35px] sm:text-[45px]">
-            {title} <span className="text-[24px] text-faint">{list.length}</span>
+          <h1 className="font-display mt-2 break-words text-[32px] sm:text-[45px]">
+            {title} {loading ? <Skeleton className="inline-block! h-6 w-9" /> : <span className="text-[24px] text-faint">{list.length}</span>}
           </h1>
-          <CountyPicker className="mt-3 md:hidden" label="Prices for" />
+          <div className="mt-3 md:hidden">
+            <CountyPicker label="Prices for" />
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+          <label className="relative min-w-0 flex-1 basis-full sm:basis-auto md:w-72 md:flex-none">
+            <span className="sr-only">Search products</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-accent">
+              {searching ? <LeafLoader className="size-[18px]" /> : <Search className="size-4 text-muted" />}
+            </span>
+            <input
+              type="search"
+              enterKeyHint="search"
+              maxLength={80}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Search products"
+              className={cx(inputClass, 'h-10! pl-10! pr-10! text-[16px]! md:text-[14px]! [&::-webkit-search-cancel-button]:hidden')}
+            />
+            {text && (
+              <button type="button" aria-label="Clear search" onClick={() => setText('')} className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-control text-muted hover:text-fg">
+                <X className="size-4" />
+              </button>
+            )}
+          </label>
+          <span className="sr-only" role="status">
+            {searching ? 'Searching' : query && !loading ? `${list.length} found` : ''}
+          </span>
           <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
             <SlidersHorizontal />
             Filters{activeCount > 0 && ` (${activeCount})`}
@@ -114,20 +166,22 @@ export function Shop() {
           <div className="sticky top-24">{filters}</div>
         </aside>
         <div>
-          <motion.div layout className="grid grid-cols-2 gap-4 lg:gap-5 xl:grid-cols-3">
+          <motion.div layout className={cx('grid grid-cols-2 gap-3 transition-opacity duration-200 sm:gap-4 lg:gap-5 xl:grid-cols-3', searching && 'opacity-50')}>
+            {loading && <ProductCardSkeletons count={9} />}
             <AnimatePresence mode="popLayout">
-              {list.map((p, i) => (
+              {!loading && list.map((p, i) => (
                 <motion.div key={p.slug} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
                   <ProductCard product={p} index={i} />
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
-          {list.length === 0 && (
+          {!loading && list.length === 0 && (
             <div className="py-24 text-center">
-              <p className="font-display text-[26px]">Nothing in this range yet</p>
-              <Button variant="secondary" className="mt-6" onClick={() => update({ category: '', price: '' })}>
-                Clear filters
+              <p className="font-display text-[26px]">{query ? `No products match “${query}”` : 'Nothing in this range yet'}</p>
+              {query && <p className="mt-2 text-[14.5px] text-muted">Try a shorter word, or call +254 719 332 102 and we will help you find it.</p>}
+              <Button variant="secondary" className="mt-6" onClick={() => update({ category: '', price: '', q: '' })}>
+                {query ? 'Show all products' : 'Clear filters'}
               </Button>
             </div>
           )}

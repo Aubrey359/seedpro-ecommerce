@@ -1,7 +1,8 @@
-import { Check, Smartphone } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useMoney } from '../lib/currency'
+import { LeafLoader } from './loading'
 import { Button, inputClass } from './ui'
 
 export type PaymentOptions = { mpesa: boolean; bank: boolean; sandbox: boolean }
@@ -150,12 +151,12 @@ export function MpesaPay({ reference, total, phone: orderPhone }: { reference: s
 
           {state.kind === 'waiting' && (
             <p className="mt-4 flex items-center gap-2 text-[14.5px]" role="status">
-              <Smartphone className="size-4 shrink-0 animate-pulse text-accent" />
+              <LeafLoader className="size-5 text-accent" />
               Check your phone and enter your M-Pesa PIN…
             </p>
           )}
           {state.kind === 'failed' && (
-            <p className="mt-4 text-[14px] text-accent" role="alert">
+            <p className="mt-4 text-[14px] text-maroon" role="alert">
               {state.message}
             </p>
           )}

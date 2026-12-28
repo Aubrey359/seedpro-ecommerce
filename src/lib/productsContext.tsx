@@ -6,7 +6,10 @@ import { fetchProducts, fallbackProducts } from './productCatalog'
 
 interface ProductsState {
   products: Product[]
+  /** True until the first list arrives: show skeletons, not prices. */
   loading: boolean
+  /** True while prices for a newly chosen county are on their way. */
+  refreshing: boolean
   /** Where the list came from: the ERP, or the built-in copy when the ERP is unreachable. */
   source: 'erp' | 'built-in'
   bySlug: (slug: string) => Product | undefined
@@ -17,6 +20,7 @@ const ProductsContext = createContext<ProductsState | null>(null)
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(fallbackProducts)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [source, setSource] = useState<'erp' | 'built-in'>('built-in')
   const { county } = useCounty()
 
@@ -24,11 +28,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // `loading` stays false on a reload, so pages keep their content while the new prices arrive.
     let cancelled = false
+    setRefreshing(true)
     fetchProducts(county).then((catalog) => {
       if (!cancelled) {
         setProducts(catalog.products)
         setSource(catalog.source)
         setLoading(false)
+        setRefreshing(false)
       }
     })
     return () => { cancelled = true }
@@ -36,7 +42,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const bySlug = useCallback((slug: string) => products.find((p) => p.slug === slug), [products])
 
-  const value = useMemo<ProductsState>(() => ({ products, loading, source, bySlug }), [products, loading, source, bySlug])
+  const value = useMemo<ProductsState>(() => ({ products, loading, refreshing: refreshing && !loading, source, bySlug }), [products, loading, refreshing, source, bySlug])
 
   return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>
 }

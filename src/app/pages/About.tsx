@@ -10,7 +10,7 @@ export function About() {
       </div>
 
       <Reveal className="image-frame slant-cut mt-12 aspect-[16/9]">
-        <img src="/images/lookbook.jpg" alt="Fertilizer granules over dark farm soil" className="size-full object-contain" />
+        <img src="/images/lookbook.jpg" alt="Fertilizer granules over dark farm soil" className="size-full object-cover" />
       </Reveal>
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_2fr]">
